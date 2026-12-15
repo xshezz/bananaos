@@ -259,7 +259,7 @@ servislerini `pkexec` ile yönetir. Komut satırı durumu: `bananaos-privacy --s
   tarayıcıda çalışır. Gerçek GNOME oturumunda aynı görev `dash-to-panel` + `arcmenu`
   uzantılarıyla yapılır; görünüm birebir aynı olmayabilir. Uzantı ayarları ISO üzerinde
   açılmadan doğrulanamaz.
-- **Güncelleme deposu yer tutucu:** `bananaos/bananaos` gerçek bir Release yayınlamadığı
+- **Güncelleme deposu:** `xshezz/bananaos` deposunda henüz bir Release yayınlanmadığı
   sürece gerçek sistem “güncelleme yok” der; prototip tanıtım amaçlı 1.1 “Cavendish”
   sürümünü gösterir. GitHub API hız sınırına takılırsa sessizce güncelliği korur.
 - **Gizlilik araçları donanım ister:** `macchanger`, Tor ve ufw gerçek ağ arayüzünde ve

@@ -39,10 +39,10 @@ POSTPONE = os.path.expanduser("~/.config/bananaos/update-postponed")
 STATE = os.path.expanduser("~/.config/bananaos/updater.json")
 
 DEFAULTS = {
-    "REPO": "bananaos/bananaos",
+    "REPO": "xshezz/bananaos",
     "CHANNEL": "stable",
     "CHECK_INTERVAL_HOURS": "6",
-    "RELEASE_URL": "https://github.com/bananaos/bananaos/releases",
+    "RELEASE_URL": "https://github.com/xshezz/bananaos/releases",
 }
 
 CSS = b"""

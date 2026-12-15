@@ -268,7 +268,7 @@ ile etkin uzantıları kontrol et; `--mode taskbar` veya `--mode dock` ile teke 
 `arcmenu` eksikse başlat menüsü görünmez: `gnome-extensions enable arcmenu@arcmenu.com`.
 
 **Güncelleme penceresi açılmıyor**
-`bananaos-updater --check` çıktısına bak. `bananaos/bananaos` deposu gerçek bir Release
+`bananaos-updater --check` çıktısına bak. `xshezz/bananaos` deposu gerçek bir Release
 yayınlamadıysa “güncelleme yok” döner. Ağ yoksa veya GitHub API hız sınırına takılırsa
 sessizce yutulur. `python3-gi` ve `gir1.2-gtk-3.0` kurulu olmalı.
 

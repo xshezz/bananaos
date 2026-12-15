@@ -243,7 +243,7 @@ const DOCK_LEFT = ["files", "launchpad", "firefox", "browser", "mail", "notes", 
 const LAUNCHPAD_ORDER = ["files", "firefox", "browser", "mail", "notes", "terminal", "settings", "music", "photos", "store", "privacy", "updates", "installer", "about", "trash"];
 const TASKBAR_PINNED = ["files", "firefox", "browser", "mail", "terminal", "store", "privacy", "updates", "settings"];
 const START_PINNED = ["files", "firefox", "browser", "mail", "notes", "terminal", "store", "settings", "privacy", "updates", "installer", "about"];
-const UPDATE_REPO = "bananaos/bananaos";
+const UPDATE_REPO = "xshezz/bananaos";
 const CURRENT_VERSION = "1.0";
 const CURRENT_CODENAME = "Plantain";
 
