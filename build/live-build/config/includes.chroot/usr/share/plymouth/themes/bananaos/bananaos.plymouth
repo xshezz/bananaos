@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=BananaOS
+Description=BananaOS açılış ekranı
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/bananaos
+ScriptFile=/usr/share/plymouth/themes/bananaos/bananaos.script

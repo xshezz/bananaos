@@ -1,0 +1,77 @@
+name: BananaOS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+  pull_request:
+    paths:
+      - "build/**"
+      - ".github/workflows/build-iso.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Debian 12 × GNOME ISO
+    runs-on: ubuntu-latest
+    container:
+      image: debian:bookworm
+      options: --privileged
+    timeout-minutes: 120
+
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Bağımlılıkları kur
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            live-build git ca-certificates curl xz-utils sudo rsync
+
+      - name: ISO derle
+        run: bash build/live-build/build.sh
+
+      - name: Sanal makine imajı bilgisi
+        run: |
+          ls -lh dist/
+          sha256sum dist/*.iso | tee dist/SHA256SUMS.txt
+
+      - name: ISO'yu yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: bananaos-iso
+          path: |
+            dist/*.iso
+            dist/SHA256SUMS.txt
+          retention-days: 14
+
+      - name: Sürüm yayınla
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.iso
+            dist/SHA256SUMS.txt
+          body: |
+            ## BananaOS ${{ github.ref_name }}
+
+            Debian 12 (bookworm) tabanlı, macOS esintili BananaOS canlı ISO'su.
+
+            - GNOME 43 + WhiteSur teması; macOS tarzı pencereler, muz logosu
+            - **Windows tarzı, özelleştirilebilir görev çubuğu** + başlat menüsü
+              (`dash-to-panel` + `arcmenu`); klasik Dock da seçilebilir (`bananaos-shell-mode`)
+            - **GitHub Releases güncelleme denetimi:** yeni sürümde “Yeni Güncelleme Var!”
+              bildirimi, İndir / Sonraya Bırak (`bananaos-updater`)
+            - **Gizlilik Merkezi:** Tor ile IP maskeleme, `macchanger` ile MAC rastgeleleştirme,
+              dnscrypt-proxy, ufw, GNOME proxy (`bananaos-privacy`)
+            - Calamares kurulum sihirbazı — BananaOS markalı
+            - Geniş uygulama seti: Firefox ESR (TR), Thunderbird, Chromium, GIMP, VLC, OBS,
+              LibreOffice, Kdenlive, HandBrake, Darktable, Scribus, Calibre, Blender, Krita
+            - Oyunlar (Stellarium, Childsplay…), sanallaştırma (GNOME Boxes, QEMU), geliştirici araçları
+            - BananaOS açılış ekranı (Plymouth), GDM markalaması
+            - Türkçe dil, Inter yazı tipi, muz sarısı vurgu rengi
+            - USB'ye yaz: `sudo dd if=bananaos-*.iso of=/dev/sdX bs=8M status=progress oflag=sync`

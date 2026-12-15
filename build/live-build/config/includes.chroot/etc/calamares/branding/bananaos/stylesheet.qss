@@ -1,0 +1,35 @@
+/* BananaOS Calamares stil sayfası */
+
+QWidget {
+    font-family: "Inter", "Cantarell", "DejaVu Sans", sans-serif;
+}
+
+QLabel#heading,
+QLabel#title {
+    color: #ffd60a;
+}
+
+QPushButton {
+    border-radius: 8px;
+    padding: 7px 18px;
+}
+
+QPushButton#nextButton,
+QPushButton[text="Next"],
+QPushButton[text="İleri"] {
+    background-color: #f0b429;
+    color: #2b1d00;
+    font-weight: 600;
+}
+
+QProgressBar {
+    border: 1px solid #2a3444;
+    border-radius: 5px;
+    background: #101722;
+    text-align: center;
+}
+
+QProgressBar::chunk {
+    background-color: #f0b429;
+    border-radius: 4px;
+}

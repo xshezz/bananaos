@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=BananaOS'a Hoş Geldiniz
+Name[en]=Welcome to BananaOS
+Comment=BananaOS tanıtımı ve hızlı başlangıç
+Comment[en]=BananaOS introduction and quick start
+Exec=bananaos-welcome --force
+Icon=bananaos-logo
+Terminal=false
+Categories=System;
+Keywords=banana;welcome;hosgeldin;
+StartupNotify=true

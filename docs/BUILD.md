@@ -1,0 +1,284 @@
+# BananaOS — Derleme Kılavuzu
+
+ISO, [live-build](https://salsa.debian.org/live-team/live-build) ile Debian 12 (bookworm)
+üzerine kurulur. Sonuç: BIOS + UEFI önyüklenebilir hibrit ISO.
+
+## Gereksinimler
+
+| | |
+|---|---|
+| İşletim sistemi | Debian 12 / Ubuntu 22.04+ / WSL2 / Docker |
+| Disk | ~15 GB boş alan (ara dosyalar dahil) |
+| RAM | 4 GB+ |
+| Süre | 20–60 dk (ilk derleme; önbellekli sonraki derlemeler daha hızlı) |
+| Ağ | Tema hook'u GitHub'dan WhiteSur indirir (opsiyonel) |
+
+> Windows'ta doğrudan derleme yoktur. Docker veya GitHub Actions kullan.
+
+## Yöntem A — Docker (önerilen)
+
+```bash
+bash build/build-docker.sh
+```
+
+Ne yapar:
+1. `build/Dockerfile` ile `debian:bookworm` tabanlı bir imaj hazırlar.
+2. Konteyneri `--privileged` çalıştırır (live-build loop aygıtı ve mount kullanır).
+3. ISO'yu `dist/` klasörüne bırakır.
+
+Docker Desktop'ta "WSL 2 based engine" açık olmalı. Linux'ta `sudo` gerekmez,
+kullanıcının `docker` grubunda olması yeterlidir.
+
+## Yöntem B — Debian/Ubuntu makinesi
+
+```bash
+sudo apt update
+sudo apt install -y live-build git ca-certificates xz-utils
+cd build/live-build
+sudo bash build.sh
+```
+
+Temizlik:
+
+```bash
+sudo bash build.sh clean
+```
+
+## Yöntem C — GitHub Actions
+
+`.github/workflows/build-iso.yml`:
+
+- `workflow_dispatch` ile elle,
+- `v*` etiketiyle otomatik,
+- `build/**` değişikliklerinde PR kontrolü olarak çalışır.
+
+Derleme `debian:bookworm` konteynerinde, `--privileged` ile yapılır. ISO
+`bananaos-iso` artifact'ı olarak 14 gün saklanır; tag push'unda Release'e eklenir.
+
+## Çıktı
+
+```text
+dist/bananaos-1.0-amd64.iso
+```
+
+Doğrulama:
+
+```bash
+sha256sum dist/bananaos-*.iso
+```
+
+## USB'ye yazma
+
+```bash
+# Linux / macOS
+sudo dd if=dist/bananaos-1.0-amd64.iso of=/dev/sdX bs=8M status=progress oflag=sync
+
+# Windows
+# Rufus veya balenaEtcher → ISO seç → yaz
+```
+
+> `/dev/sdX` gerçekten USB belleğin olmalı. `lsblk` ile kontrol et.
+
+## Kurulum ekranı (Calamares)
+
+ISO, canlı masaüstüyle birlikte **Calamares** kurulum sihirbazını içerir:
+
+| Bileşen | Yol |
+|---|---|
+| Markalama | `config/includes.chroot/etc/calamares/branding/bananaos/` |
+| Marka tanımı | `branding.desc`, `stylesheet.qss`, `logo.png`, `welcome.png` |
+| Masaüstü kısayolu | `/usr/share/applications/bananaos-install.desktop` (`pkexec calamares`) |
+| Varsayılan marka seçimi | `0200-branding.hook.chroot` → `settings.conf` içinde `branding: bananaos` |
+| Karşılama düğmesi | `bananaos-welcome` → **Sistemi Kur** |
+
+Canlı oturumda kurulumu başlatmak için:
+
+1. Masaüstündeki **Sistem Kur** simgesine (Dock sık kullanılanları) tıkla.
+2. Ya da **Hoş Geldiniz → Sistemi Kur**.
+3. Ya da terminalde `pkexec calamares`.
+
+Kurulum modülleri Debian'ın `calamares-settings-debian` paketinden gelir; bölümleme,
+kullanıcı oluşturma, GRUB (UEFI + Legacy) ve dil ayarları bu paket tarafından yönetilir.
+BananaOS yalnızca marka görsellerini, renkleri ve ürün metinlerini değiştirir.
+
+> Kurulum akışı prototipte (`preview/#installer`) birebir canlandırılır. Gerçek ISO
+> üzerinde Calamares'in açılması bu depoda test edilmedi; ilk denemeyi bir sanal makinede
+> (boş disk) yapman önerilir.
+
+## Görev çubuğu ve kabuk düzeni
+
+Alt çubuk iki düzenden birine ayarlanabilir:
+
+| Düzen | Uzantılar | Varsayılan |
+|---|---|---|
+| **Görev çubuğu** (Windows tarzı) | `dash-to-panel` + `arcmenu` | ✅ |
+| **Dock** (macOS tarzı) | `dash-to-dock` | — |
+
+Geçiş ve ince ayar `bananaos-shell-mode` aracıyla yapılır (GTK arayüzü ve komut satırı):
+
+```bash
+bananaos-shell-mode --mode taskbar --size 48   # Windows tarzı alt panel
+bananaos-shell-mode --mode dock                # macOS tarzı Dock
+bananaos-shell-mode --status                   # mevcut mod ve eklentiler
+```
+
+İlgili dosyalar:
+
+| Dosya | İşlev |
+|---|---|
+| `usr/local/bin/bananaos-shell-mode` | Dock/görev çubuğu geçişi, panel boyutu |
+| `etc/dconf/db/local.d/00-bananaos` | `enabled-extensions`, `dash-to-panel`, `arcmenu` varsayılanları |
+| `usr/share/applications/bananaos-shell-mode.desktop` | Uygulama menüsü girişi |
+
+Panelin birebir görünümü `dash-to-panel`/`arcmenu` sürümüne bağlıdır; GNOME **Uzantı
+Ayarları** veya `gnome-extensions prefs dash-to-panel@jderose9.github.com` ile değiştirilir.
+
+## Güncelleme denetimi (GitHub Releases)
+
+`bananaos-updater`, GitHub Releases API'sinden en son sürümü okur ve mevcut sürümden
+yeniyse “Yeni Güncelleme Var!” penceresini gösterir.
+
+| Dosya | İşlev |
+|---|---|
+| `usr/local/bin/bananaos-updater` | GTK3 denetleyici (`--check`, `--autostart`) |
+| `etc/bananaos/version` | Mevcut sürüm (`1.0 Plantain`) |
+| `etc/bananaos/update.conf` | `REPO`, `CHANNEL`, `RELEASE_URL` |
+| `etc/xdg/autostart/bananaos-updater.desktop` | Oturum açılışında otomatik denetim |
+| `usr/share/applications/bananaos-updater.desktop` | Uygulama menüsü girişi |
+
+Depoyu değiştirmek için `update.conf` içindeki `REPO` ve `RELEASE_URL` değerlerini kendi
+GitHub deponuza göre düzenleyin. Örnek:
+
+```ini
+REPO="kullanici/bananaos"
+RELEASE_URL="https://github.com/kullanici/bananaos/releases"
+```
+
+GitHub'a `v1.1` gibi bir tag ile Release yayınladığınızda, bir sonraki oturum açılışında
+(veya `bananaos-updater` çalıştırıldığında) güncelleme penceresi görünür. “Sonraya Bırak”
+`~/.config/bananaos/update-postponed` dosyasına yazar ve bir sonraki denetime kadar
+pencereyi gizler. Güncelleme yoksa API hız sınırı / ağ hatası sessizce yutulur.
+
+## Gizlilik araçları (IP / MAC maskeleme)
+
+`bananaos-privacy`, aşağıdaki servisleri `pkexec` (polkit) ile yönetir:
+
+| Katman | Araç | Komut |
+|---|---|---|
+| IP maskeleme | Tor + GNOME proxy | `systemctl start tor`, `gsettings set org.gnome.system.proxy mode manual` |
+| MAC rastgeleleştirme | `macchanger` | `macchanger -r <iface>` |
+| Şifreli DNS | `dnscrypt-proxy` | `systemctl start dnscrypt-proxy` |
+| Güvenlik duvarı | `ufw` | `ufw --force enable` |
+
+```bash
+bananaos-privacy            # GTK arayüzü
+bananaos-privacy --status   # arayüz, MAC, çıkış IP'si ve servis durumu
+```
+
+İlgili dosyalar:
+
+| Dosya | İşlev |
+|---|---|
+| `usr/local/bin/bananaos-privacy` | GTK3 gizlilik merkezi + `--status` |
+| `usr/share/applications/bananaos-privacy.desktop` | Uygulama menüsü girişi |
+| `config/package-lists/bananaos.list.chroot` | `tor`, `torsocks`, `macchanger`, `dnscrypt-proxy`, `wireguard-tools`, `openvpn`, `proxychains4`, `firejail`, `bleachbit` |
+
+> **Sınırlar:** Tor tüm uygulamaları otomatik proxy'lemez; GNOME proxy ayarı ve `torsocks`
+> kullanılır. `macchanger` gerçek ağ arayüzünü ve root yetkisini gerektirir; Wi-Fi sürücüsü
+> MAC değişimini desteklemiyorsa başarısız olabilir. Bu araçlar ISO üzerinde canlı test
+> edilmedi.
+
+## Sanal makinede deneme
+
+```bash
+qemu-system-x86_64 -enable-kvm -m 4096 -smp 2 \
+  -cdrom dist/bananaos-1.0-amd64.iso -boot d
+```
+
+VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açık/kapalı iki kez dene.
+
+## Yapılandırma dosyaları
+
+| Dosya | İşlev |
+|---|---|
+| `auto/config` | `lb config` parametreleri (dağıtım, mimari, ISO adı, boot parametreleri) |
+| `config/package-lists/bananaos.list.chroot` | Kurulacak paketler |
+| `config/includes.chroot/` | Kök dosya sistemine kopyalanan dosyalar |
+| `config/hooks/normal/0100-themes.hook.chroot` | WhiteSur GTK/ikon + GTK varsayılanları |
+| `config/hooks/normal/0200-branding.hook.chroot` | dconf, Plymouth, GDM, Calamares markası, servisler |
+| `config/hooks/normal/0300-cleanup.hook.chroot` | Boyut temizliği |
+| `config/includes.chroot/etc/dconf/db/local.d/00-bananaos` | Masaüstü, görev çubuğu ve Dock varsayılanları |
+| `config/includes.chroot/etc/calamares/branding/bananaos/` | Kurulum ekranı markalaması |
+| `config/includes.chroot/usr/share/applications/bananaos-install.desktop` | Kurulum kısayolu |
+| `config/includes.chroot/usr/local/bin/bananaos-shell-mode` | Dock ↔ görev çubuğu geçişi |
+| `config/includes.chroot/usr/local/bin/bananaos-updater` | GitHub Releases güncelleme denetimi |
+| `config/includes.chroot/usr/local/bin/bananaos-privacy` | IP/MAC maskeleme ve güvenlik |
+| `config/includes.chroot/etc/bananaos/` | `version` + `update.conf` |
+| `config/includes.chroot/etc/xdg/autostart/bananaos-updater.desktop` | Açılışta güncelleme denetimi |
+
+## Önyükleme parametreleri
+
+`auto/config` içinde:
+
+```text
+boot=live components quiet splash
+locales=tr_TR.UTF-8,en_US.UTF-8
+keyboard-layouts=tr,us
+timezone=Europe/Istanbul
+username=banana hostname=bananaos
+```
+
+Oturum açma ekranını atlayıp doğrudan masaüstüne gelmek istersen Debian canlı sistem
+varsayılanı zaten otomatik giriş yapar. Kapatmak için `noautologin` ekle.
+
+## Sık karşılaşılan sorunlar
+
+**`lb build` mount izni hatası**
+Docker'da `--privileged`, Linux'ta `sudo` gerekir.
+
+**Tema hook'u başarısız**
+Ağ yoksa veya GitHub erişimi engelliyse Adwaita + Papirus'a düşer; derleme devam eder.
+`build.log` içinde `UYARI` satırlarına bak.
+
+**ISO çok büyük**
+`libreoffice-*`, `firefox-esr`, `chromium`, `blender` ve `calamares` en büyük kalemler.
+`package-lists/bananaos.list.chroot` içinden çıkarabilirsin. Sıkıştırmayı `--compression xz`
+yerine `zstd` yaparak süreyi kısaltabilirsin.
+
+**Calamares açılmıyor**
+`calamares` ve `calamares-settings-debian` paketlerinin chroot'a kurulduğunu doğrula
+(`chroot chroot dpkg -l | grep calamares`). Marka seçimi `/etc/calamares/settings.conf`
+içinde `branding: bananaos` olmalı. `pkexec` için polkit ajanının (GNOME'da hazır) çalıştığından
+emin ol.
+
+**GDM açılmıyor / siyah ekran**
+`nvidia` sürücüsü kurulu değilse sorun olmamalı. Sanal makinede 3B hızlandırmayı kapat.
+Gerekirse `nomodeset` ekle.
+
+**Türkçe karakterler bozuk**
+`locales=tr_TR.UTF-8` parametresi ve `locales` paketi kontrol edilmeli.
+
+**Plymouth teması görünmüyor**
+`plymouth-set-default-theme bananaos` ve `update-initramfs -u` hook içinde çalışır.
+`/etc/default/grub` içinde `quiet splash` olduğundan emin ol.
+
+**Görev çubuğu yok / üst panel iki kez görünüyor**
+`dash-to-panel` ve `dash-to-dock` aynı anda etkinse çakışır. `bananaos-shell-mode --status`
+ile etkin uzantıları kontrol et; `--mode taskbar` veya `--mode dock` ile teke indir.
+`arcmenu` eksikse başlat menüsü görünmez: `gnome-extensions enable arcmenu@arcmenu.com`.
+
+**Güncelleme penceresi açılmıyor**
+`bananaos-updater --check` çıktısına bak. `bananaos/bananaos` deposu gerçek bir Release
+yayınlamadıysa “güncelleme yok” döner. Ağ yoksa veya GitHub API hız sınırına takılırsa
+sessizce yutulur. `python3-gi` ve `gir1.2-gtk-3.0` kurulu olmalı.
+
+**Gizlilik araçları çalışmıyor**
+`bananaos-privacy --status` ile arayüz/IP/servis durumunu gör. `tor`, `macchanger` ve
+`ufw` servisleri `pkexec` ister; polkit ajanı olmadan (ör. saf TTY) çalışmaz. Sanal
+makinede `macchanger` genelde başarısız olur çünkü sanal ağ kartı MAC değişimini desteklemez.
+
+## Yeniden üretilebilirlik notu
+
+`lb config` her çalıştığında zaman damgası ve paket sürümleri değişebilir; bit-bit aynı ISO
+için sabitlenmiş snapshot deposu (`snapshot.debian.org`) kullanmak gerekir. Bu depo
+varsayılan olarak güncel bookworm depolarını kullanır.

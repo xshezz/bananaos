@@ -1,0 +1,179 @@
+# BananaOS — Tasarım Sistemi
+
+Bu belge, prototipteki (`preview/`) görsel dili ve bunun gerçek masaüstünde
+(GNOME 43 + WhiteSur) hangi ayarlara karşılık geldiğini açıklar.
+
+## 1. İlkeler
+
+1. **Sakin yüzeyler** — arayüz bağırmaz; duvar kağıdı ve içerik öne çıkar.
+2. **Tek vurgu rengi** — muz sarısı. Geri kalan her şey nötr griler.
+3. **Yumuşak derinlik** — 12 px köşe, geniş ve düşük opaklıklı gölgeler, arka plan bulanıklığı.
+4. **Tanıdık düzen** — üst menü çubuğu ve macOS pencereleri sabittir; alt çubuk ise
+   klasik Dock ya da Windows tarzı, özelleştirilebilir bir görev çubuğu olabilir.
+5. **Türkçe önce** — tüm metinler Türkçe, tarih/saat `tr-TR` biçiminde.
+
+## 2. Renkler
+
+| Token | Değer | Kullanım |
+|---|---|---|
+| `--accent` | `#F0B429` | Birincil düğme, seçim |
+| `--accent-2` | `#FFD60A` | Parlak muz sarısı, vurgu |
+| `--accent-fg` | `#2B1D00` | Vurgu üzerindeki metin |
+| Gece zemini | `#07131D` → `#0E2A3A` | Duvar kağıdı, koyu tema |
+| Koyu pencere | `rgba(32,32,38,.82)` | Pencere yüzeyi |
+| Koyu metin | `#F2F2F4` | Ana metin |
+| Soluk metin | `#A1A1A8` | İkincil metin |
+| Açık pencere | `rgba(250,250,252,.94)` | Açık tema yüzeyi |
+| Açık metin | `#1D1D1F` | Açık tema ana metin |
+| Ayırıcı | `rgba(255,255,255,.10)` | Çizgiler |
+
+Ek vurgular (kullanıcı seçimi): `orange #FF9F0A`, `mint #2DD4BF`, `blue #0A84FF`,
+`pink #FF375F`.
+
+## 3. İkon dili
+
+- **Emoji yok.** Dock, Launchpad, Spotlight, mağaza ve kurulum ekranındaki tüm simgeler
+  elle çizilmiş inline SVG vektörlerdir (`preview/app.js` → `ICONS`).
+- Her ikon 48×48 `viewBox`, 11 px köşe yarıçapı ve dikey renk geçişli zemin kullanır;
+  Dock'ta 52 px, Launchpad'de 74 px, Spotlight'ta 26 px ölçeğinde keskin kalır.
+- Marka işareti muzdur; Apple logosu hiçbir yerde kullanılmaz. Menü çubuğunda monokrom
+  muz silueti, kilit ekranı ve uygulama simgelerinde renkli muz logosu yer alır.
+- Üçüncü taraf uygulamalar (GIMP, VLC, Blender…) mağaza listesinde harf/şekil tabanlı
+  kendi renkli kutucuklarıyla temsil edilir; marka logoları dağıtılmaz.
+
+## 4. Tipografi
+
+| Rol | Yazı tipi | Boyut / ağırlık |
+|---|---|---|
+| Arayüz | Inter | 13 px, 400–500 |
+| Başlık | Inter | 19–30 px, 700–800, `-0.03em` |
+| Menü çubuğu | Inter | 12.5 px, 400 |
+| Kod / terminal | JetBrains Mono | 12.5 px |
+
+SF Pro yerine Inter kullanılır: metrik olarak yakın, açık lisanslı ve Debian deposunda
+(`fonts-inter`) mevcut. Apple yazı tipleri dağıtılmaz.
+
+## 5. Ölçüler
+
+| Öğe | Değer |
+|---|---|
+| Pencere köşe yarıçapı | 12 px |
+| Pencere başlığı | 46 px (mobil 42 px) |
+| Trafik ışığı | 12 px, 8 px boşluk, sol üstte |
+| Menü çubuğu | 28 px |
+| Dock simgesi | 52 px (ayarlanabilir 40–72) |
+| Dock köşe | 20 px, alt boşluk 8 px |
+| Görev çubuğu yüksekliği | 46 px (ayarlanabilir 36–72) |
+| Görev çubuğu simgesi | yüksekliğin ≈%50'si, 7–8 px köşe |
+| Başlat menüsü | 620 px genişlik, 16 px köşe |
+| Panel bulanıklığı | 28–34 px blur + %180 doygunluk |
+| Gölge | `0 30px 80px -18px rgba(0,0,0,.75)` |
+
+## 6. Bileşen davranışları
+
+### Menü çubuğu
+- Sol: muz logosu → sistem menüsü, aktif uygulama adı, Dosya/Düzen/Görünüm/Geliştirici/Pencere/Yardım.
+- Sağ: pil, Wi-Fi, arama, denetim merkezi, tarih-saat (`19 Kas 20:05`).
+- Yarı saydam; duvar kağıdına göre okunabilirlik için `saturate(190%)`.
+
+### Dock
+- Alt ortada, ekran kenarından 8 px.
+- İmleç yaklaştıkça komşularıyla birlikte büyür (gauss eğrisi, tepe ≈ 1.5×).
+- Çalışan uygulamaların altında 4 px nokta.
+- Açma animasyonu: aşağıdan yukarı yaylanma.
+
+### Görev çubuğu (Windows tarzı)
+- Varsayılan kabuk düzeni. Ekranın altında tam genişlik, 46 px yükseklik.
+- Sol: muz (başlat) düğmesi, arama, sabitlenmiş uygulamalar, çalışan uygulamalar.
+- Sağ: güncelleme zili, Wi-Fi, pil, tarih-saat (iki satır), masaüstünü göster şeridi.
+- Çalışan uygulamada altta 2.5 px muz sarısı çizgi; odaklı olanda daha uzun.
+- Etiketler açık/kapalı, hizalama sol/orta, otomatik gizleme ve saydamlık ayarlanabilir.
+- Ayarlar: **Sistem Ayarları → Görev Çubuğu**. Prototipte `data-tb-*` öznitelikleri ve
+  CSS değişkenleri (`--tb-size`); gerçek sistemde `dash-to-panel` şeması.
+
+### Başlat menüsü
+- Görev çubuğundaki muz düğmesinden açılır; alttan yukarı 12 px süzülür.
+- Üstte kullanıcı + arama, ortada “Sabitlenenler” ızgarası (6 sütun) ve “Tüm uygulamalar”
+  listesi, altta Ayarlar / Gizlilik / Güncellemeler ve güç düğmeleri (kilit, yeniden başlat, kapat).
+- Arama kutusu yazdıkça ızgara ve liste anında filtrelenir.
+
+### Güncelleme bildirimi
+- Üst ortada 640 px cam kart; muz sarısı halka gölgesi.
+- Başlık: **Yeni Güncelleme Var!**, sürüm ve ilk iki yenilik satırı.
+- Eylemler: **İndir** (birincil) ve **Sonraya Bırak**; sağ üstte kapat.
+- İndirme ilerlemesi Güncellemeler uygulamasındaki kartta çubuk olarak görünür.
+
+### Gizlilik Merkezi
+- Teal (mint) vurgulu; koruma açıkken başlık yeşil, kapalıyken kırmızı rozet.
+- IP ve MAC kartları, katman anahtarları (DNS, WebRTC, izleyici, çerez, güvenlik duvarı)
+  ve gerçek sistem komutlarını gösteren terminal kartı.
+
+### Güncellemeler uygulaması
+- Lacivert vurgulu sürüm kartı: sürüm adı, boyut, tarih, İndir / Sonraya Bırak / Kur.
+- Kanal, son denetim ve otomatik denetim meta kutuları; altında yenilikler listesi.
+
+### Pencereler
+- Trafik ışıkları: kapat `#FF5F57`, küçült `#FEBC2E`, büyüt `#28C840`.
+- Odak dışı pencerede düğmeler griye döner.
+- Sürükleme başlık çubuğundan; büyütme ekranı doldurur (Dock gizlenir).
+- Küçültme Dock'a doğru küçülerek kaybolur.
+
+### Spotlight
+- `Ctrl/⌘ + Boşluk`, ortada 620 px panel.
+- Uygulama + sistem komutu sonuçları, `↑ ↓` ile gezinme, `Enter` ile açma.
+
+### Denetim Merkezi
+- Wi-Fi / Bluetooth / AirDrop anahtarları, Odak, ekran ve ses kaydırıcıları.
+- Ekran kaydırıcısı duvar kağıdının parlaklığını gerçekten değiştirir (prototipte).
+
+### Kilit ekranı
+- Büyük saat, tarih, yuvarlak avatar, parola alanı.
+- Arka plan: bulanık duvar kağıdı + %42 karartma.
+
+## 7. Duvar kağıtları
+
+| Ad | Dosya | Karakter |
+|---|---|---|
+| Banana Gecesi | `branding/wallpapers/bananaos-default.*` | Derin lacivert zemin, akan sarı/teal kurdeleler |
+| Banana Şafağı | `branding/wallpapers/bananaos-dawn.*` | Krem-amber gradyan, yumuşak mint vurgu |
+| Grafit | (CSS) | Nötr koyu gri, sade |
+
+Duvar kağıtları **SVG** olarak üretilir (ölçeklenebilir, küçük dosya) ve aynı kaynaktan
+2560×1440 PNG'ye rasterlenir. Böylece 4K/5K ekranlarda da keskin kalır.
+
+## 8. Prototip → gerçek sistem eşlemesi
+
+| Prototip | Debian/GNOME karşılığı |
+|---|---|
+| Üst menü çubuğu | GNOME Shell top bar (`org.gnome.shell` saat biçimi) |
+| Dock | `dash-to-dock` (`dock-position='BOTTOM'`, `running-indicator-style='DOTS'`) |
+| Görev çubuğu (varsayılan) | `dash-to-panel` (`panel-position='BOTTOM'`, `panel-size`) + `arcmenu` (Windows menü düzeni) |
+| Kabuk düzeni seçimi | `bananaos-shell-mode` (`--mode dock|taskbar`, `--size`) |
+| Başlat menüsü | ArcMenu (Windows düzeni) |
+| Trafik ışıkları solda | `org.gnome.desktop.wm.preferences button-layout='close,minimize,maximize:'` |
+| GTK görünümü | WhiteSur-Dark / WhiteSur-Light |
+| İkonlar | WhiteSur-dark ikon teması |
+| Spotlight | GNOME Shell arama (Super tuşu) |
+| Denetim Merkezi | GNOME hızlı ayarlar menüsü |
+| Güncelleme bildirimi | `bananaos-updater` (GitHub Releases API) + otomatik başlangıç |
+| Gizlilik Merkezi | `bananaos-privacy` (Tor, macchanger, dnscrypt-proxy, ufw) |
+| Sistem Ayarları | `gnome-control-center` + BananaOS görev çubuğu/Gizlilik girişleri |
+| Terminal | `gnome-terminal` + koyu profil |
+| Karşılama | `bananaos-welcome` (GTK3/PyGObject) |
+| Kilit ekranı | GDM + GNOME ekran kilidi |
+| Açılış ekranı | Plymouth `bananaos` teması |
+
+## 9. Erişilebilirlik
+
+- Tüm metin/zemin çiftleri WCAG AA kontrast hedefler (koyu temada 12:1 üzeri).
+- `prefers-reduced-motion` desteklenir: animasyonlar kapanır.
+- Odak halkaları `:focus-visible` ile korunur (gerçek GNOME'da klavye gezinmesi).
+- Vurgu rengi değişse bile `--accent-fg` kontrastı korunacak şekilde seçilir.
+
+## 10. Yapılmaması gerekenler
+
+- Üçüncü bir vurgu rengi eklemek (tek vurgu ilkesi).
+- Pencere gölgesini sertleştirmek veya köşeleri 8 px altına indirmek.
+- Menü çubuğunu opak yapmak.
+- Pencere düğmelerini sağa almak (görev çubuğu Windows tarzı olsa da pencereler macOS düzenini korur).
+- Apple'a ait logo, simge, yazı tipi veya duvar kağıdı kullanmak.

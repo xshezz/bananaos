@@ -1,0 +1,28 @@
+# BananaOS — derleme çıktıları ve geçici dosyalar
+dist/
+*.iso
+*.iso.sha256
+*.hybrid.iso
+build/live-build/build.log
+build/live-build/cache/
+build/live-build/binary/
+build/live-build/chroot/
+build/live-build/.build/
+build/live-build/config/binary
+build/live-build/config/bootstrap
+build/live-build/config/chroot
+build/live-build/config/common
+build/live-build/config/source
+
+# prototip geçici ekran görüntüleri
+preview/_*.png
+preview/_*.html
+preview/_*.js
+preview/_probe.html
+preview/*-debug.*
+
+# işletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/

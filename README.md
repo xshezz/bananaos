@@ -1,0 +1,295 @@
+# <img src="branding/logo/bananaos-logo.svg" width="34" alt=""> BananaOS
+
+**Debian 12 tabanlı, macOS esintili işletim sistemi.**
+
+BananaOS; Debian'ın sağlamlığını, macOS'un sakin ve tanıdık masaüstü diliyle birleştirir:
+üstte yarı saydam menü çubuğu, macOS tarzı pencereler, solda trafik ışıkları, muz sarısı
+bir kimlik — ve istersen Windows tarzı, özelleştirilebilir bir alt görev çubuğu.
+Ayrıca GitHub Releases tabanlı güncelleme bildirimi ve IP/MAC maskeleme merkezi içerir.
+
+<p align="center">
+  <img src="docs/screenshots/desktop-dark.png" width="49%" alt="BananaOS koyu masaüstü">
+  <img src="docs/screenshots/desktop-light.png" width="49%" alt="BananaOS açık masaüstü">
+</p>
+
+> **Durum:** Bu depo iki parçadan oluşur — (1) tarayıcıda çalışan **tam etkileşimli arayüz prototipi**,
+> (2) gerçek **boot edilebilir ISO** üreten live-build altyapısı. ISO derlemesi bu depoda
+> Windows ortamında yapılmadı; Docker veya GitHub Actions ile üretilir.
+
+---
+
+## 1) Arayüzü hemen gör
+
+Kurulum yok, derleme yok:
+
+```text
+preview/index.html        ← çift tıkla, tarayıcıda açılır
+```
+
+Tarayıcıda çalışan bu prototip gerçek bir masaüstü gibi davranır:
+
+| Ne yapabilirsin | Nasıl |
+|---|---|
+| Uygulama aç | Görev çubuğu / Dock simgelerine tıkla |
+| Pencere taşı / küçült / büyüt / kapat | Başlık çubuğu, trafik ışıkları |
+| Başlat menüsü | Görev çubuğu solundaki muz düğmesi (Windows tarzı) |
+| Görev çubuğunu özelleştir | Sistem Ayarları → Görev Çubuğu (Dock / görev çubuğu, boyut, etiket, hizalama, otomatik gizle, saydamlık) |
+| Güncelleme bildirimi | GitHub Releases denetimi; ekranda **Yeni Güncelleme Var!** kartı, İndir / Sonraya Bırak |
+| Gizlilik | Gizlilik uygulaması: IP gizleme (Tor), MAC rastgeleleştirme, DNS/WebRTC/izleyici/çerez/güvenlik duvarı |
+| Spotlight araması | `Ctrl` + `Boşluk` (veya `⌘` + `Boşluk`) |
+| Launchpad | Dock'taki Launchpad simgesi |
+| Denetim Merkezi | Sağ üstteki kontrol simgesi |
+| Tema değiştir | Sistem Ayarları → Görünüm ya da Denetim Merkezi |
+| Duvar kağıdı değiştir | Masaüstüne sağ tık → Duvar Kağıdını Değiştir |
+| Kilit ekranı | Sol üstteki muz menüsü → Ekranı Kilitle |
+| Terminal | Dock → Terminal; `help`, `neofetch`, `ls`, `open gizlilik` dene |
+| Uygulama Mağazası | Dock → çanta simgesi; Firefox, GIMP, VLC, OBS ve daha fazlası |
+| Kurulum sihirbazı | Hoş Geldiniz → **Sistemi Kur** (Calamares akışının prototipi) |
+
+**Doğrudan bağlantılar:** `index.html#files`, `#firefox`, `#store`, `#installer`,
+`#settings`, `#shell`, `#start`, `#privacy`, `#updates`, `#terminal`, `#notes`,
+`#launchpad`, `#spotlight`, `#control`, `#lock`, `?theme=light`, `?shell=dock`,
+`?tbalign=center`.
+
+<p align="center">
+  <img src="docs/screenshots/files.png" width="49%" alt="Dosyalar">
+  <img src="docs/screenshots/terminal.png" width="49%" alt="Terminal">
+</p>
+<p align="center">
+  <img src="docs/screenshots/launchpad.png" width="49%" alt="Launchpad">
+  <img src="docs/screenshots/spotlight.png" width="49%" alt="Spotlight">
+</p>
+<p align="center">
+  <img src="docs/screenshots/settings-light.png" width="49%" alt="Sistem Ayarları">
+  <img src="docs/screenshots/control-center.png" width="32%" alt="Denetim Merkezi">
+</p>
+<p align="center">
+  <img src="docs/screenshots/firefox.png" width="49%" alt="Firefox">
+  <img src="docs/screenshots/store.png" width="49%" alt="Uygulama Mağazası">
+</p>
+<p align="center">
+  <img src="docs/screenshots/installer.png" width="72%" alt="Calamares kurulum sihirbazı">
+</p>
+
+### Görev çubuğu, başlat menüsü ve kabuk düzeni
+
+Pencereler macOS düzenini korur; alt çubuk ise Windows tarzı görev çubuğu ya da klasik
+Dock olarak seçilebilir. Boyut, etiket, hizalama, otomatik gizleme ve saydamlık
+**Sistem Ayarları → Görev Çubuğu** bölümünden yönetilir.
+
+<p align="center">
+  <img src="docs/screenshots/taskbar.png" width="49%" alt="Windows tarzı görev çubuğu">
+  <img src="docs/screenshots/start-menu.png" width="49%" alt="Başlat menüsü">
+</p>
+<p align="center">
+  <img src="docs/screenshots/shell-settings.png" width="72%" alt="Görev çubuğu ayarları">
+</p>
+
+### Güncelleme bildirimi ve gizlilik merkezi
+
+Yeni bir GitHub Release yayınlandığında masaüstünde **Yeni Güncelleme Var!** kartı çıkar;
+İndir ya da Sonraya Bırak seçilebilir. Gizlilik Merkezi ise IP ve MAC maskeleme ile
+DNS/WebRTC/izleyici/çerez/güvenlik duvarı katmanlarını tek yerden yönetir.
+
+<p align="center">
+  <img src="docs/screenshots/update-banner.png" width="49%" alt="Yeni Güncelleme Var bildirimi">
+  <img src="docs/screenshots/updates.png" width="49%" alt="Güncellemeler uygulaması">
+</p>
+<p align="center">
+  <img src="docs/screenshots/privacy.png" width="72%" alt="Gizlilik Merkezi">
+</p>
+
+---
+
+## 2) Gerçek ISO'yu üret
+
+### Docker ile (Windows / macOS / Linux — en kolay)
+
+```bash
+bash build/build-docker.sh
+# çıktı: dist/bananaos-*.iso
+```
+
+Docker Desktop açık olmalı; konteyner `--privileged` çalışır (loop aygıtları için).
+
+### Debian / Ubuntu üzerinde
+
+```bash
+sudo apt install live-build git
+sudo bash build/live-build/build.sh
+```
+
+### GitHub Actions ile (bulutta)
+
+1. Depoyu GitHub'a it (kök dizin `BananaOS` olacak şekilde).
+2. **Actions → BananaOS ISO → Run workflow**.
+3. Bitince `bananaos-iso` artifact'ını indir. `v1.0` gibi bir tag atarsan otomatik Release oluşur.
+
+### USB'ye yazma
+
+```bash
+# Linux / macOS
+sudo dd if=dist/bananaos-1.0-amd64.iso of=/dev/sdX bs=8M status=progress oflag=sync
+
+# Windows: Rufus veya balenaEtcher (UEFI + Legacy desteklenir)
+```
+
+Ayrıntılar: [`docs/BUILD.md`](docs/BUILD.md)
+
+---
+
+## 3) İçinde ne var?
+
+| Katman | Uygulama |
+|---|---|
+| Taban | Debian 12 *bookworm* (main + contrib + non-free + non-free-firmware) |
+| Masaüstü | GNOME 43 (`gnome-core`) + GDM |
+| Görsel tema | [WhiteSur](https://github.com/vinceliuice/WhiteSur-gtk-theme) GTK/Shell + WhiteSur ikonları |
+| Pencere düğmeleri | Solda `close,minimize,maximize` (macOS düzeni) |
+| Alt çubuk | Varsayılan: **görev çubuğu** (`dash-to-panel` + `arcmenu`, alt panel). Alternatif: macOS tarzı Dock (`dash-to-dock`). `bananaos-shell-mode` ile geçiş ve boyut ayarı |
+| Görev çubuğu | Başlat menüsü, sabitlenmiş uygulamalar, çalışan pencere göstergesi, sistem tepsisi, saat, masaüstünü göster |
+| Güncelleme | `bananaos-updater`: GitHub Releases denetimi, “Yeni Güncelleme Var!” penceresi, İndir / Sonraya Bırak, oturum açılışında otomatik denetim |
+| Gizlilik | `bananaos-privacy`: Tor ile IP maskeleme, `macchanger` ile MAC rastgeleleştirme, dnscrypt-proxy, ufw, GNOME proxy |
+| Arama | GNOME arama + prototipte Spotlight |
+| Kurulum | **Calamares** + `calamares-settings-debian`, BananaOS markalaması |
+| Açılış ekranı | Plymouth `bananaos` teması (muz sarısı başlık + animasyon) |
+| Giriş ekranı | GDM: BananaOS logosu, duvar kağıdı, karşılama metni |
+| Karşılama | `bananaos-welcome` — GTK3 tabanlı ilk açılış + kurulum, gizlilik ve güncelleme düğmeleri |
+| Dil | Türkçe varsayılan, `tr_TR.UTF-8`, Europe/Istanbul |
+| Yazı tipleri | Inter (arayüz), JetBrains Mono (kod), Noto Color Emoji |
+| Vurgu rengi | Muz sarısı `#F0B429` / `#FFD60A` |
+
+### Kurulu uygulamalar
+
+| Kategori | Uygulamalar |
+|---|---|
+| Tarayıcı / internet | Firefox ESR (TR), Chromium, Thunderbird (TR), Transmission, Remmina, FileZilla |
+| Medya | VLC, Rhythmbox, Celluloid, MPV, Kdenlive, HandBrake, Audacity, OBS Studio, Cheese, Shotwell, yt-dlp |
+| Grafik | GIMP (TR yardım), Inkscape, Krita, Blender, Darktable, Scribus |
+| Ofis | LibreOffice (Writer/Calc/Impress, TR), Calibre, GNOME Takvim, Kişiler, Haritalar |
+| Oyun | AisleRiot, GNOME Sudoku, Mayın Tarlası, Satranç, 2048, Stellarium, Childsplay |
+| Geliştirici | Git, Neovim, Python 3 + pip/venv + PyGObject, build-essential, ripgrep, fd, shellcheck |
+| Sanallaştırma | GNOME Boxes, Virt-Manager, QEMU |
+| Gizlilik | Tor, torsocks, macchanger, dnscrypt-proxy, WireGuard, OpenVPN, proxychains4, Firejail, BleachBit, Deja Dup, Seahorse, KeePassXC |
+| Sistem | GParted, Baobab, Synaptic, Timeshift, Gufw, fwupd, GNOME Extension Manager, Flatpak + GNOME Software |
+
+> Prototipteki **Uygulama Mağazası**, bu paketlerin bir bölümünü görsel olarak listeler;
+> gerçek sistemde kurulumlar `apt` ve Flatpak üzerinden yapılır.
+
+---
+
+## 4) Depo yapısı
+
+```text
+BananaOS/
+├── preview/                 # Tarayıcıda çalışan masaüstü prototipi
+│   ├── index.html
+│   ├── styles.css
+│   └── app.js
+├── branding/
+│   ├── logo/                # SVG logo, PNG (256/512) ve kelime markası
+│   ├── calamares/           # Kurulum ekranı karşılama görseli
+│   └── wallpapers/          # Banana Gecesi / Banana Şafağı (SVG + 2560×1440 PNG)
+├── build/
+│   ├── Dockerfile           # ISO derleme imajı
+│   ├── build-docker.sh      # Docker ile derleme
+│   └── live-build/
+│       ├── auto/config      # lb config
+│       ├── build.sh
+│       └── config/
+│           ├── package-lists/bananaos.list.chroot
+│           ├── hooks/normal/        # 0100 tema, 0200 markalama, 0300 temizlik
+│           └── includes.chroot/
+│               ├── etc/bananaos/    # version + update.conf
+│               ├── etc/dconf/       # masaüstü, görev çubuğu, Dock varsayılanları
+│               ├── etc/xdg/autostart/  # bananaos-updater
+│               ├── usr/local/bin/   # welcome, updater, privacy, shell-mode
+│               └── usr/share/       # ikonlar, duvar kağıtları, .desktop
+├── docs/
+│   ├── BUILD.md             # derleme kılavuzu
+│   ├── DESIGN.md            # tasarım sistemi
+│   └── screenshots/
+└── .github/workflows/build-iso.yml
+```
+
+---
+
+## 5) Özelleştirme
+
+**Duvar kağıdı:** `branding/wallpapers/` içine yeni PNG koy, sonra
+`build/live-build/config/includes.chroot/etc/dconf/db/local.d/00-bananaos` içindeki
+`picture-uri` yolunu güncelle.
+
+**Paket ekle/çıkar:** `config/package-lists/bananaos.list.chroot`.
+
+**Renkler:** `--accent` değişkeni prototipte `preview/styles.css`, gerçek sistemde
+`#F0B429` tonları ve WhiteSur tema varyantı üzerinden yönetilir.
+
+**Tema sürümü:** `config/hooks/normal/0100-themes.hook.chroot` içindeki depo adresleri.
+İnternet yoksa hook zarifçe Adwaita + Papirus'a düşer.
+
+**Görev çubuğu / Dock:** Prototipte **Sistem Ayarları → Görev Çubuğu**. Gerçek sistemde
+`bananaos-shell-mode` (GTK) ya da komut satırı:
+
+```bash
+bananaos-shell-mode --mode taskbar --size 48   # Windows tarzı alt panel
+bananaos-shell-mode --mode dock                # macOS tarzı Dock
+bananaos-shell-mode --status
+```
+
+Görev çubuğu `dash-to-panel` + `arcmenu`; Dock `dash-to-dock` ile çalışır. İnce ayar için
+**Uzantı Ayarları** düğmesi veya GNOME Extension Manager kullanılır.
+
+**Güncelleme deposu:** `etc/bananaos/update.conf` içindeki `REPO` ve `RELEASE_URL`
+değerlerini kendi GitHub deponuza göre değiştirin. `bananaos-updater --check` ile
+terminalden denetleyebilirsiniz. Yeni sürüm yayınlandığında oturum açılışında
+“Yeni Güncelleme Var!” penceresi çıkar.
+
+**Gizlilik:** `bananaos-privacy` uygulaması Tor, macchanger, dnscrypt-proxy ve ufw
+servislerini `pkexec` ile yönetir. Komut satırı durumu: `bananaos-privacy --status`.
+
+---
+
+## 6) Bilinen sınırlar
+
+- **Kurulum ekranı eklendi, canlı test edilmedi:** Calamares ve BananaOS markalaması
+  ISO ağacında hazır. Gerçek disk kurulumu yalnızca üretilen ISO bir VM/gerçek makinede
+  açıldığında doğrulanabilir; bu depo Windows ortamında derlenmedi.
+- **Görev çubuğu birebir aynı değil:** Prototipteki özel görev çubuğu/başlat menüsü
+  tarayıcıda çalışır. Gerçek GNOME oturumunda aynı görev `dash-to-panel` + `arcmenu`
+  uzantılarıyla yapılır; görünüm birebir aynı olmayabilir. Uzantı ayarları ISO üzerinde
+  açılmadan doğrulanamaz.
+- **Güncelleme deposu yer tutucu:** `bananaos/bananaos` gerçek bir Release yayınlamadığı
+  sürece gerçek sistem “güncelleme yok” der; prototip tanıtım amaçlı 1.1 “Cavendish”
+  sürümünü gösterir. GitHub API hız sınırına takılırsa sessizce güncelliği korur.
+- **Gizlilik araçları donanım ister:** `macchanger`, Tor ve ufw gerçek ağ arayüzünde ve
+  polkit yetkisiyle çalışır. Tor, tüm uygulamaları otomatik proxy'lemez; GNOME proxy
+  ayarı ve `torsocks` kullanılır. Bu davranış bu depoda canlı test edilmedi.
+- **Güvenli önyükleme (Secure Boot):** imzalı değildir; BIOS'ta kapatılmalı veya kendi
+  anahtarınla imzalanmalı.
+- **Apple varlıkları yok:** SF Pro, macOS duvar kağıtları veya Apple ikonları kullanılmaz.
+  "macOS esintili", genel tasarım diline (yarı saydamlık, Dock, trafik ışıkları) bir göndermedir.
+- **ISO bu makinede derlenmedi:** ortam Windows olduğu için derleme Docker/CI üzerinden yapılır.
+- **Prototip ikonları:** arayüzde emoji yok; tüm uygulama simgeleri elle çizilmiş inline
+  SVG vektörlerdir. Gerçek sistemde WhiteSur ikon teması kullanılır.
+
+---
+
+## 7) Yol haritası
+
+- [x] Calamares ile disk kurulumu (markalama + masaüstü kısayolu)
+- [x] Emoji yerine SVG ikon seti + muz logosu
+- [x] Geniş uygulama seti (Firefox, GIMP, VLC, OBS, Flatpak…)
+- [x] Windows tarzı, özelleştirilebilir görev çubuğu + başlat menüsü (prototip ve GNOME uzantıları)
+- [x] GitHub Releases güncelleme bildirimi ve `bananaos-updater`
+- [x] IP/MAC maskeleme ve gizlilik merkezi (`bananaos-privacy`)
+- [ ] Secure Boot imzalama
+- [ ] BananaOS Mağaza arka ucu (apt + Flatpak API)
+- [ ] Dinamik duvar kağıtları (saate göre gece/şafak)
+- [ ] ARM64 imajı (Raspberry Pi / Apple Silicon VM)
+
+## Lisans
+
+Kod: **GPL-3.0-or-later** · Görseller: **CC BY-SA 4.0**
+Debian, GNOME ve WhiteSur kendi lisanslarına tabidir. Apple, macOS ve ilgili markalar
+Apple Inc.'e aittir; bu proje bağımsızdır.

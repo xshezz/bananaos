@@ -1,0 +1,20 @@
+# BananaOS GDM (giriş ekranı) markalaması
+# Uygulama: dconf update / gdm yeniden başlatma (bkz. 0200-branding hook)
+
+[org/gnome/login-screen]
+logo='/usr/share/pixmaps/bananaos-logo.png'
+banner-message-enable=true
+banner-message-text='BananaOS 1.0 — Debian tabanlı, macOS esintili'
+disable-user-list=true
+
+[org/gnome/desktop/interface]
+gtk-theme='WhiteSur-Dark'
+icon-theme='WhiteSur-dark'
+color-scheme='prefer-dark'
+font-name='Inter 11'
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/bananaos/bananaos-default.png'
+picture-uri-dark='file:///usr/share/backgrounds/bananaos/bananaos-default.png'
+picture-options='zoom'
+primary-color='#07131d'

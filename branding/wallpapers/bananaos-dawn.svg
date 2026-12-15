@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1440" width="2560" height="1440" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0.1" y1="0" x2="0.7" y2="1">
+      <stop offset="0%" stop-color="#FFF4C9"/>
+      <stop offset="34%" stop-color="#FFDF7E"/>
+      <stop offset="68%" stop-color="#FFC247"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="24%" stop-color="#FFF8DC" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#FFE08A" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#FFC247" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="mint" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#5FE3C4" stop-opacity="0.42"/>
+      <stop offset="52%" stop-color="#2DD4BF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0D9488" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="coral" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FF9F6B" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#FF6B4A" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- kurdele renkleri -->
+    <linearGradient id="wA" x1="0" y1="0" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#FFF7DE" stop-opacity="0.75"/>
+      <stop offset="80%" stop-color="#FFE9A8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FFD60A" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wB" x1="0" y1="0" x2="1" y2="0.7">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#FFF3C4" stop-opacity="0.55"/>
+      <stop offset="70%" stop-color="#FFA92E" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#E86A33" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wC" x1="0" y1="0.2" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0"/>
+      <stop offset="42%" stop-color="#5FE3C4" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#0F766E" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="vig" cx="0.5" cy="0.4" r="0.85">
+      <stop offset="55%" stop-color="#B4740A" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#8A4F04" stop-opacity="0.30"/>
+    </radialGradient>
+
+    <clipPath id="frame"><rect width="2560" height="1440"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="2560" height="1440" fill="url(#sky)"/>
+
+    <!-- güneş haleleri (filtresiz, yumuşak radyal gradyanlar) -->
+    <ellipse cx="1900" cy="320" rx="900" ry="760" fill="url(#sun)"/>
+    <ellipse cx="1900" cy="320" rx="480" ry="400" fill="url(#sun)" opacity="0.9"/>
+
+    <!-- renk lekeleri -->
+    <ellipse cx="480" cy="1160" rx="900" ry="640" fill="url(#mint)"/>
+    <ellipse cx="1360" cy="980" rx="780" ry="520" fill="url(#coral)"/>
+
+    <!-- katmanlı kurdeleler: geniş + orta + ince geçişler -->
+    <g stroke-linecap="round" fill="none">
+      <path d="M-140 940 C 330 700 640 1080 1120 880 C 1540 706 1810 940 2260 780 C 2430 720 2560 744 2700 812"
+            stroke="url(#wA)" stroke-width="210" opacity="0.16"/>
+      <path d="M-140 940 C 330 700 640 1080 1120 880 C 1540 706 1810 940 2260 780 C 2430 720 2560 744 2700 812"
+            stroke="url(#wA)" stroke-width="130" opacity="0.26"/>
+      <path d="M-140 940 C 330 700 640 1080 1120 880 C 1540 706 1810 940 2260 780 C 2430 720 2560 744 2700 812"
+            stroke="url(#wA)" stroke-width="62" opacity="0.42"/>
+      <path d="M-140 940 C 330 700 640 1080 1120 880 C 1540 706 1810 940 2260 780 C 2430 720 2560 744 2700 812"
+            stroke="#FFFFFF" stroke-width="7" opacity="0.55"/>
+
+      <path d="M-140 420 C 320 230 600 580 1060 400 C 1480 236 1760 470 2180 330 C 2400 258 2560 286 2700 360"
+            stroke="url(#wB)" stroke-width="190" opacity="0.16"/>
+      <path d="M-140 420 C 320 230 600 580 1060 400 C 1480 236 1760 470 2180 330 C 2400 258 2560 286 2700 360"
+            stroke="url(#wB)" stroke-width="110" opacity="0.22"/>
+      <path d="M-140 420 C 320 230 600 580 1060 400 C 1480 236 1760 470 2180 330 C 2400 258 2560 286 2700 360"
+            stroke="url(#wB)" stroke-width="52" opacity="0.3"/>
+
+      <path d="M-140 1300 C 360 1120 700 1370 1180 1210 C 1640 1058 1910 1250 2380 1110 C 2500 1076 2600 1090 2700 1128"
+            stroke="url(#wC)" stroke-width="200" opacity="0.16"/>
+      <path d="M-140 1300 C 360 1120 700 1370 1180 1210 C 1640 1058 1910 1250 2380 1110 C 2500 1076 2600 1090 2700 1128"
+            stroke="url(#wC)" stroke-width="120" opacity="0.2"/>
+      <path d="M-140 1300 C 360 1120 700 1370 1180 1210 C 1640 1058 1910 1250 2380 1110 C 2500 1076 2600 1090 2700 1128"
+            stroke="url(#wC)" stroke-width="56" opacity="0.28"/>
+    </g>
+
+    <!-- ince ışık çizgileri -->
+    <path d="M980 250 C 1500 110 2040 190 2440 360" fill="none" stroke="#FFFFFF" stroke-opacity="0.42" stroke-width="4"/>
+    <path d="M180 1240 C 700 1110 1160 1170 1560 1300" fill="none" stroke="#FFF8DC" stroke-opacity="0.28" stroke-width="3"/>
+
+    <!-- vinyet -->
+    <rect width="2560" height="1440" fill="url(#vig)"/>
+  </g>
+</svg>

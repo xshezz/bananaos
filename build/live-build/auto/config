@@ -1,0 +1,25 @@
+#!/bin/sh
+# BananaOS — live-build yapılandırması
+# Bu dosya `lb config noauto` ile çağrılır (bkz. build.sh).
+set -e
+
+lb config noauto \
+	--mode debian \
+	--distribution bookworm \
+	--architectures amd64 \
+	--archive-areas "main contrib non-free non-free-firmware" \
+	--linux-flavours amd64 \
+	--bootappend-live "boot=live components quiet splash locales=tr_TR.UTF-8,en_US.UTF-8 keyboard-layouts=tr,us timezone=Europe/Istanbul username=banana hostname=bananaos" \
+	--bootloaders "grub-efi,syslinux" \
+	--debian-installer none \
+	--memtest none \
+	--apt-recommends false \
+	--apt-indices false \
+	--compression xz \
+	--image-name "bananaos" \
+	--iso-application "BananaOS" \
+	--iso-preparer "BananaOS Projesi <merhaba@bananaos.org>" \
+	--iso-publisher "BananaOS — Debian tabanlı, macOS esintili" \
+	--iso-volume "BANANAOS_1_0" \
+	--checksums sha256 \
+	"$@"

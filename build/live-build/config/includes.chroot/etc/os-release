@@ -1,0 +1,13 @@
+PRETTY_NAME="BananaOS 1.0 (Plantain)"
+NAME="BananaOS"
+VERSION_ID="1.0"
+VERSION="1.0 (Plantain)"
+VERSION_CODENAME=plantain
+ID=bananaos
+ID_LIKE=debian
+ANSI_COLOR="1;33"
+HOME_URL="https://bananaos.org/"
+SUPPORT_URL="https://bananaos.org/yardim"
+BUG_REPORT_URL="https://bananaos.org/hata"
+LOGO=bananaos-logo
+DEBIAN_CODENAME=bookworm

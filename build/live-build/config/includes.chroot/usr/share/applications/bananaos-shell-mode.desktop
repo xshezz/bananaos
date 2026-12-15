@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=BananaOS Kabuk Düzeni
+Name[en]=BananaOS Shell Layout
+Comment=Alt çubuğu Dock ya da Windows tarzı görev çubuğu yap
+Comment[en]=Switch the bottom bar between Dock and a Windows-style taskbar
+Exec=/usr/local/bin/bananaos-shell-mode
+Icon=bananaos-logo
+Terminal=false
+Categories=Settings;DesktopSettings;GNOME;
+Keywords=taskbar;dock;görev çubuğu;panel;kabuk;
+StartupNotify=true

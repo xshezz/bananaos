@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 800" width="1400" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07131d"/>
+      <stop offset="55%" stop-color="#0b1622"/>
+      <stop offset="100%" stop-color="#132033"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.55">
+      <stop offset="0%" stop-color="#f0b429" stop-opacity="0.42"/>
+      <stop offset="55%" stop-color="#f0b429" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#f0b429" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="text" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#c9d4e2"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1400" height="800" fill="url(#bg)"/>
+  <rect width="1400" height="800" fill="url(#glow)"/>
+
+  <!-- ince dalga çizgileri -->
+  <path d="M0 620 C 260 520 420 700 700 610 S 1180 520 1400 600" fill="none" stroke="#f0b429" stroke-opacity="0.22" stroke-width="2"/>
+  <path d="M0 680 C 280 590 460 760 740 670 S 1200 590 1400 660" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.5"/>
+
+  <g transform="translate(700 268)">
+    <circle r="118" fill="#0d0a04" opacity="0.35"/>
+    <g transform="translate(-92 -92) scale(0.36)">
+      <rect x="26" y="26" width="460" height="460" rx="112" fill="#ffd60a"/>
+      <path fill="#fffaf0" d="M172 130C150 236 186 330 292 366c38 13 80 11 104-4 14-9 8-26-8-24-18 2-36 8-58 0-84-30-116-92-98-180 4-20 2-30-12-32-24-4-40-8-48 4Z"/>
+      <path fill="#f7d97a" opacity="0.55" d="M232 158C214 246 246 308 330 338c22 8 40 2 58 0-22 14-58 14-88 2-86-32-110-100-90-180Z"/>
+      <path fill="#8B5A2B" d="M170 128c-4-20 2-34 16-42 10-6 20-2 18 8-2 10-12 14-18 26-4 8-10 12-16 8Z"/>
+      <path fill="#2F8F5B" d="M404 128c40-8 66 18 62 58-38 8-64-18-62-58Z"/>
+    </g>
+  </g>
+
+  <text x="700" y="466" text-anchor="middle" font-family="Inter, 'Segoe UI', sans-serif"
+        font-size="82" font-weight="800" letter-spacing="-2" fill="url(#text)">BananaOS</text>
+  <text x="700" y="520" text-anchor="middle" font-family="Inter, 'Segoe UI', sans-serif"
+        font-size="24" font-weight="500" letter-spacing="4" fill="#ffd60a">KURULUM</text>
+  <text x="700" y="584" text-anchor="middle" font-family="Inter, 'Segoe UI', sans-serif"
+        font-size="21" fill="#9aa8ba">Debian 12 tabanlı, macOS esintili masaüstü</text>
+  <text x="700" y="700" text-anchor="middle" font-family="Inter, 'Segoe UI', sans-serif"
+        font-size="15" fill="#5f6c7d">Sürüm 1.0 “Plantain” · Calamares</text>
+</svg>

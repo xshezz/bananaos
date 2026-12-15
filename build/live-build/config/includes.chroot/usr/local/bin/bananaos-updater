@@ -1,0 +1,359 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+BananaOS Güncelleme Denetleyicisi
+─────────────────────────────────
+GitHub Releases üzerinden en son sürümü denetler. Yeni bir sürüm varsa
+masaüstünde “Yeni Güncelleme Var!” penceresini gösterir.
+
+Kullanım:
+    bananaos-updater             # pencereyi aç (güncelleme yoksa bilgi verir)
+    bananaos-updater --check     # yalnızca terminal çıktısı
+    bananaos-updater --autostart # oturum açılışında sessizce denetle
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import threading
+import urllib.request
+import webbrowser
+from datetime import datetime
+
+try:
+    import gi
+    gi.require_version("Gtk", "3.0")
+    gi.require_version("Gdk", "3.0")
+    from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+except (ImportError, ValueError):
+    Gtk = None
+
+GtkBaseWindow = Gtk.Window if Gtk is not None else object
+GtkBaseBox = Gtk.Box if Gtk is not None else object
+
+CONF = "/etc/bananaos/update.conf"
+VERSION_FILE = "/etc/bananaos/version"
+POSTPONE = os.path.expanduser("~/.config/bananaos/update-postponed")
+STATE = os.path.expanduser("~/.config/bananaos/updater.json")
+
+DEFAULTS = {
+    "REPO": "bananaos/bananaos",
+    "CHANNEL": "stable",
+    "CHECK_INTERVAL_HOURS": "6",
+    "RELEASE_URL": "https://github.com/bananaos/bananaos/releases",
+}
+
+CSS = b"""
+window.banana {
+    background: #16161c;
+    color: #f2f2f4;
+}
+.banner {
+    background: linear-gradient(150deg, #17244a 0%, #16161c 78%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+.kicker {
+    color: #ffd60a;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+}
+.headline {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+.sub {
+    color: #a1a1a8;
+    font-size: 12px;
+}
+.card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+}
+.note {
+    color: #cfcfd6;
+    font-size: 12px;
+}
+button.pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9px;
+    padding: 7px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #f2f2f4;
+    box-shadow: none;
+}
+button.pill:hover { background: rgba(255, 255, 255, 0.14); }
+button.primary {
+    background: #f0b429;
+    border-color: #f0b429;
+    color: #2b1d00;
+}
+button.primary:hover { background: #ffd60a; }
+.foot { color: #6e6e76; font-size: 10.5px; }
+"""
+
+
+def read_conf():
+    conf = dict(DEFAULTS)
+    try:
+        with open(CONF, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                conf[k.strip()] = v.strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return conf
+
+
+def current_version():
+    try:
+        with open(VERSION_FILE, encoding="utf-8") as fh:
+            first = fh.readline().strip()
+            if first:
+                parts = first.split()
+                return parts[0], " ".join(parts[1:]) or "Plantain"
+    except OSError:
+        pass
+    return "1.0", "Plantain"
+
+
+def version_key(text):
+    out = []
+    for part in str(text).replace("-", ".").split("."):
+        digits = "".join(ch for ch in part if ch.isdigit())
+        out.append(int(digits) if digits else 0)
+    return tuple(out)
+
+
+def load_state():
+    try:
+        with open(STATE, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(data):
+    try:
+        os.makedirs(os.path.dirname(STATE), exist_ok=True)
+        with open(STATE, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False, indent=2)
+    except OSError:
+        pass
+
+
+def fetch_latest(repo):
+    req = urllib.request.Request(
+        "https://api.github.com/repos/%s/releases/latest" % repo,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "BananaOS-Updater/1.0",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=12) as res:
+        data = json.loads(res.read().decode("utf-8"))
+    tag = str(data.get("tag_name") or "").lstrip("vV")
+    notes = [
+        line.lstrip("-* ").strip()
+        for line in str(data.get("body") or "").splitlines()
+        if line.strip()
+    ][:6]
+    return {
+        "version": tag,
+        "name": str(data.get("name") or tag).replace("BananaOS", "").strip() or tag,
+        "notes": notes,
+        "url": data.get("html_url") or DEFAULTS["RELEASE_URL"],
+        "published": str(data.get("published_at") or "")[:10],
+    }
+
+
+def postponed():
+    return os.path.exists(POSTPONE)
+
+
+def set_postponed():
+    try:
+        os.makedirs(os.path.dirname(POSTPONE), exist_ok=True)
+        with open(POSTPONE, "w", encoding="utf-8") as fh:
+            fh.write(datetime.now().isoformat(timespec="seconds") + "\n")
+    except OSError:
+        pass
+
+
+def open_terminal_update():
+    cmd = "sudo apt-get update && sudo apt-get -y upgrade && sudo apt-get -y autoremove"
+    for term in ("gnome-terminal", "kgx", "x-terminal-emulator"):
+        if shutil.which(term):
+            subprocess.Popen([term, "--", "bash", "-lc", cmd])
+            return
+    subprocess.Popen(["pkexec", "bash", "-lc", cmd])
+
+
+class UpdaterWindow(GtkBaseWindow):
+    def __init__(self, info, current):
+        super().__init__(title="BananaOS Güncellemeleri")
+        self.set_default_size(660, 540)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
+        self.get_style_context().add_class("banana")
+
+        provider = Gtk.CssProvider()
+        provider.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.add(outer)
+
+        banner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        banner.get_style_context().add_class("banner")
+        banner.set_border_width(26)
+
+        kicker = Gtk.Label(label="BANANAOS GÜNCELLEME", xalign=0)
+        kicker.get_style_context().add_class("kicker")
+        banner.pack_start(kicker, False, False, 0)
+
+        head = Gtk.Label(label="Yeni Güncelleme Var!", xalign=0)
+        head.get_style_context().add_class("headline")
+        banner.pack_start(head, False, False, 0)
+
+        sub = Gtk.Label(
+            label="BananaOS %s “%s” hazır  ·  şu an %s “%s”"
+            % (info["version"], info["name"], current[0], current[1]),
+            xalign=0,
+        )
+        sub.get_style_context().add_class("sub")
+        banner.pack_start(sub, False, False, 0)
+        outer.pack_start(banner, False, False, 0)
+
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        body.set_border_width(26)
+
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7)
+        card.get_style_context().add_class("card")
+        card.set_border_width(16)
+
+        title = Gtk.Label(label="Yenilikler", xalign=0)
+        title.set_markup("<b>Yenilikler</b>")
+        card.pack_start(title, False, False, 0)
+        notes = info["notes"] or ["Kararlılık ve güvenlik iyileştirmeleri."]
+        for note in notes:
+            row = Gtk.Label(label="•  " + note, xalign=0)
+            row.set_line_wrap(True)
+            row.get_style_context().add_class("note")
+            card.pack_start(row, False, False, 0)
+        body.pack_start(card, False, False, 0)
+
+        actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=9)
+        actions.set_halign(Gtk.Align.END)
+
+        later = Gtk.Button(label="Sonraya Bırak")
+        later.get_style_context().add_class("pill")
+        later.connect("clicked", self.on_later)
+        actions.pack_start(later, False, False, 0)
+
+        packages = Gtk.Button(label="Sistem Paketlerini Güncelle")
+        packages.get_style_context().add_class("pill")
+        packages.connect("clicked", lambda _b: open_terminal_update())
+        actions.pack_start(packages, False, False, 0)
+
+        download = Gtk.Button(label="İndir")
+        download.get_style_context().add_class("pill")
+        download.get_style_context().add_class("primary")
+        download.connect("clicked", lambda _b: webbrowser.open(info["url"]))
+        actions.pack_start(download, False, False, 0)
+
+        body.pack_start(actions, False, False, 0)
+
+        foot = Gtk.Label(
+            label="İndirme bağlantısı GitHub Releases sayfasında açılır. "
+            "Sürüm notları: %s" % info["url"],
+            xalign=0,
+        )
+        foot.set_line_wrap(True)
+        foot.get_style_context().add_class("foot")
+        body.pack_start(foot, False, False, 0)
+
+        outer.pack_start(body, True, True, 0)
+        self.connect("destroy", Gtk.main_quit)
+        self.show_all()
+
+    def on_later(self, _btn):
+        set_postponed()
+        self.destroy()
+
+
+def check(silent=False):
+    conf = read_conf()
+    current = current_version()
+    try:
+        info = fetch_latest(conf["REPO"])
+    except Exception as exc:  # ağ yok, depo yok, hız sınırı…
+        if not silent:
+            print("Güncelleme denetlenemedi: %s" % exc)
+        save_state({"checked": datetime.now().isoformat(timespec="seconds")})
+        return None
+    save_state(
+        {
+            "checked": datetime.now().isoformat(timespec="seconds"),
+            "latest": info["version"],
+            "repo": conf["REPO"],
+        }
+    )
+    if not info["version"] or version_key(info["version"]) <= version_key(current[0]):
+        if not silent:
+            print("BananaOS %s “%s” güncel." % current)
+        return None
+    if silent and postponed():
+        return info
+    return info
+
+
+def main():
+    autostart = "--autostart" in sys.argv
+    terminal = "--check" in sys.argv
+
+    def run_check():
+        info = check(silent=autostart or terminal)
+        if info and not terminal and not (autostart and postponed()):
+            UpdaterWindow(info, current_version())
+            Gtk.main()
+        elif terminal:
+            if info:
+                print("Yeni sürüm: %s “%s”" % (info["version"], info["name"]))
+            else:
+                print("Güncelleme yok.")
+        if autostart:
+            Gtk.main_quit()
+        return False
+
+    if terminal:
+        run_check()
+        return 0
+
+    if Gtk is None:
+        print("python3-gi / gir1.2-gtk-3.0 eksik.")
+        return 1
+
+    if autostart:
+        # Açılışta sistem hazır olsun diye kısa gecikme
+        GLib.timeout_add_seconds(10, run_check)
+        Gtk.main()
+        return 0
+
+    run_check()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

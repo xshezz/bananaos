@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+BananaOS Hoş Geldiniz
+─────────────────────
+İlk açılışta çalışan küçük bir GTK3 uygulaması: sürüm bilgisi,
+hızlı başlangıç düğmeleri ve kısayol ipuçları.
+
+Kullanım:
+    bananaos-welcome            # ilk seferde gösterir
+    bananaos-welcome --force    # her zaman gösterir
+"""
+
+import os
+import platform
+import subprocess
+import sys
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+
+APP_ID = "org.bananaos.Welcome"
+VERSION = "1.0"
+CODENAME = "Plantain"
+FLAG = os.path.expanduser("~/.config/bananaos/welcome-shown")
+LOGO = "/usr/share/pixmaps/bananaos-logo.svg"
+
+CSS = b"""
+window.banana-window {
+    background: #16161c;
+    color: #f2f2f4;
+}
+.header {
+    background: linear-gradient(160deg, #2a2010 0%, #16161c 70%);
+}
+.title {
+    font-family: Inter, "Cantarell", sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
+.subtitle {
+    color: #a1a1a8;
+    font-size: 13px;
+}
+.chip {
+    background: rgba(240, 180, 41, 0.16);
+    color: #ffd60a;
+    border-radius: 99px;
+    padding: 3px 12px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+.card-title {
+    font-weight: 700;
+    font-size: 12px;
+    color: #ffffff;
+}
+.card-text {
+    color: #a1a1a8;
+    font-size: 11px;
+}
+button.pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9px;
+    padding: 8px 18px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #f2f2f4;
+    box-shadow: none;
+}
+button.pill:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+button.primary {
+    background: #f0b429;
+    border-color: #f0b429;
+    color: #2b1d00;
+}
+button.primary:hover {
+    background: #ffd60a;
+}
+.footnote {
+    color: #6e6e76;
+    font-size: 10.5px;
+}
+"""
+
+
+def run(cmd):
+    try:
+        subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except FileNotFoundError:
+        pass
+
+
+class WelcomeWindow(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="BananaOS'a Hoş Geldiniz")
+        self.set_default_size(720, 600)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
+        self.get_style_context().add_class("banana-window")
+
+        provider = Gtk.CssProvider()
+        provider.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(),
+            provider,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+        )
+
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.add(outer)
+
+        # ── başlık ────────────────────────────────────────
+        header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        header.get_style_context().add_class("header")
+        header.set_border_width(30)
+
+        logo = Gtk.Image.new_from_file(LOGO)
+        logo.set_pixel_size(96)
+        header.pack_start(logo, False, False, 0)
+
+        title = Gtk.Label(label="BananaOS'a Hoş Geldiniz")
+        title.get_style_context().add_class("title")
+        header.pack_start(title, False, False, 0)
+
+        subtitle = Gtk.Label(
+            label="Debian tabanlı, macOS esintili masaüstün. Sade, hızlı ve tanıdık."
+        )
+        subtitle.get_style_context().add_class("subtitle")
+        header.pack_start(subtitle, False, False, 0)
+
+        chip = Gtk.Label(
+            label=f"Sürüm {VERSION} “{CODENAME}”  ·  Linux {platform.release()}"
+        )
+        chip.get_style_context().add_class("chip")
+        chip.set_halign(Gtk.Align.CENTER)
+        chip.set_margin_top(4)
+        header.pack_start(chip, False, False, 0)
+
+        outer.pack_start(header, False, False, 0)
+
+        # ── gövde ─────────────────────────────────────────
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+        body.set_border_width(26)
+
+        buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        buttons.set_halign(Gtk.Align.CENTER)
+
+        for label, cmd, primary in (
+            ("Sistemi Kur", ["pkexec", "calamares"], True),
+            ("Sistemi Keşfet", ["gnome-control-center"], False),
+            ("Dosyalar", ["nautilus"], False),
+            ("Mağaza", ["gnome-software"], False),
+        ):
+            btn = Gtk.Button(label=label)
+            btn.get_style_context().add_class("pill")
+            if primary:
+                btn.get_style_context().add_class("primary")
+            btn.connect("clicked", lambda _b, c=cmd: run(c))
+            buttons.pack_start(btn, False, False, 0)
+
+        body.pack_start(buttons, False, False, 0)
+
+        extra = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        extra.set_halign(Gtk.Align.CENTER)
+        for label, cmd in (
+            ("Gizlilik Merkezi", ["/usr/local/bin/bananaos-privacy"]),
+            ("Güncellemeler", ["/usr/local/bin/bananaos-updater"]),
+            ("Görev Çubuğu", ["/usr/local/bin/bananaos-shell-mode"]),
+        ):
+            btn = Gtk.Button(label=label)
+            btn.get_style_context().add_class("pill")
+            btn.connect("clicked", lambda _b, c=cmd: run(c))
+            extra.pack_start(btn, False, False, 0)
+        body.pack_start(extra, False, False, 0)
+
+        cards = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        for head, text in (
+            ("Hazır uygulamalar", "Firefox, Thunderbird, GIMP, VLC, LibreOffice ve daha fazlası."),
+            ("Spotlight", "Süper tuşu ile her şeyi ara: uygulama, ayar, dosya."),
+            ("Kurulum", "Calamares sihirbazı ile BananaOS'u diske kalıcı olarak kur."),
+        ):
+            card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            card.get_style_context().add_class("card")
+            card.pack_start(Gtk.Label(label=head, xalign=0), False, False, 0)
+            lbl = Gtk.Label(label=text, xalign=0)
+            lbl.set_line_wrap(True)
+            lbl.set_max_width_chars(28)
+            lbl.get_style_context().add_class("card-text")
+            card.pack_start(lbl, False, False, 0)
+            cards.pack_start(card, True, True, 0)
+
+        body.pack_start(cards, False, False, 0)
+
+        hint = Gtk.Label(
+            label="İpucu: Ctrl + Boşluk ile arama, Super + Tab ile uygulama değiştir."
+        )
+        hint.get_style_context().add_class("footnote")
+        body.pack_start(hint, False, False, 0)
+
+        outer.pack_start(body, True, True, 0)
+
+        self.connect("key-press-event", self.on_key)
+        self.connect("destroy", Gtk.main_quit)
+        self.show_all()
+
+    def on_key(self, _w, event):
+        if event.keyval == Gdk.KEY_Escape:
+            self.destroy()
+            return True
+        return False
+
+
+def main():
+    force = "--force" in sys.argv or "-f" in sys.argv
+
+    if os.path.exists(FLAG) and not force:
+        return 0
+
+    try:
+        os.makedirs(os.path.dirname(FLAG), exist_ok=True)
+        with open(FLAG, "w", encoding="utf-8") as fh:
+            fh.write(VERSION + "\n")
+    except OSError:
+        pass
+
+    WelcomeWindow()
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

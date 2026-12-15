@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160">
+  <defs>
+    <linearGradient id="w1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFD60A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(10,18) scale(0.235)">
+    <rect x="26" y="26" width="460" height="460" rx="112" fill="url(#w1)"/>
+    <path fill="#FFFDF2"
+          d="M172 130 C150 236 186 330 292 366 C330 379 372 377 396 362 C410 353 404 336 388 338 C370 340 352 346 330 338 C246 308 214 246 232 158 C236 138 234 128 220 126 C196 122 180 118 172 130 Z"/>
+    <path fill="#8B5A2B" d="M170 128 C166 108 172 94 186 86 C196 80 206 84 204 94 C202 104 192 108 186 120 C182 128 176 132 170 128 Z"/>
+  </g>
+  <text x="140" y="103" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="76" font-weight="700" letter-spacing="-2" fill="currentColor">Banana<tspan fill="#F59E0B">OS</tspan></text>
+</svg>

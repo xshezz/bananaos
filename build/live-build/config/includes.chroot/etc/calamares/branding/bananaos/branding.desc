@@ -1,0 +1,27 @@
+---
+# BananaOS — Calamares markalama
+componentName: bananaos
+
+strings:
+    productName: BananaOS
+    shortProductName: BananaOS
+    version: 1.0 "Plantain"
+    shortVersion: "1.0"
+    versionedName: BananaOS 1.0 "Plantain"
+    shortVersionedName: BananaOS 1.0
+    bootloaderEntryName: BananaOS
+    productUrl: "https://bananaos.org/"
+    supportUrl: "https://bananaos.org/destek"
+    releaseNotesUrl: "https://bananaos.org/surum-notlari"
+
+images:
+    productLogo: "logo.png"
+    productIcon: "logo.png"
+    productWelcome: "welcome.png"
+
+style:
+    sidebarBackground: "#0b1017"
+    sidebarText: "#ffffff"
+    sidebarTextSelect: "#ffd60a"
+    sidebarTextHighlight: "#ffd60a"
+    sidebarBackgroundCurrent: "#141c2a"

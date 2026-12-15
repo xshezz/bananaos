@@ -1,0 +1,12 @@
+
+      .-.
+     |o_o |     BananaOS 1.0 "Plantain"
+     |:_/ |     Debian 12 tabanlı · macOS esintili
+    //   \ \
+   (|     | )
+  /'\_   _/`\
+  \___)=(___/
+
+  Sistem bilgisi : neofetch
+  Güncelleme     : sudo apt update && sudo apt upgrade
+  Yardım         : bananaos-welcome --force

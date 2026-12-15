@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=BananaOS Gizlilik Merkezi
+Name[en]=BananaOS Privacy Center
+Comment=IP maskeleme, MAC rastgeleleştirme ve ağ koruması
+Comment[en]=IP masking, MAC randomization and network protection
+Exec=/usr/local/bin/bananaos-privacy
+Icon=bananaos-logo
+Terminal=false
+Categories=System;Settings;Security;
+Keywords=privacy;gizlilik;tor;mac;vpn;dns;
+StartupNotify=true

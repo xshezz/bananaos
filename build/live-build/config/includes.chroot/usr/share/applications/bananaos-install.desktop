@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=BananaOS'u Kur
+Name[en]=Install BananaOS
+Comment=BananaOS'u diske kalıcı olarak kur (Calamares)
+Comment[en]=Install BananaOS to disk with Calamares
+Exec=pkexec calamares
+Icon=bananaos-logo
+Terminal=false
+Categories=System;
+Keywords=install;kurulum;calamares;disk;
+StartupNotify=true

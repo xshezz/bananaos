@@ -1,0 +1,399 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+BananaOS Gizlilik Merkezi
+──────────────────────────
+IP maskeleme (Tor + GNOME proxy), MAC adresi rastgeleleştirme,
+şifreli DNS, güvenlik duvarı ve hızlı koruma.
+
+Kullanım:
+    bananaos-privacy
+    bananaos-privacy --status   # terminal çıktısı
+"""
+
+import json
+import os
+import random
+import re
+import subprocess
+import sys
+import threading
+import urllib.request
+
+try:
+    import gi
+    gi.require_version("Gtk", "3.0")
+    gi.require_version("Gdk", "3.0")
+    from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+except (ImportError, ValueError):
+    Gtk = None
+
+GtkBaseWindow = Gtk.Window if Gtk is not None else object
+GtkBaseBox = Gtk.Box if Gtk is not None else object
+
+STATE = os.path.expanduser("~/.config/bananaos/privacy.json")
+PROXY_SCHEMA = "org.gnome.system.proxy"
+
+CSS = b"""
+window.banana {
+    background: #16161c;
+    color: #f2f2f4;
+}
+.hero {
+    background: linear-gradient(140deg, #0f3b3a 0%, #16161c 78%);
+    border-bottom: 1px solid rgba(94, 234, 212, 0.18);
+}
+.hero-off {
+    background: linear-gradient(140deg, #3a1d1d 0%, #16161c 78%);
+    border-bottom: 1px solid rgba(255, 105, 97, 0.18);
+}
+.badge {
+    color: #2dd4bf;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+}
+.badge-off { color: #ff6961; }
+.headline {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+.sub { color: #a1a1a8; font-size: 12px; }
+.card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+}
+.card-title { font-weight: 700; font-size: 13px; }
+.value {
+    font-family: "JetBrains Mono", "Cascadia Code", monospace;
+    font-size: 16px;
+    color: #ffffff;
+}
+.muted { color: #a1a1a8; font-size: 11px; }
+.ok { color: #34c759; }
+.warn { color: #ff9f0a; }
+button.pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #f2f2f4;
+    box-shadow: none;
+}
+button.pill:hover { background: rgba(255, 255, 255, 0.14); }
+button.primary {
+    background: #2dd4bf;
+    border-color: #2dd4bf;
+    color: #00201c;
+}
+button.primary:hover { background: #5eead4; }
+.foot { color: #6e6e76; font-size: 10.5px; }
+"""
+
+
+def run(cmd, timeout=90):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return subprocess.CompletedProcess(cmd, 1, "", str(exc))
+
+
+def pkexec(cmd):
+    return run(["pkexec"] + cmd)
+
+
+def active(service):
+    out = run(["systemctl", "is-active", service], timeout=8).stdout.strip()
+    return out == "active"
+
+
+def default_iface():
+    out = run(["ip", "route", "get", "1.1.1.1"], timeout=6).stdout
+    match = re.search(r"\bdev\s+(\S+)", out)
+    return match.group(1) if match else ""
+
+
+def read_mac(iface):
+    if not iface:
+        return "—"
+    try:
+        with open("/sys/class/net/%s/address" % iface, encoding="utf-8") as fh:
+            return fh.read().strip().upper()
+    except OSError:
+        return "—"
+
+
+def public_ip():
+    try:
+        req = urllib.request.Request("https://api.ipify.org", headers={"User-Agent": "BananaOS-Privacy/1.0"})
+        with urllib.request.urlopen(req, timeout=8) as res:
+            return res.read().decode("utf-8").strip()
+    except Exception:
+        return "bağlantı yok"
+
+
+def set_gnome_proxy(enable):
+    if enable:
+        run(["gsettings", "set", PROXY_SCHEMA, "mode", "manual"])
+        run(["gsettings", "set", PROXY_SCHEMA + ".socks", "host", "127.0.0.1"])
+        run(["gsettings", "set", PROXY_SCHEMA + ".socks", "port", "9050"])
+    else:
+        run(["gsettings", "set", PROXY_SCHEMA, "mode", "none"])
+
+
+def load_state():
+    try:
+        with open(STATE, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(data):
+    try:
+        os.makedirs(os.path.dirname(STATE), exist_ok=True)
+        with open(STATE, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False, indent=2)
+    except OSError:
+        pass
+
+
+class Row(GtkBaseBox):
+    def __init__(self, title, subtitle):
+        super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        head = Gtk.Label(label=title, xalign=0)
+        head.get_style_context().add_class("card-title")
+        sub = Gtk.Label(label=subtitle, xalign=0)
+        sub.set_line_wrap(True)
+        sub.get_style_context().add_class("muted")
+        text.pack_start(head, False, False, 0)
+        text.pack_start(sub, False, False, 0)
+        self.pack_start(text, True, True, 0)
+        self.status = Gtk.Label(label="…", xalign=1)
+        self.status.get_style_context().add_class("muted")
+        self.pack_end(self.status, False, False, 0)
+
+
+class PrivacyWindow(GtkBaseWindow):
+    def __init__(self):
+        super().__init__(title="BananaOS Gizlilik Merkezi")
+        self.set_default_size(780, 660)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.get_style_context().add_class("banana")
+        self.iface = default_iface()
+        self.state = load_state()
+
+        provider = Gtk.CssProvider()
+        provider.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.add(outer)
+
+        self.hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+        self.hero.set_border_width(24)
+        self.badge = Gtk.Label(label="KORUMA KAPALI", xalign=0)
+        self.badge.get_style_context().add_class("badge")
+        self.badge.get_style_context().add_class("badge-off")
+        self.hero.pack_start(self.badge, False, False, 0)
+        head = Gtk.Label(label="Gizlilik Merkezi", xalign=0)
+        head.get_style_context().add_class("headline")
+        self.hero.pack_start(head, False, False, 0)
+        sub = Gtk.Label(
+            label="IP adresini, MAC adresini ve ağ izlerini tek yerden yönet.",
+            xalign=0,
+        )
+        sub.get_style_context().add_class("sub")
+        self.hero.pack_start(sub, False, False, 0)
+        self.hero.get_style_context().add_class("hero-off")
+        outer.pack_start(self.hero, False, False, 0)
+
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        body.set_border_width(24)
+
+        # IP kartı
+        ip_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        ip_card.get_style_context().add_class("card")
+        ip_card.set_border_width(16)
+        ip_head = Gtk.Label(label="IP adresi", xalign=0)
+        ip_head.get_style_context().add_class("card-title")
+        ip_card.pack_start(ip_head, False, False, 0)
+        self.ip_value = Gtk.Label(label="yükleniyor…", xalign=0)
+        self.ip_value.get_style_context().add_class("value")
+        ip_card.pack_start(self.ip_value, False, False, 0)
+        self.ip_note = Gtk.Label(label="Genel IP adresi", xalign=0)
+        self.ip_note.get_style_context().add_class("muted")
+        ip_card.pack_start(self.ip_note, False, False, 0)
+        ip_actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.ip_btn = Gtk.Button(label="IP'yi Gizle")
+        self.ip_btn.get_style_context().add_class("pill")
+        self.ip_btn.get_style_context().add_class("primary")
+        self.ip_btn.connect("clicked", self.on_toggle_ip)
+        ip_actions.pack_start(self.ip_btn, False, False, 0)
+        refresh = Gtk.Button(label="Yenile")
+        refresh.get_style_context().add_class("pill")
+        refresh.connect("clicked", lambda _b: self.load_ip())
+        ip_actions.pack_start(refresh, False, False, 0)
+        ip_card.pack_start(ip_actions, False, False, 0)
+        body.pack_start(ip_card, False, False, 0)
+
+        # MAC kartı
+        mac_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        mac_card.get_style_context().add_class("card")
+        mac_card.set_border_width(16)
+        mac_head = Gtk.Label(label="MAC adresi", xalign=0)
+        mac_head.get_style_context().add_class("card-title")
+        mac_card.pack_start(mac_head, False, False, 0)
+        self.mac_value = Gtk.Label(label=read_mac(self.iface), xalign=0)
+        self.mac_value.get_style_context().add_class("value")
+        mac_card.pack_start(self.mac_value, False, False, 0)
+        mac_note = Gtk.Label(
+            label="Arayüz: %s  ·  macchanger ile yerel olarak yönetilen adres" % (self.iface or "—"),
+            xalign=0,
+        )
+        mac_note.get_style_context().add_class("muted")
+        mac_card.pack_start(mac_note, False, False, 0)
+        self.mac_btn = Gtk.Button(label="MAC Adresini Rastgeleleştir")
+        self.mac_btn.get_style_context().add_class("pill")
+        self.mac_btn.connect("clicked", self.on_random_mac)
+        mac_card.pack_start(self.mac_btn, False, False, 0)
+        body.pack_start(mac_card, False, False, 0)
+
+        # Servisler
+        services = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        services.get_style_context().add_class("card")
+        services.set_border_width(16)
+        self.rows = {
+            "tor": Row("Tor ağı", "Trafiği Tor çıkış düğümünden geçirir (torsocks)."),
+            "dns": Row("Şifreli DNS", "dnscrypt-proxy ile DNS sorgularını şifreler."),
+            "firewall": Row("Güvenlik duvarı", "ufw ile gelen bağlantıları kapatır."),
+        }
+        for row in self.rows.values():
+            services.pack_start(row, False, False, 0)
+
+        quick = Gtk.Button(label="Hızlı Koruma: Hepsini Aç")
+        quick.get_style_context().add_class("pill")
+        quick.get_style_context().add_class("primary")
+        quick.connect("clicked", self.on_quick)
+        services.pack_start(quick, False, False, 0)
+        body.pack_start(services, False, False, 0)
+
+        foot = Gtk.Label(
+            label="Gerçek komutlar: sudo systemctl start tor  ·  sudo macchanger -r %s  ·  sudo ufw enable"
+            % (self.iface or "wlan0"),
+            xalign=0,
+        )
+        foot.set_line_wrap(True)
+        foot.get_style_context().add_class("foot")
+        body.pack_start(foot, False, False, 0)
+
+        outer.pack_start(body, True, True, 0)
+        self.connect("destroy", Gtk.main_quit)
+        self.show_all()
+        self.refresh_status()
+        self.load_ip()
+
+    # ── IP ──────────────────────────────────────────────
+    def load_ip(self):
+        def worker():
+            ip = public_ip()
+            GLib.idle_add(self.ip_value.set_text, ip)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def on_toggle_ip(self, _btn):
+        hiding = self.state.get("ip_hidden", False)
+        if not hiding:
+            res = pkexec(["systemctl", "start", "tor"])
+            if res.returncode == 0:
+                set_gnome_proxy(True)
+                self.state["ip_hidden"] = True
+                save_state(self.state)
+                self.ip_note.set_text("Maskelenmiş · GNOME proxy 127.0.0.1:9050")
+                self.ip_btn.set_label("IP'yi Göster")
+            else:
+                self.ip_note.set_text("Tor başlatılamadı: " + (res.stderr or "izin yok").strip()[:80])
+        else:
+            pkexec(["systemctl", "stop", "tor"])
+            set_gnome_proxy(False)
+            self.state["ip_hidden"] = False
+            save_state(self.state)
+            self.ip_note.set_text("Genel IP adresi")
+            self.ip_btn.set_label("IP'yi Gizle")
+            self.load_ip()
+        self.refresh_status()
+
+    # ── MAC ─────────────────────────────────────────────
+    def on_random_mac(self, _btn):
+        if not self.iface:
+            self.mac_value.set_text("arayüz bulunamadı")
+            return
+        res = pkexec(["macchanger", "-r", self.iface])
+        if res.returncode == 0:
+            self.mac_value.set_text(read_mac(self.iface))
+            self.state["mac_random"] = True
+            save_state(self.state)
+        else:
+            self.mac_value.set_text("değiştirilemedi (izin?)")
+
+    # ── servisler ───────────────────────────────────────
+    def refresh_status(self):
+        for key, row in self.rows.items():
+            on = active({"tor": "tor", "dns": "dnscrypt-proxy", "firewall": "ufw"}[key])
+            row.status.set_text("Açık" if on else "Kapalı")
+            ctx = row.status.get_style_context()
+            ctx.remove_class("ok")
+            ctx.remove_class("warn")
+            ctx.add_class("ok" if on else "warn")
+        tor_on = active("tor")
+        healthy = tor_on and active("dnscrypt-proxy") and active("ufw")
+        self.badge.set_text("KORUMA AÇIK" if healthy else "KORUMA KAPALI")
+        ctx = self.badge.get_style_context()
+        ctx.remove_class("badge-off")
+        if not healthy:
+            ctx.add_class("badge-off")
+        hctx = self.hero.get_style_context()
+        hctx.remove_class("hero")
+        hctx.remove_class("hero-off")
+        hctx.add_class("hero" if healthy else "hero-off")
+
+    def on_quick(self, _btn):
+        pkexec(["sh", "-c", "systemctl start tor; systemctl start dnscrypt-proxy; ufw --force enable"])
+        set_gnome_proxy(True)
+        self.state["ip_hidden"] = True
+        save_state(self.state)
+        self.ip_btn.set_label("IP'yi Göster")
+        self.ip_note.set_text("Maskelenmiş · GNOME proxy 127.0.0.1:9050")
+        self.refresh_status()
+
+
+def status():
+    iface = default_iface()
+    print("Arayüz : %s" % (iface or "—"))
+    print("MAC    : %s" % read_mac(iface))
+    print("IP     : %s" % public_ip())
+    for svc in ("tor", "dnscrypt-proxy", "ufw"):
+        print("%-14s: %s" % (svc, "açık" if active(svc) else "kapalı"))
+    return 0
+
+
+def main():
+    if "--status" in sys.argv:
+        return status()
+    if Gtk is None:
+        print("python3-gi / gir1.2-gtk-3.0 eksik.")
+        return 1
+    PrivacyWindow()
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

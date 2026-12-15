@@ -1,0 +1,19 @@
+#!/bin/sh
+# BananaOS ilk açılış hazırlığı (canlı oturumda bir kez çalışır)
+set -e
+
+echo "[BananaOS] ilk açılış hazırlığı"
+
+# Kullanıcı için dconf/GTK önbelleklerini tazele
+if [ -d /home/banana ]; then
+    chown -R banana:banana /home/banana 2>/dev/null || true
+fi
+
+# Masaüstü veritabanı
+update-desktop-database /usr/share/applications 2>/dev/null || true
+gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
+
+mkdir -p /var/lib/bananaos
+touch /var/lib/bananaos/first-boot-done
+
+echo "[BananaOS] hazır"

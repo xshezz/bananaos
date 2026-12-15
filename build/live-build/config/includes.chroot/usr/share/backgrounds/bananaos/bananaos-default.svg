@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1440" width="2560" height="1440" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.75" y2="1">
+      <stop offset="0%" stop-color="#040B14"/>
+      <stop offset="38%" stop-color="#0A1B2B"/>
+      <stop offset="72%" stop-color="#0E2A3A"/>
+      <stop offset="100%" stop-color="#07131D"/>
+    </linearGradient>
+
+    <radialGradient id="glowWarm" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FFD60A" stop-opacity="0.85"/>
+      <stop offset="45%" stop-color="#FFB300" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#FF8A00" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowTeal" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#37D6C0" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#1FA3A0" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0B6B70" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowRose" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FF7A59" stop-opacity="0.50"/>
+      <stop offset="60%" stop-color="#C2410C" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#7A1F00" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowCream" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FFF6D5" stop-opacity="0.90"/>
+      <stop offset="50%" stop-color="#FFE9A8" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#FFD60A" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="ribbon1" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0%" stop-color="#FFE066" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#FFD60A" stop-opacity="0.75"/>
+      <stop offset="52%" stop-color="#FFC61A" stop-opacity="0.95"/>
+      <stop offset="78%" stop-color="#FFAB00" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#FF8A00" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ribbon2" x1="0" y1="0.2" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#2DD4BF" stop-opacity="0.55"/>
+      <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ribbon3" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="40%" stop-color="#FFFFFF" stop-opacity="0.65"/>
+      <stop offset="60%" stop-color="#FFF3C4" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <filter id="blur160" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="120"/></filter>
+    <filter id="blur90" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="70"/></filter>
+    <filter id="blur40" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="28"/></filter>
+
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+
+    <radialGradient id="vignette" cx="0.5" cy="0.45" r="0.78">
+      <stop offset="55%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.55"/>
+    </radialGradient>
+
+    <clipPath id="frame"><rect width="2560" height="1440"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="2560" height="1440" fill="url(#sky)"/>
+
+    <!-- backdrop glows -->
+    <ellipse cx="1880" cy="330" rx="900" ry="620" fill="url(#glowWarm)" filter="url(#blur160)"/>
+    <ellipse cx="380" cy="1180" rx="820" ry="560" fill="url(#glowTeal)" filter="url(#blur160)"/>
+    <ellipse cx="1180" cy="860" rx="760" ry="420" fill="url(#glowRose)" filter="url(#blur160)"/>
+    <ellipse cx="1420" cy="180" rx="520" ry="280" fill="url(#glowCream)" filter="url(#blur160)"/>
+
+    <!-- flowing ribbons (Big Sur style) -->
+    <path d="M-120 980 C 320 760 620 1180 1080 980 C 1480 808 1760 1040 2200 880 C 2400 806 2560 830 2680 900"
+          fill="none" stroke="url(#ribbon1)" stroke-width="86" opacity="0.55" filter="url(#blur40)" stroke-linecap="round"/>
+    <path d="M-100 1040 C 340 830 640 1230 1100 1040 C 1500 876 1780 1096 2220 940 C 2420 870 2560 892 2680 960"
+          fill="none" stroke="url(#ribbon1)" stroke-width="30" opacity="0.85" filter="url(#blur90)" stroke-linecap="round"/>
+
+    <path d="M-140 420 C 300 260 560 560 980 420 C 1380 288 1640 470 2040 350 C 2300 272 2500 320 2680 400"
+          fill="none" stroke="url(#ribbon2)" stroke-width="64" opacity="0.5" filter="url(#blur40)" stroke-linecap="round"/>
+
+    <path d="M-120 1320 C 380 1120 700 1380 1180 1220 C 1640 1068 1900 1260 2380 1120 C 2500 1088 2600 1100 2700 1140"
+          fill="none" stroke="url(#ribbon3)" stroke-width="10" opacity="0.45" filter="url(#blur40)" stroke-linecap="round"/>
+
+    <!-- glass blobs -->
+    <g filter="url(#blur90)" opacity="0.75">
+      <ellipse cx="2060" cy="760" rx="300" ry="200" fill="#FFD60A" opacity="0.16"/>
+      <ellipse cx="1660" cy="620" rx="200" ry="120" fill="#FFF6D5" opacity="0.20"/>
+      <ellipse cx="760" cy="420" rx="260" ry="150" fill="#67E8F9" opacity="0.10"/>
+    </g>
+
+    <!-- fine highlight arc -->
+    <path d="M1200 250 C 1700 120 2160 200 2480 360" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="3"/>
+    <path d="M200 1250 C 700 1120 1120 1180 1500 1300" fill="none" stroke="#FFE9A8" stroke-opacity="0.16" stroke-width="2"/>
+
+    <!-- grain -->
+    <rect width="2560" height="1440" filter="url(#grain)" opacity="0.05"/>
+
+    <!-- vignette -->
+    <rect width="2560" height="1440" fill="url(#vignette)"/>
+  </g>
+</svg>

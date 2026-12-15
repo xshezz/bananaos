@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+BananaOS Kabuk Düzeni
+──────────────────────
+Alt çubuğu Dock (macOS tarzı) ya da görev çubuğu (Windows tarzı) olarak
+seçer. Görev çubuğu Dash to Panel + ArcMenu ile, Dock ise Dash to Dock
+ile çalışır.
+
+Kullanım:
+    bananaos-shell-mode
+    bananaos-shell-mode --mode taskbar --size 48
+    bananaos-shell-mode --status
+"""
+
+import subprocess
+import sys
+
+try:
+    import gi
+    gi.require_version("Gtk", "3.0")
+    gi.require_version("Gdk", "3.0")
+    from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+except (ImportError, ValueError):
+    Gtk = None
+
+GtkBaseWindow = Gtk.Window if Gtk is not None else object
+
+DTP = "dash-to-panel@jderose9.github.com"
+ARC = "arcmenu@arcmenu.com"
+D2D = "dash-to-dock@micxgx.gmail.com"
+APPIND = "appindicatorsupport@rgcjonas.gmail.com"
+USERTHEME = "user-theme@gnome-shell-extensions.gcampax.github.com"
+
+DTP_SCHEMA = "org.gnome.shell.extensions.dash-to-panel"
+ARC_SCHEMA = "org.gnome.shell.extensions.arcmenu"
+D2D_SCHEMA = "org.gnome.shell.extensions.dash-to-dock"
+SHELL_SCHEMA = "org.gnome.shell"
+_KEYS_CACHE = {}
+
+CSS = b"""
+window.banana { background: #16161c; color: #f2f2f4; }
+.hero {
+    background: linear-gradient(150deg, #2a2010 0%, #16161c 78%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+.headline { font-size: 25px; font-weight: 800; letter-spacing: -0.5px; }
+.sub { color: #a1a1a8; font-size: 12px; }
+.card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+}
+.card-on {
+    background: rgba(240, 180, 41, 0.12);
+    border-color: rgba(240, 180, 41, 0.5);
+}
+.card-title { font-weight: 700; font-size: 14px; }
+.muted { color: #a1a1a8; font-size: 11px; }
+button.pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9px;
+    padding: 7px 15px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #f2f2f4;
+    box-shadow: none;
+}
+button.pill:hover { background: rgba(255, 255, 255, 0.14); }
+button.primary { background: #f0b429; border-color: #f0b429; color: #2b1d00; }
+button.primary:hover { background: #ffd60a; }
+.foot { color: #6e6e76; font-size: 10.5px; }
+"""
+
+
+def gs_get(schema, key):
+    res = subprocess.run(["gsettings", "get", schema, key], capture_output=True, text=True)
+    return res.stdout.strip() if res.returncode == 0 else ""
+
+
+def gs_set(schema, key, value):
+    res = subprocess.run(["gsettings", "set", schema, key, value], capture_output=True, text=True)
+    return res.returncode == 0
+
+
+def schema_keys(schema):
+    if schema not in _KEYS_CACHE:
+        res = subprocess.run(["gsettings", "list-keys", schema], capture_output=True, text=True)
+        _KEYS_CACHE[schema] = set(res.stdout.split()) if res.returncode == 0 else set()
+    return _KEYS_CACHE[schema]
+
+
+def set_if_key(schema, key, value):
+    if key in schema_keys(schema):
+        gs_set(schema, key, value)
+        return True
+    return False
+
+
+def enabled_extensions():
+    raw = gs_get(SHELL_SCHEMA, "enabled-extensions")
+    return [x.strip().strip("'\"") for x in raw.strip("[]").split(",") if x.strip()]
+
+
+def apply_mode(mode):
+    exts = [e for e in enabled_extensions() if e not in (DTP, ARC, D2D)]
+    if mode == "taskbar":
+        exts += [DTP, ARC]
+    elif mode == "dock":
+        exts += [D2D]
+    if APPIND not in exts:
+        exts.append(APPIND)
+    if USERTHEME not in exts:
+        exts.append(USERTHEME)
+    value = "[" + ", ".join("'%s'" % e for e in exts) + "]"
+    gs_set(SHELL_SCHEMA, "enabled-extensions", value)
+
+    if mode == "taskbar":
+        set_if_key(DTP_SCHEMA, "panel-position", "'BOTTOM'")
+        set_if_key(DTP_SCHEMA, "show-apps-button", "true")
+        set_if_key(DTP_SCHEMA, "show-activities-button", "false")
+        set_if_key(DTP_SCHEMA, "show-favorites", "true")
+        set_if_key(DTP_SCHEMA, "show-running-apps", "true")
+        set_if_key(DTP_SCHEMA, "group-apps", "true")
+        set_if_key(DTP_SCHEMA, "dot-style-focused", "'DOTS'")
+        set_if_key(DTP_SCHEMA, "dot-style-unfocused", "'DOTS'")
+        set_if_key(DTP_SCHEMA, "trans-bg", "true")
+        set_if_key(DTP_SCHEMA, "stockgs-keep-top-panel", "false")
+        set_if_key(DTP_SCHEMA, "stockgs-keep-dash", "false")
+        set_if_key(ARC_SCHEMA, "menu-layout", "'Windows'")
+        set_if_key(ARC_SCHEMA, "menu-button-icon", "'ArcMenu'")
+        gs_set("org.gnome.desktop.wm.preferences", "button-layout", "'close,minimize,maximize:'")
+    else:
+        set_if_key(D2D_SCHEMA, "dock-position", "'BOTTOM'")
+        set_if_key(D2D_SCHEMA, "autohide", "false")
+        set_if_key(D2D_SCHEMA, "icon-size-fixed", "false")
+        set_if_key(D2D_SCHEMA, "running-indicator-style", "'DOTS'")
+        set_if_key(D2D_SCHEMA, "show-apps-at-top", "true")
+        gs_set("org.gnome.desktop.wm.preferences", "button-layout", "'close,minimize,maximize:'")
+    return mode
+
+
+def apply_size(size):
+    size = max(32, min(72, int(size)))
+    if "panel-size" in schema_keys(DTP_SCHEMA):
+        gs_set(DTP_SCHEMA, "panel-size", str(size))
+    if "dash-max-icon-size" in schema_keys(D2D_SCHEMA):
+        gs_set(D2D_SCHEMA, "dash-max-icon-size", str(size))
+    return size
+
+
+def current_mode():
+    exts = enabled_extensions()
+    return "taskbar" if DTP in exts else ("dock" if D2D in exts else "taskbar")
+
+
+class ShellWindow(GtkBaseWindow):
+    def __init__(self):
+        super().__init__(title="BananaOS Kabuk Düzeni")
+        self.set_default_size(650, 520)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
+        self.get_style_context().add_class("banana")
+        self.mode = current_mode()
+
+        provider = Gtk.CssProvider()
+        provider.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.add(outer)
+
+        hero = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        hero.set_border_width(24)
+        hero.get_style_context().add_class("hero")
+        head = Gtk.Label(label="Kabuk Düzeni", xalign=0)
+        head.get_style_context().add_class("headline")
+        hero.pack_start(head, False, False, 0)
+        sub = Gtk.Label(
+            label="Alt çubuğu macOS tarzı Dock ya da Windows tarzı görev çubuğu yap.",
+            xalign=0,
+        )
+        sub.get_style_context().add_class("sub")
+        hero.pack_start(sub, False, False, 0)
+        outer.pack_start(hero, False, False, 0)
+
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        body.set_border_width(24)
+
+        cards = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        self.cards = {}
+        for key, title, text in (
+            ("dock", "Dock", "macOS tarzı, ortada yüzen simge çubuğu. Büyütme ve otomatik gizleme destekler."),
+            ("taskbar", "Görev Çubuğu", "Windows tarzı alt panel: başlat menüsü, sabitlenmiş uygulamalar, sistem tepsisi ve saat."),
+        ):
+            card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            card.get_style_context().add_class("card")
+            card.set_border_width(16)
+            t = Gtk.Label(label=title, xalign=0)
+            t.get_style_context().add_class("card-title")
+            card.pack_start(t, False, False, 0)
+            d = Gtk.Label(label=text, xalign=0)
+            d.set_line_wrap(True)
+            d.set_max_width_chars(26)
+            d.get_style_context().add_class("muted")
+            card.pack_start(d, False, False, 0)
+            btn = Gtk.Button(label="Seç")
+            btn.get_style_context().add_class("pill")
+            btn.connect("clicked", lambda _b, k=key: self.choose(k))
+            card.pack_end(btn, False, False, 0)
+            cards.pack_start(card, True, True, 0)
+            self.cards[key] = card
+        body.pack_start(cards, False, False, 0)
+
+        size_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        label = Gtk.Label(label="Yükseklik", xalign=0)
+        label.get_style_context().add_class("card-title")
+        size_row.pack_start(label, True, True, 0)
+        self.scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 32, 72, 2)
+        try:
+            start_size = int(gs_get(DTP_SCHEMA, "panel-size") or 46)
+        except ValueError:
+            start_size = 46
+        self.scale.set_value(float(start_size))
+        self.scale.set_size_request(260, -1)
+        self.scale.connect("value-changed", lambda s: apply_size(int(s.get_value())))
+        size_row.pack_start(self.scale, False, False, 0)
+        body.pack_start(size_row, False, False, 0)
+
+        actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=9)
+        apply_btn = Gtk.Button(label="Uygula")
+        apply_btn.get_style_context().add_class("pill")
+        apply_btn.get_style_context().add_class("primary")
+        apply_btn.connect("clicked", lambda _b: self.choose(self.mode))
+        actions.pack_end(apply_btn, False, False, 0)
+        prefs = Gtk.Button(label="Uzantı Ayarları")
+        prefs.get_style_context().add_class("pill")
+        prefs.connect("clicked", lambda _b: subprocess.Popen(["gnome-extensions", "prefs", DTP if self.mode == "taskbar" else D2D]))
+        actions.pack_end(prefs, False, False, 0)
+        body.pack_start(actions, False, False, 0)
+
+        foot = Gtk.Label(
+            label="Görev çubuğu Dash to Panel + ArcMenu ile, Dock ise Dash to Dock ile çalışır. "
+            "Değişiklikler oturumu kapatmadan uygulanır.",
+            xalign=0,
+        )
+        foot.set_line_wrap(True)
+        foot.get_style_context().add_class("foot")
+        body.pack_start(foot, False, False, 0)
+
+        outer.pack_start(body, True, True, 0)
+        self.connect("destroy", Gtk.main_quit)
+        self.show_all()
+        self.paint()
+
+    def paint(self):
+        for key, card in self.cards.items():
+            ctx = card.get_style_context()
+            ctx.remove_class("card-on")
+            if key == self.mode:
+                ctx.add_class("card-on")
+
+    def choose(self, mode):
+        self.mode = mode
+        apply_mode(mode)
+        apply_size(int(self.scale.get_value()))
+        self.paint()
+
+
+def status():
+    print("Mod   : %s" % current_mode())
+    print("Boyut : %s" % (gs_get(DTP_SCHEMA, "panel-size") or "—"))
+    print("Eklentiler: %s" % ", ".join(enabled_extensions()))
+    return 0
+
+
+def main():
+    args = sys.argv[1:]
+    if "--status" in args:
+        return status()
+    mode = None
+    size = None
+    if "--mode" in args:
+        idx = args.index("--mode")
+        if idx + 1 < len(args):
+            mode = args[idx + 1]
+    if "--size" in args:
+        idx = args.index("--size")
+        if idx + 1 < len(args):
+            size = args[idx + 1]
+    if mode in ("dock", "taskbar"):
+        apply_mode(mode)
+        if size:
+            apply_size(size)
+        print("Kabuk düzeni: %s" % mode)
+        return 0
+    if Gtk is None:
+        print("python3-gi / gir1.2-gtk-3.0 eksik.")
+        return 1
+    ShellWindow()
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

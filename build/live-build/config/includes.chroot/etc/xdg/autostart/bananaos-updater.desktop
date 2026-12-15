@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=BananaOS Güncelleme Denetleyicisi
+Name[en]=BananaOS Update Checker
+Comment=GitHub Releases üzerinden yeni sürümleri denetler
+Comment[en]=Checks GitHub Releases for new versions
+Exec=/usr/local/bin/bananaos-updater --autostart
+Icon=bananaos-logo
+Terminal=false
+NoDisplay=true
+OnlyShowIn=GNOME;
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=10

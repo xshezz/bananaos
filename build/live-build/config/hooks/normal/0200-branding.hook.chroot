@@ -1,0 +1,81 @@
+#!/bin/sh
+# BananaOS — markalama, dconf varsayılanları, açılış ekranı, servisler
+set -e
+
+echo "──── BananaOS: markalama ────"
+
+DCONF=/etc/dconf/db/local.d/00-bananaos
+THEME="WhiteSur-Dark"
+ICONS="WhiteSur-dark"
+SHELL_THEME="WhiteSur-Dark"
+
+# Tema bulunamazsa güvenli varsayılanlara düş
+if [ ! -d /usr/share/themes/WhiteSur-Dark ]; then
+	echo "WhiteSur teması yok → Adwaita"
+	THEME="Adwaita"
+	SHELL_THEME=""
+	sed -i "s#'user-theme@gnome-shell-extensions.gcampax.github.com', ##" "$DCONF" || true
+fi
+if [ ! -d /usr/share/icons/WhiteSur-dark ]; then
+	echo "WhiteSur ikonları yok → Papirus-Dark"
+	ICONS="Papirus-Dark"
+fi
+
+sed -i "s/^gtk-theme=.*/gtk-theme='$THEME'/" "$DCONF"
+sed -i "s/^icon-theme=.*/icon-theme='$ICONS'/" "$DCONF"
+sed -i "s/^theme='WhiteSur-Dark'/theme='$THEME'/" "$DCONF"
+if [ -n "$SHELL_THEME" ]; then
+	sed -i "/^\[org\/gnome\/shell\/extensions\/user-theme\]/,/^$/ s/^name=.*/name='$SHELL_THEME'/" "$DCONF"
+fi
+
+# ── dconf veritabanı ─────────────────────────────────────────
+dconf update
+echo "dconf güncellendi ($THEME / $ICONS)"
+
+# ── plymouth açılış teması ───────────────────────────────────
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+	plymouth-set-default-theme bananaos >/dev/null 2>&1 || true
+fi
+update-initramfs -u -k all >/dev/null 2>&1 || true
+
+# ── ikon ve .desktop kayıtları ───────────────────────────────
+install -Dm644 /usr/share/pixmaps/bananaos-logo.svg \
+	/usr/share/icons/hicolor/scalable/apps/bananaos-logo.svg
+gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true
+update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
+
+# ── Calamares kurulum sihirbazı ──────────────────────────────
+if [ -f /etc/calamares/settings.conf ]; then
+	if grep -q '^branding:' /etc/calamares/settings.conf; then
+		sed -i 's/^branding:.*/branding: bananaos/' /etc/calamares/settings.conf
+	else
+		printf '\nbranding: bananaos\n' >> /etc/calamares/settings.conf
+	fi
+	echo "Calamares markalaması etkin: bananaos"
+else
+	echo "UYARI: /etc/calamares/settings.conf yok; calamares paketi kurulmamış olabilir."
+fi
+
+if [ -f /etc/calamares/branding/bananaos/branding.desc ]; then
+	echo "Calamares marka dosyaları hazır."
+fi
+
+# ── izinler ─────────────────────────────────────────────────
+chmod 0755 /usr/local/bin/bananaos-welcome /usr/local/bin/bananaos-first-boot \
+	/usr/local/bin/bananaos-updater /usr/local/bin/bananaos-privacy \
+	/usr/local/bin/bananaos-shell-mode
+chmod 0644 /etc/profile.d/bananaos.sh /etc/bananaos/update.conf /etc/bananaos/version
+update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
+
+# ── servisler ───────────────────────────────────────────────
+systemctl enable gdm3.service >/dev/null 2>&1 || true
+systemctl enable NetworkManager.service >/dev/null 2>&1 || true
+systemctl enable bluetooth.service >/dev/null 2>&1 || true
+systemctl enable bananaos-first-boot.service >/dev/null 2>&1 || true
+systemctl set-default graphical.target >/dev/null 2>&1 || true
+
+# ── karşılama uygulaması için python bağımlılığı kontrolü ───
+python3 -c "import gi; gi.require_version('Gtk','3.0')" 2>/dev/null || \
+	echo "UYARI: python3-gi eksik olabilir, karşılama uygulaması çalışmayabilir."
+
+echo "──── BananaOS: markalama tamam ────"

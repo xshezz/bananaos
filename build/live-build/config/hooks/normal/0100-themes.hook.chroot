@@ -1,0 +1,71 @@
+#!/bin/sh
+# BananaOS — macOS görünümlü tema katmanı (WhiteSur)
+# İnternet erişimi gerekir; erişim yoksa zarifçe atlanır ve Adwaita/Papirus kullanılır.
+set -e
+
+export DEBIAN_FRONTEND=noninteractive
+echo "──── BananaOS: tema kurulumu ────"
+
+cd /tmp
+rm -rf WhiteSur-gtk-theme WhiteSur-icon-theme
+
+# ── WhiteSur GTK + GNOME Shell teması ────────────────────────
+if git clone --depth=1 https://github.com/vinceliuice/WhiteSur-gtk-theme.git; then
+	cd WhiteSur-gtk-theme
+	chmod +x install.sh
+
+	# koyu + açık varyant, Monterey tarzı, yuvarlatılmış büyütülmüş pencereler
+	# not: -l (libadwaita) root ile çalıştırılmaz
+	./install.sh -d /usr/share/themes -t all -c light -c dark -m --round --shell -p 30 || \
+		./install.sh -d /usr/share/themes -t all -c light -c dark || \
+		./install.sh -d /usr/share/themes -t all || true
+
+	cd /tmp
+else
+	echo "UYARI: WhiteSur GTK indirilemedi, Adwaita kullanılacak."
+fi
+
+# ── WhiteSur ikon teması ─────────────────────────────────────
+if git clone --depth=1 https://github.com/vinceliuice/WhiteSur-icon-theme.git; then
+	cd WhiteSur-icon-theme
+	chmod +x install.sh
+	./install.sh -d /usr/share/icons || true
+	cd /tmp
+else
+	echo "UYARI: WhiteSur ikonları indirilemedi, Papirus kullanılacak."
+fi
+
+# ── GTK varsayılanları ───────────────────────────────────────
+mkdir -p /etc/gtk-3.0 /etc/gtk-4.0
+cat > /etc/gtk-3.0/settings.ini <<'EOF'
+[Settings]
+gtk-theme-name=WhiteSur-Dark
+gtk-icon-theme-name=WhiteSur-dark
+gtk-font-name=Inter 11
+gtk-application-prefer-dark-theme=true
+gtk-cursor-theme-name=Adwaita
+gtk-enable-animations=true
+EOF
+
+cat > /etc/gtk-4.0/settings.ini <<'EOF'
+[Settings]
+gtk-font-name=Inter 11
+gtk-application-prefer-dark-theme=true
+EOF
+
+# ── Inter yazı tipi ipuçları ─────────────────────────────────
+mkdir -p /etc/fonts/conf.d
+cat > /etc/fonts/conf.d/99-bananaos.conf <<'EOF'
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<fontconfig>
+  <alias><family>sans-serif</family><prefer><family>Inter</family></prefer></alias>
+  <alias><family>system-ui</family><prefer><family>Inter</family></prefer></alias>
+  <alias><family>monospace</family><prefer><family>JetBrains Mono</family></prefer></alias>
+</fontconfig>
+EOF
+
+fc-cache -f >/dev/null 2>&1 || true
+
+rm -rf /tmp/WhiteSur-gtk-theme /tmp/WhiteSur-icon-theme
+echo "──── BananaOS: tema katmanı tamam ────"

@@ -1,0 +1,17 @@
+# Satır sonlarını sabitle: Linux'ta çalışan betikler LF olmalı.
+* text=auto eol=lf
+
+# Betikler ve yapılandırma kesinlikle LF
+*.sh        text eol=lf
+*.hook.chroot text eol=lf
+*.desktop   text eol=lf
+*.list.chroot text eol=lf
+Dockerfile  text eol=lf
+
+# İkili dosyalar dönüştürülmesin
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.iso binary
+*.svg text eol=lf

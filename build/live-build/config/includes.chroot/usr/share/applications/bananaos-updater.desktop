@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=BananaOS Güncellemeleri
+Name[en]=BananaOS Updates
+Comment=GitHub Releases üzerinden güncellemeleri denetle ve kur
+Comment[en]=Check and install updates from GitHub Releases
+Exec=/usr/local/bin/bananaos-updater
+Icon=bananaos-logo
+Terminal=false
+Categories=System;Settings;
+Keywords=update;güncelleme;yükseltme;release;
+StartupNotify=true
