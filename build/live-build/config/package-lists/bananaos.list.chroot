@@ -55,13 +55,16 @@ yelp
 gnome-software
 
 # ── tema / görünüm araçları ──────────────────────────────────
+# dash-to-panel, arcmenu ve user-theme Debian deposunda yok:
+#   - user-theme  → gnome-shell-extensions içinde gelir
+#   - dash-to-panel + arcmenu → build sırasında 0400-extensions hook'u
+#     extensions.gnome.org'dan indirir
 gnome-shell-extension-dashtodock
-gnome-shell-extension-dashtopanel
-gnome-shell-extension-arcmenu
 gnome-shell-extension-manager
-gnome-shell-extension-user-theme
 gnome-shell-extension-appindicator
 gnome-shell-extension-prefs
+gnome-shell-extensions
+libglib2.0-bin
 sassc
 libglib2.0-dev-bin
 fonts-inter
@@ -80,8 +83,6 @@ libreoffice-impress
 libreoffice-gtk3
 libreoffice-l10n-tr
 hunspell-tr
-hyphen-tr
-mythes-tr
 
 # ── internet / tarayıcılar ───────────────────────────────────
 firefox-esr
@@ -120,7 +121,6 @@ alsa-utils
 
 # ── grafik / üretkenlik ──────────────────────────────────────
 gimp
-gimp-help-tr
 inkscape
 krita
 blender
@@ -137,7 +137,6 @@ gnome-mines
 gnome-chess
 gnome-2048
 stellarium
-childsplay
 
 # ── sanallaştırma ────────────────────────────────────────────
 gnome-boxes
@@ -145,10 +144,11 @@ virt-manager
 qemu-system-x86
 
 # ── gizlilik / güvenlik ──────────────────────────────────────
+# Not: dnscrypt-proxy bookworm'da yok. Şifreli DNS için isteğe bağlı
+# 'stubby' (DNS-over-TLS) elle kurulabilir; bananaos-privacy bunu zarifçe atlar.
 tor
 torsocks
 macchanger
-dnscrypt-proxy
 wireguard-tools
 openvpn
 proxychains4

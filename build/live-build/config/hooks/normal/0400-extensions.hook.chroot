@@ -1,0 +1,78 @@
+#!/bin/sh
+# BananaOS — Dash to Panel + ArcMenu uzantılarını kur
+# ─────────────────────────────────────────────────────────────
+# Bu iki uzantı Debian bookworm deposunda yok. GNOME 43 ile uyumlu
+# sürümü extensions.gnome.org'dan indirip /usr/share/gnome-shell/
+# extensions/ altına kurar. Ağ yoksa sessizce atlar (build devam eder;
+# o durumda yalnızca Dash to Dock kullanılabilir).
+set -e
+
+echo "──── BananaOS: GNOME uzantıları ────"
+
+python3 - <<'PY'
+import io
+import json
+import os
+import shutil
+import urllib.parse
+import urllib.request
+import zipfile
+
+EXT_DIR = "/usr/share/gnome-shell/extensions"
+SHELL_VERSION = "43"
+UUIDS = [
+    "dash-to-panel@jderose9.github.com",
+    "arcmenu@arcmenu.com",
+]
+
+os.makedirs(EXT_DIR, exist_ok=True)
+
+
+def install(uuid):
+    try:
+        info_url = (
+            "https://extensions.gnome.org/extension-info/?uuid=%s&shell_version=%s"
+            % (urllib.parse.quote(uuid), SHELL_VERSION)
+        )
+        with urllib.request.urlopen(info_url, timeout=40) as res:
+            info = json.load(res)
+        dl = info.get("download_url")
+        if not dl:
+            print("UYARI: %s için indirme adresi yok (GNOME %s uyumsuz olabilir)"
+                  % (uuid, SHELL_VERSION))
+            return
+        url = "https://extensions.gnome.org" + dl
+        with urllib.request.urlopen(url, timeout=120) as res:
+            data = res.read()
+
+        dest = os.path.join(EXT_DIR, uuid)
+        if os.path.isdir(dest):
+            shutil.rmtree(dest)
+        os.makedirs(dest, exist_ok=True)
+        with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            zf.extractall(dest)
+
+        # dosya izinleri: herkes okuyabilsin
+        for root, dirs, files in os.walk(dest):
+            os.chmod(root, 0o755)
+            for f in files:
+                os.chmod(os.path.join(root, f), 0o644)
+        print("kuruldu: %s (%s)" % (uuid, info.get("name", "?")))
+    except Exception as exc:  # ağ yok / API değişti / uyumsuz
+        print("UYARI: %s kurulamadı: %s" % (uuid, exc))
+
+
+for uuid in UUIDS:
+    install(uuid)
+PY
+
+# Şemaları derle (uzantı ayarları için gerekli)
+for d in /usr/share/gnome-shell/extensions/*/schemas; do
+	if [ -d "$d" ]; then
+		glib-compile-schemas "$d" 2>/dev/null || true
+	fi
+done
+
+chmod -R a+rX /usr/share/gnome-shell/extensions 2>/dev/null || true
+
+echo "──── BananaOS: uzantılar tamam ────"
