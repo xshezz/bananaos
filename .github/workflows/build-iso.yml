@@ -67,11 +67,11 @@ jobs:
             - **GitHub Releases güncelleme denetimi:** yeni sürümde “Yeni Güncelleme Var!”
               bildirimi, İndir / Sonraya Bırak (`bananaos-updater`)
             - **Gizlilik Merkezi:** Tor ile IP maskeleme, `macchanger` ile MAC rastgeleleştirme,
-              dnscrypt-proxy, ufw, GNOME proxy (`bananaos-privacy`)
+              ufw, GNOME proxy (isteğe bağlı DNS-over-TLS: `stubby`) (`bananaos-privacy`)
             - Calamares kurulum sihirbazı — BananaOS markalı
             - Geniş uygulama seti: Firefox ESR (TR), Thunderbird, Chromium, GIMP, VLC, OBS,
               LibreOffice, Kdenlive, HandBrake, Darktable, Scribus, Calibre, Blender, Krita
-            - Oyunlar (Stellarium, Childsplay…), sanallaştırma (GNOME Boxes, QEMU), geliştirici araçları
+            - Oyunlar (Stellarium, GNOME Sudoku, Satranç…), sanallaştırma (GNOME Boxes, QEMU), geliştirici araçları
             - BananaOS açılış ekranı (Plymouth), GDM markalaması
             - Türkçe dil, Inter yazı tipi, muz sarısı vurgu rengi
             - USB'ye yaz: `sudo dd if=bananaos-*.iso of=/dev/sdX bs=8M status=progress oflag=sync`
