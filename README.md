@@ -1,5 +1,8 @@
 # <img src="branding/logo/bananaos-logo.svg" width="34" alt=""> BananaOS
 
+[![BananaOS ISO](https://github.com/xshezz/bananaos/actions/workflows/build-iso.yml/badge.svg)](https://github.com/xshezz/bananaos/actions/workflows/build-iso.yml)
+[![Lisans: GPL-3.0](https://img.shields.io/badge/lisans-GPL--3.0-f0b429.svg)](LICENSE.md)
+
 **Debian 12 tabanlı, macOS esintili işletim sistemi.**
 
 BananaOS; Debian'ın sağlamlığını, macOS'un sakin ve tanıdık masaüstü diliyle birleştirir:
@@ -13,8 +16,8 @@ Ayrıca GitHub Releases tabanlı güncelleme bildirimi ve IP/MAC maskeleme merke
 </p>
 
 > **Durum:** Bu depo iki parçadan oluşur — (1) tarayıcıda çalışan **tam etkileşimli arayüz prototipi**,
-> (2) gerçek **boot edilebilir ISO** üreten live-build altyapısı. ISO derlemesi bu depoda
-> Windows ortamında yapılmadı; Docker veya GitHub Actions ile üretilir.
+> (2) gerçek **boot edilebilir ISO** üreten live-build altyapısı. ISO, GitHub Actions ile
+> otomatik derlenir; **Actions → BananaOS ISO → `bananaos-iso` artifact'ı**ndan indirilir.
 
 ---
 
