@@ -1181,7 +1181,7 @@ function buildPrivacy(body) {
         <section class="priv-card priv-wide">
           <h3>Koruma katmanları</h3>
           <div class="priv-layers">
-            ${layer("dns", "DNS sızıntı koruması", "dnscrypt-proxy ile şifreli DNS")}
+            ${layer("dns", "DNS sızıntı koruması", "DNS-over-TLS (stubby) ile şifreli DNS")}
             ${layer("webrtc", "WebRTC engeli", "Gerçek IP'nin tarayıcıdan sızmasını önle")}
             ${layer("tracker", "İzleyici engeli", "Reklam ve takip alan adlarını engelle")}
             ${layer("cookies", "Çerez temizliği", "Oturum kapanınca çerezleri sil")}
@@ -1192,7 +1192,7 @@ function buildPrivacy(body) {
         <section class="priv-card priv-wide priv-term">
           <h3>Gerçek sistemde</h3>
           <p>Bu pencere prototiptir; ISO'daki <code>bananaos-privacy</code> aracı aynı işleri şu komutlarla yapar:</p>
-          <pre>sudo apt install tor torsocks macchanger dnscrypt-proxy \\
+          <pre>sudo apt install tor torsocks macchanger stubby \\
   wireguard-tools openvpn proxychains4 firejail bleachbit
 sudo macchanger -r wlan0
 sudo systemctl start tor</pre>

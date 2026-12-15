@@ -129,6 +129,12 @@ bananaos-shell-mode --status                   # mevcut mod ve eklentiler
 | `usr/local/bin/bananaos-shell-mode` | Dock/görev çubuğu geçişi, panel boyutu |
 | `etc/dconf/db/local.d/00-bananaos` | `enabled-extensions`, `dash-to-panel`, `arcmenu` varsayılanları |
 | `usr/share/applications/bananaos-shell-mode.desktop` | Uygulama menüsü girişi |
+| `config/hooks/normal/0400-extensions.hook.chroot` | `dash-to-panel` + `arcmenu`'yü derleme sırasında `extensions.gnome.org`'dan kurar |
+
+Bu iki uzantı Debian 12 deposunda **yoktur**; hook, GNOME 43 ile uyumlu sürümü indirip
+`/usr/share/gnome-shell/extensions/` altına açar. Ağ erişimi yoksa hook uyarı verip
+derlemeyi sürdürür (o durumda yalnızca `dash-to-dock` kullanılabilir). `user-theme`
+uzantısı ayrı paket değildir; `gnome-shell-extensions` paketiyle birlikte gelir.
 
 Panelin birebir görünümü `dash-to-panel`/`arcmenu` sürümüne bağlıdır; GNOME **Uzantı
 Ayarları** veya `gnome-extensions prefs dash-to-panel@jderose9.github.com` ile değiştirilir.
@@ -167,7 +173,7 @@ pencereyi gizler. Güncelleme yoksa API hız sınırı / ağ hatası sessizce yu
 |---|---|---|
 | IP maskeleme | Tor + GNOME proxy | `systemctl start tor`, `gsettings set org.gnome.system.proxy mode manual` |
 | MAC rastgeleleştirme | `macchanger` | `macchanger -r <iface>` |
-| Şifreli DNS | `dnscrypt-proxy` | `systemctl start dnscrypt-proxy` |
+| Şifreli DNS (isteğe bağlı) | `stubby` (DNS-over-TLS) | `systemctl start stubby` |
 | Güvenlik duvarı | `ufw` | `ufw --force enable` |
 
 ```bash
@@ -181,7 +187,10 @@ bananaos-privacy --status   # arayüz, MAC, çıkış IP'si ve servis durumu
 |---|---|
 | `usr/local/bin/bananaos-privacy` | GTK3 gizlilik merkezi + `--status` |
 | `usr/share/applications/bananaos-privacy.desktop` | Uygulama menüsü girişi |
-| `config/package-lists/bananaos.list.chroot` | `tor`, `torsocks`, `macchanger`, `dnscrypt-proxy`, `wireguard-tools`, `openvpn`, `proxychains4`, `firejail`, `bleachbit` |
+| `config/package-lists/bananaos.list.chroot` | `tor`, `torsocks`, `macchanger`, `wireguard-tools`, `openvpn`, `proxychains4`, `firejail`, `bleachbit` |
+
+> `dnscrypt-proxy` Debian 12'de bulunmadığı için paket listesinde yoktur; şifreli DNS
+> istenirse `apt install stubby` ile DNS-over-TLS kullanılabilir.
 
 > **Sınırlar:** Tor tüm uygulamaları otomatik proxy'lemez; GNOME proxy ayarı ve `torsocks`
 > kullanılır. `macchanger` gerçek ağ arayüzünü ve root yetkisini gerektirir; Wi-Fi sürücüsü

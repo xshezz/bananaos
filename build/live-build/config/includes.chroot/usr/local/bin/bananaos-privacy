@@ -15,6 +15,7 @@ import json
 import os
 import random
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -109,6 +110,20 @@ def pkexec(cmd):
 def active(service):
     out = run(["systemctl", "is-active", service], timeout=8).stdout.strip()
     return out == "active"
+
+
+DNS_SERVICES = ("dnscrypt-proxy", "stubby")
+
+
+def dns_service():
+    """Kurulu şifreli DNS servisini döndürür; hiçbiri yoksa None."""
+    for svc in DNS_SERVICES:
+        if shutil.which(svc) or any(
+            os.path.exists(base + svc + ".service")
+            for base in ("/lib/systemd/system/", "/usr/lib/systemd/system/", "/etc/systemd/system/")
+        ):
+            return svc
+    return None
 
 
 def default_iface():
@@ -270,9 +285,15 @@ class PrivacyWindow(GtkBaseWindow):
         services = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         services.get_style_context().add_class("card")
         services.set_border_width(16)
+        dns = dns_service()
+        dns_desc = (
+            "%s ile DNS sorgularını şifreler." % dns
+            if dns
+            else "Kurulu değil · isteğe bağlı: sudo apt install stubby"
+        )
         self.rows = {
             "tor": Row("Tor ağı", "Trafiği Tor çıkış düğümünden geçirir (torsocks)."),
-            "dns": Row("Şifreli DNS", "dnscrypt-proxy ile DNS sorgularını şifreler."),
+            "dns": Row("Şifreli DNS", dns_desc),
             "firewall": Row("Güvenlik duvarı", "ufw ile gelen bağlantıları kapatır."),
         }
         for row in self.rows.values():
@@ -344,16 +365,30 @@ class PrivacyWindow(GtkBaseWindow):
             self.mac_value.set_text("değiştirilemedi (izin?)")
 
     # ── servisler ───────────────────────────────────────
+    @staticmethod
+    def service_for(key):
+        if key == "tor":
+            return "tor"
+        if key == "firewall":
+            return "ufw"
+        return dns_service()
+
     def refresh_status(self):
         for key, row in self.rows.items():
-            on = active({"tor": "tor", "dns": "dnscrypt-proxy", "firewall": "ufw"}[key])
-            row.status.set_text("Açık" if on else "Kapalı")
+            svc = self.service_for(key)
+            if not svc:
+                on = False
+                row.status.set_text("Kurulu değil")
+            else:
+                on = active(svc)
+                row.status.set_text("Açık" if on else "Kapalı")
             ctx = row.status.get_style_context()
             ctx.remove_class("ok")
             ctx.remove_class("warn")
             ctx.add_class("ok" if on else "warn")
-        tor_on = active("tor")
-        healthy = tor_on and active("dnscrypt-proxy") and active("ufw")
+        # Şifreli DNS isteğe bağlıdır: kurulu değilse korumayı engellemez.
+        dns = dns_service()
+        healthy = active("tor") and active("ufw") and (not dns or active(dns))
         self.badge.set_text("KORUMA AÇIK" if healthy else "KORUMA KAPALI")
         ctx = self.badge.get_style_context()
         ctx.remove_class("badge-off")
@@ -365,7 +400,12 @@ class PrivacyWindow(GtkBaseWindow):
         hctx.add_class("hero" if healthy else "hero-off")
 
     def on_quick(self, _btn):
-        pkexec(["sh", "-c", "systemctl start tor; systemctl start dnscrypt-proxy; ufw --force enable"])
+        cmds = ["systemctl start tor"]
+        dns = dns_service()
+        if dns:
+            cmds.append("systemctl start %s" % dns)
+        cmds.append("ufw --force enable")
+        pkexec(["sh", "-c", "; ".join(cmds)])
         set_gnome_proxy(True)
         self.state["ip_hidden"] = True
         save_state(self.state)
@@ -379,8 +419,13 @@ def status():
     print("Arayüz : %s" % (iface or "—"))
     print("MAC    : %s" % read_mac(iface))
     print("IP     : %s" % public_ip())
-    for svc in ("tor", "dnscrypt-proxy", "ufw"):
-        print("%-14s: %s" % (svc, "açık" if active(svc) else "kapalı"))
+    print("%-14s: %s" % ("tor", "açık" if active("tor") else "kapalı"))
+    dns = dns_service()
+    if dns:
+        print("%-14s: %s" % (dns, "açık" if active(dns) else "kapalı"))
+    else:
+        print("%-14s: %s" % ("şifreli DNS", "kurulu değil (isteğe bağlı: stubby)"))
+    print("%-14s: %s" % ("ufw", "açık" if active("ufw") else "kapalı"))
     return 0
 
 

@@ -108,7 +108,12 @@ kdenlive
 handbrake
 cheese
 shotwell
-pulseaudio
+# Ses: Debian 12 GNOME varsayılanı PipeWire. pulseaudio ile çakıştığı için
+# pulseaudio listeye alınmaz; pipewire-pulse pulseaudio API'sini sağlar.
+pipewire-audio
+pipewire-pulse
+pipewire-alsa
+wireplumber
 pavucontrol
 gstreamer1.0-plugins-base
 gstreamer1.0-plugins-good

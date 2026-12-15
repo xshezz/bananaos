@@ -156,7 +156,7 @@ Duvar kağıtları **SVG** olarak üretilir (ölçeklenebilir, küçük dosya) v
 | Spotlight | GNOME Shell arama (Super tuşu) |
 | Denetim Merkezi | GNOME hızlı ayarlar menüsü |
 | Güncelleme bildirimi | `bananaos-updater` (GitHub Releases API) + otomatik başlangıç |
-| Gizlilik Merkezi | `bananaos-privacy` (Tor, macchanger, dnscrypt-proxy, ufw) |
+| Gizlilik Merkezi | `bananaos-privacy` (Tor, macchanger, ufw) |
 | Sistem Ayarları | `gnome-control-center` + BananaOS görev çubuğu/Gizlilik girişleri |
 | Terminal | `gnome-terminal` + koyu profil |
 | Karşılama | `bananaos-welcome` (GTK3/PyGObject) |

@@ -152,7 +152,7 @@ Ayrıntılar: [`docs/BUILD.md`](docs/BUILD.md)
 | Alt çubuk | Varsayılan: **görev çubuğu** (`dash-to-panel` + `arcmenu`, alt panel). Alternatif: macOS tarzı Dock (`dash-to-dock`). `bananaos-shell-mode` ile geçiş ve boyut ayarı |
 | Görev çubuğu | Başlat menüsü, sabitlenmiş uygulamalar, çalışan pencere göstergesi, sistem tepsisi, saat, masaüstünü göster |
 | Güncelleme | `bananaos-updater`: GitHub Releases denetimi, “Yeni Güncelleme Var!” penceresi, İndir / Sonraya Bırak, oturum açılışında otomatik denetim |
-| Gizlilik | `bananaos-privacy`: Tor ile IP maskeleme, `macchanger` ile MAC rastgeleleştirme, dnscrypt-proxy, ufw, GNOME proxy |
+| Gizlilik | `bananaos-privacy`: Tor ile IP maskeleme, `macchanger` ile MAC rastgeleleştirme, ufw, GNOME proxy (şifreli DNS için isteğe bağlı `stubby`) |
 | Arama | GNOME arama + prototipte Spotlight |
 | Kurulum | **Calamares** + `calamares-settings-debian`, BananaOS markalaması |
 | Açılış ekranı | Plymouth `bananaos` teması (muz sarısı başlık + animasyon) |
@@ -168,16 +168,21 @@ Ayrıntılar: [`docs/BUILD.md`](docs/BUILD.md)
 |---|---|
 | Tarayıcı / internet | Firefox ESR (TR), Chromium, Thunderbird (TR), Transmission, Remmina, FileZilla |
 | Medya | VLC, Rhythmbox, Celluloid, MPV, Kdenlive, HandBrake, Audacity, OBS Studio, Cheese, Shotwell, yt-dlp |
-| Grafik | GIMP (TR yardım), Inkscape, Krita, Blender, Darktable, Scribus |
+| Grafik | GIMP, Inkscape, Krita, Blender, Darktable, Scribus |
 | Ofis | LibreOffice (Writer/Calc/Impress, TR), Calibre, GNOME Takvim, Kişiler, Haritalar |
-| Oyun | AisleRiot, GNOME Sudoku, Mayın Tarlası, Satranç, 2048, Stellarium, Childsplay |
+| Oyun | AisleRiot, GNOME Sudoku, Mayın Tarlası, Satranç, 2048, Stellarium |
 | Geliştirici | Git, Neovim, Python 3 + pip/venv + PyGObject, build-essential, ripgrep, fd, shellcheck |
 | Sanallaştırma | GNOME Boxes, Virt-Manager, QEMU |
-| Gizlilik | Tor, torsocks, macchanger, dnscrypt-proxy, WireGuard, OpenVPN, proxychains4, Firejail, BleachBit, Deja Dup, Seahorse, KeePassXC |
+| Gizlilik | Tor, torsocks, macchanger, WireGuard, OpenVPN, proxychains4, Firejail, BleachBit, Deja Dup, Seahorse, KeePassXC |
 | Sistem | GParted, Baobab, Synaptic, Timeshift, Gufw, fwupd, GNOME Extension Manager, Flatpak + GNOME Software |
 
 > Prototipteki **Uygulama Mağazası**, bu paketlerin bir bölümünü görsel olarak listeler;
 > gerçek sistemde kurulumlar `apt` ve Flatpak üzerinden yapılır.
+
+> **Bookworm'da bulunmayanlar:** `dash-to-panel` ve `arcmenu` Debian deposunda yoktur;
+> ISO derlemesi sırasında `0400-extensions` hook'u bunları `extensions.gnome.org`'dan
+> (GNOME 43 sürümü) kurar. `dnscrypt-proxy`, `childsplay` ve `gimp-help-tr` bookworm'da
+> bulunmadığı için paket listesinden çıkarıldı.
 
 ---
 
@@ -248,7 +253,7 @@ değerlerini kendi GitHub deponuza göre değiştirin. `bananaos-updater --check
 terminalden denetleyebilirsiniz. Yeni sürüm yayınlandığında oturum açılışında
 “Yeni Güncelleme Var!” penceresi çıkar.
 
-**Gizlilik:** `bananaos-privacy` uygulaması Tor, macchanger, dnscrypt-proxy ve ufw
+**Gizlilik:** `bananaos-privacy` uygulaması Tor, macchanger ve ufw
 servislerini `pkexec` ile yönetir. Komut satırı durumu: `bananaos-privacy --status`.
 
 ---
@@ -257,7 +262,7 @@ servislerini `pkexec` ile yönetir. Komut satırı durumu: `bananaos-privacy --s
 
 - **Kurulum ekranı eklendi, canlı test edilmedi:** Calamares ve BananaOS markalaması
   ISO ağacında hazır. Gerçek disk kurulumu yalnızca üretilen ISO bir VM/gerçek makinede
-  açıldığında doğrulanabilir; bu depo Windows ortamında derlenmedi.
+  açıldığında doğrulanabilir; ISO GitHub Actions üzerinde derlenir, geliştirme ortamı Windows'tur.
 - **Görev çubuğu birebir aynı değil:** Prototipteki özel görev çubuğu/başlat menüsü
   tarayıcıda çalışır. Gerçek GNOME oturumunda aynı görev `dash-to-panel` + `arcmenu`
   uzantılarıyla yapılır; görünüm birebir aynı olmayabilir. Uzantı ayarları ISO üzerinde
@@ -272,7 +277,9 @@ servislerini `pkexec` ile yönetir. Komut satırı durumu: `bananaos-privacy --s
   anahtarınla imzalanmalı.
 - **Apple varlıkları yok:** SF Pro, macOS duvar kağıtları veya Apple ikonları kullanılmaz.
   "macOS esintili", genel tasarım diline (yarı saydamlık, Dock, trafik ışıkları) bir göndermedir.
-- **ISO bu makinede derlenmedi:** ortam Windows olduğu için derleme Docker/CI üzerinden yapılır.
+- **ISO yerelde derlenmez:** geliştirme ortamı Windows olduğu için derleme GitHub Actions
+  (veya Docker/live-build bulunan bir Linux makinesi) üzerinden yapılır. Uzantılar derleme
+  sırasında ağdan indirildiği için CI'da internet erişimi gerekir.
 - **Prototip ikonları:** arayüzde emoji yok; tüm uygulama simgeleri elle çizilmiş inline
   SVG vektörlerdir. Gerçek sistemde WhiteSur ikon teması kullanılır.
 
