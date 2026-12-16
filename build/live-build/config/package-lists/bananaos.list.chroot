@@ -1,8 +1,13 @@
 # BananaOS canlı sistem paket listesi
 # ── canlı sistem ─────────────────────────────────────────────
+# ÖNEMLİ: live-build --apt-recommends false ile derleniyor. live-config'in
+# canlı kullanıcıyı (banana) oluşturması için user-setup ŞARTTIR; aksi halde
+# oturum açılmaz ve GDM giriş ekranı boş kalır.
 live-boot
 live-config
 live-config-systemd
+user-setup
+live-tools
 
 # ── çekirdek araçlar ─────────────────────────────────────────
 sudo
@@ -32,6 +37,11 @@ smartmontools
 gnome-core
 gnome-shell-extensions
 gdm3
+# X11 uyumluluğu: Calamares ve Qt5 uygulamaları (Krita, OBS, Scribus,
+# Stellarium) Wayland oturumunda XWayland ile çalışır. Xorg oturumu da
+# yedek olarak kurulur (--apt-recommends false olduğu için elle eklendi).
+xwayland
+xserver-xorg
 gnome-tweaks
 gnome-terminal
 nautilus

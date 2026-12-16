@@ -264,6 +264,18 @@ emin ol.
 `nvidia` sürücüsü kurulu değilse sorun olmamalı. Sanal makinede 3B hızlandırmayı kapat.
 Gerekirse `nomodeset` ekle.
 
+**GDM'de giriş alanı yok / ekran “takılı” görünüyor**
+İki nedeni olabilir:
+
+1. Canlı kullanıcı hiç oluşmamış olabilir. `live-build` `--apt-recommends false` ile
+   derlendiği için `live-config`'in **önerdiği** `user-setup` paketi listede açıkça
+   bulunmalıdır; yoksa `banana` kullanıcısı oluşmaz ve otomatik giriş yapılamaz.
+2. GDM logosu çok büyükse giriş alanını ekranın altına iter. Bu depoda 160 px
+   `bananaos-logo-gdm.png` kullanılır.
+
+Canlı kullanıcı: **`banana` / `live`** (yalnızca canlı oturumda). Kurulu sistemde
+Calamares'in oluşturduğu kullanıcı geçerlidir.
+
 **Türkçe karakterler bozuk**
 `locales=tr_TR.UTF-8` parametresi ve `locales` paketi kontrol edilmeli.
 

@@ -260,9 +260,12 @@ servislerini `pkexec` ile yönetir. Komut satırı durumu: `bananaos-privacy --s
 
 ## 6) Bilinen sınırlar
 
-- **Kurulum ekranı eklendi, canlı test edilmedi:** Calamares ve BananaOS markalaması
-  ISO ağacında hazır. Gerçek disk kurulumu yalnızca üretilen ISO bir VM/gerçek makinede
-  açıldığında doğrulanabilir; ISO GitHub Actions üzerinde derlenir, geliştirme ortamı Windows'tur.
+- **Canlı oturum ilk sürümde GDM'de takıldı (düzeltildi):** `--apt-recommends false`
+  nedeniyle `user-setup` paketi eksik kaldığı için canlı kullanıcı (`banana`) oluşmuyordu.
+  Paket listesine `user-setup`, `live-tools`, `xwayland` ve `xserver-xorg` eklendi; GDM
+  logosu 160 px'e küçültüldü. Düzeltilmiş ISO ile otomatik giriş beklenir; kurulum ekranı
+  (Calamares) ve disk kurulumu hâlâ bir VM'de doğrulanmayı bekliyor. Canlı kullanıcı:
+  `banana` / `live`.
 - **Görev çubuğu birebir aynı değil:** Prototipteki özel görev çubuğu/başlat menüsü
   tarayıcıda çalışır. Gerçek GNOME oturumunda aynı görev `dash-to-panel` + `arcmenu`
   uzantılarıyla yapılır; görünüm birebir aynı olmayabilir. Uzantı ayarları ISO üzerinde
