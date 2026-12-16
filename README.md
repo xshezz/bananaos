@@ -132,7 +132,7 @@ Hazır derlenmiş ISO (Actions run `49806207155`, `main` @ `2abee5c`):
 
 | | |
 |---|---|
-| Dosya | `dist/bananaos-amd64.hybrid.iso` (~3.13 GB artifact, 3.0 GiB ISO) |
+| Dosya | `dist/bananaos-amd64.hybrid.iso` (~3.13 GB artifact; 3.144.876.032 bayt ≈ 2,93 GiB) |
 | SHA-256 | `d235a08d992d1744a932159974d414e58a2f0ba4e5118e9a42815e7f3445b743` |
 | Canlı kullanıcı | `banana` / `live` (otomatik giriş) |
 
