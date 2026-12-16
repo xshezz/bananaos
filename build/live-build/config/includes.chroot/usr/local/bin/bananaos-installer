@@ -1,0 +1,22 @@
+#!/bin/sh
+# BananaOS — Calamares kurulum sihirbazını grafik oturumdan yetkiyle başlat
+# pkexec ortam değişkenlerini temizlediği için DISPLAY ve XAUTHORITY root
+# kabuğuna açıkça aktarılır. Böylece Calamares (Qt5/X11) hem Xorg hem de
+# Wayland oturumlarındaki XWayland üzerinde açılabilir.
+set -eu
+
+if [ "$(id -u)" -eq 0 ]; then
+	exec calamares "$@"
+fi
+
+if ! command -v pkexec >/dev/null 2>&1; then
+	echo "bananaos-installer: pkexec bulunamadı" >&2
+	exit 1
+fi
+
+XA="${XAUTHORITY:-$HOME/.Xauthority}"
+exec pkexec /bin/sh -c '
+	DISPLAY="$1"; XAUTHORITY="$2"; export DISPLAY XAUTHORITY
+	QT_QPA_PLATFORM=xcb; export QT_QPA_PLATFORM
+	exec calamares
+' _ "${DISPLAY:-:0}" "$XA"

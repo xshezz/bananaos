@@ -160,7 +160,7 @@ class WelcomeWindow(Gtk.Window):
         buttons.set_halign(Gtk.Align.CENTER)
 
         for label, cmd, primary in (
-            ("Sistemi Kur", ["pkexec", "calamares"], True),
+            ("Sistemi Kur", ["/usr/local/bin/bananaos-installer"], True),
             ("Sistemi Keşfet", ["gnome-control-center"], False),
             ("Dosyalar", ["nautilus"], False),
             ("Mağaza", ["gnome-software"], False),
