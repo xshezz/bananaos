@@ -29,6 +29,10 @@ Kurulum yok, derleme yok:
 preview/index.html        ← çift tıkla, tarayıcıda açılır
 ```
 
+Web sitesi sürümü: `site/` klasörü tamamen statik bir tanıtım sitesidir (indirme,
+ekran görüntüleri, kurulum, SSS ve `demo/` altında prototipin kendisi). Paylaşımlı
+barındırmaya `site/` içindekileri yüklemek yeterlidir; ayrıntılar [`site/README.md`](site/README.md).
+
 Tarayıcıda çalışan bu prototip gerçek bir masaüstü gibi davranır:
 
 | Ne yapabilirsin | Nasıl |
@@ -243,6 +247,11 @@ BananaOS/
 │   ├── index.html
 │   ├── styles.css
 │   └── app.js
+├── site/                    # Statik tanıtım sitesi (web barındırmaya hazır)
+│   ├── index.html           # tanıtım sayfası (indir, ekran görüntüleri, kurulum, SSS)
+│   ├── styles.css / app.js
+│   ├── assets/              # optimize JPG ekran görüntüleri, logo, OG görseli
+│   └── demo/                # prototipin site içi kopyası (Tarayıcıda Dene)
 ├── branding/
 │   ├── logo/                # SVG logo, PNG (256/512) ve kelime markası
 │   ├── calamares/           # Kurulum ekranı karşılama görseli

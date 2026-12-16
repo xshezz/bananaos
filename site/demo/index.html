@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BananaOS — Masaüstü</title>
+<meta name="description" content="BananaOS: Debian tabanlı, macOS esintili işletim sistemi. Etkileşimli masaüstü prototipi.">
+<link rel="icon" href="../assets/branding/logo/bananaos-logo.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="dark" data-wall="default" data-accent="banana" data-shell="taskbar" data-tb-align="left" data-tb-labels="on">
+
+<!-- WALLPAPER -->
+<div id="wallpaper" aria-hidden="true"></div>
+
+<!-- MENU BAR -->
+<header id="menubar">
+  <div class="mb-group mb-left">
+    <button class="mb-item mb-logo" id="menu-logo" title="BananaOS menüsü">
+      <svg viewBox="0 0 512 512" width="15" height="15" aria-hidden="true">
+        <path fill="currentColor" d="M172 130C150 236 186 330 292 366c38 13 80 11 104-4 14-9 8-26-8-24-18 2-36 8-58 0-84-30-116-92-98-180 4-20 2-30-12-32-24-4-40-8-48 4Z"/>
+        <path fill="currentColor" opacity=".55" d="M232 158c-18 88 14 150 98 180 22 8 40 2 58 0-22 14-58 14-88 2-86-32-110-100-90-180Z"/>
+      </svg>
+      <span class="sr-only">BananaOS</span>
+    </button>
+    <button class="mb-item mb-app-name" id="mb-app">Dosyalar</button>
+    <nav class="mb-menus" id="mb-menus">
+      <button class="mb-item">Dosya</button>
+      <button class="mb-item">Düzen</button>
+      <button class="mb-item">Görünüm</button>
+      <button class="mb-item">Geliştirici</button>
+      <button class="mb-item">Pencere</button>
+      <button class="mb-item">Yardım</button>
+    </nav>
+  </div>
+
+  <div class="mb-group mb-right">
+    <button class="mb-item mb-status" id="status-battery" title="Pil: %87">
+      <span class="battery"><i style="width:87%"></i></span>
+    </button>
+    <button class="mb-item mb-status" id="status-wifi" title="Wi-Fi: BananaNet">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M3 9.5a14 14 0 0 1 18 0"/><path d="M6.5 13a9 9 0 0 1 11 0"/><path d="M10 16.4a4 4 0 0 1 4 0"/><circle cx="12" cy="19.4" r=".9" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
+    <button class="mb-item mb-status" id="status-search" title="Spotlight (⌘/Ctrl + Boşluk)">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+    </button>
+    <button class="mb-item mb-status" id="status-control" title="Denetim Merkezi">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M7.5 9.5h9M7.5 14.5h9"/><circle cx="10" cy="9.5" r="1.6" fill="var(--menu-fg)" stroke="none"/><circle cx="14" cy="14.5" r="1.6" fill="var(--menu-fg)" stroke="none"/>
+      </svg>
+    </button>
+    <button class="mb-item mb-clock" id="clock">—</button>
+  </div>
+</header>
+
+<!-- DESKTOP ICONS -->
+<div id="desktop-icons">
+  <button class="desk-icon" data-open="files">
+    <span class="desk-glyph folder-glyph"></span>
+    <span>BananaOS</span>
+  </button>
+  <button class="desk-icon" data-open="about">
+    <span class="desk-glyph drive-glyph"></span>
+    <span>Banana Disk</span>
+  </button>
+</div>
+
+<!-- WINDOW LAYER -->
+<main id="window-layer"></main>
+
+<!-- DOCK (app.js tarafından SVG ikonlarla doldurulur) -->
+<nav id="dock" aria-label="Dock"></nav>
+
+<!-- GÖREV ÇUBUĞU (Windows tarzı, app.js tarafından doldurulur) -->
+<nav id="taskbar" aria-label="Görev çubuğu"></nav>
+
+<!-- BAŞLAT MENÜSÜ -->
+<div id="start-menu" hidden aria-label="Başlat menüsü">
+  <div class="sm-head">
+    <div class="sm-user">
+      <span class="sm-avatar"><img src="../assets/branding/logo/bananaos-logo.svg" alt=""></span>
+      <div><b>Banana Kullanıcısı</b><small>banana@bananaos</small></div>
+    </div>
+    <button class="sm-close" id="sm-close" aria-label="Kapat">×</button>
+  </div>
+  <div class="sm-search">
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+    <input id="sm-input" type="text" placeholder="Uygulama, ayar veya dosya ara" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="sm-scroll">
+    <div class="sm-section">
+      <div class="sm-section-head"><h4>Sabitlenenler</h4><span id="sm-count"></span></div>
+      <div class="sm-grid" id="sm-grid"></div>
+    </div>
+    <div class="sm-section">
+      <div class="sm-section-head"><h4>Tüm uygulamalar</h4></div>
+      <div class="sm-list" id="sm-list"></div>
+    </div>
+  </div>
+  <div class="sm-foot" id="sm-foot"></div>
+</div>
+
+<!-- LAUNCHPAD -->
+<div id="launchpad" class="overlay" hidden>
+  <div class="lp-search"><input type="text" id="lp-input" placeholder="Uygulama ara" autocomplete="off" spellcheck="false"></div>
+  <div class="lp-grid-apps" id="lp-grid"></div>
+  <p class="lp-hint">Launchpad'i kapatmak için <kbd>Esc</kbd></p>
+</div>
+
+<!-- SPOTLIGHT -->
+<div id="spotlight" class="overlay overlay-top" hidden>
+  <div class="spot-panel">
+    <svg class="spot-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+    <input type="text" id="spot-input" placeholder="BananaOS'ta ara" autocomplete="off" spellcheck="false">
+    <kbd>Esc</kbd>
+  </div>
+  <div class="spot-results" id="spot-results"></div>
+</div>
+
+<!-- CONTROL CENTER -->
+<div id="control-center" class="popover" hidden>
+  <div class="cc-grid">
+    <div class="cc-card cc-toggles">
+      <button class="cc-toggle" data-toggle="wifi"><span class="cc-dot cc-wifi">◔</span><span><b>Wi-Fi</b><small>BananaNet</small></span></button>
+      <button class="cc-toggle" data-toggle="bt"><span class="cc-dot cc-bt">ᛒ</span><span><b>Bluetooth</b><small>Açık</small></span></button>
+      <button class="cc-toggle" data-toggle="airdrop"><span class="cc-dot cc-air">◎</span><span><b>AirDrop</b><small>Herkes</small></span></button>
+    </div>
+    <div class="cc-card cc-tile">
+      <b>Odak</b>
+      <button class="cc-pill" data-toggle="focus">Rahatsız Etme</button>
+    </div>
+    <div class="cc-card cc-tile cc-wide">
+      <div class="cc-slider-head"><b>Ekran</b><span id="bright-val">%80</span></div>
+      <input type="range" id="bright" min="35" max="100" value="80">
+    </div>
+    <div class="cc-card cc-tile cc-wide">
+      <div class="cc-slider-head"><b>Ses</b><span id="vol-val">%45</span></div>
+      <input type="range" id="vol" min="0" max="100" value="45">
+    </div>
+    <div class="cc-card cc-tile cc-wide cc-theme">
+      <button class="cc-pill" id="cc-theme-btn">Görünüm: Koyu</button>
+      <button class="cc-pill" id="cc-spot">Spotlight</button>
+    </div>
+  </div>
+</div>
+
+<!-- APPLE MENU -->
+<div id="apple-menu" class="popover menu" hidden>
+  <button data-cmd="about">BananaOS Hakkında</button>
+  <button data-cmd="settings">Sistem Ayarları…</button>
+  <button data-cmd="store">Uygulama Mağazası…</button>
+  <button data-cmd="privacy">Gizlilik Merkezi…</button>
+  <button data-cmd="updates">Güncellemeler…</button>
+  <button data-cmd="install">BananaOS'u Kur…</button>
+  <hr>
+  <button data-cmd="sleep">Uyku</button>
+  <button data-cmd="restart">Yeniden Başlat…</button>
+  <button data-cmd="shutdown">Kapat…</button>
+  <hr>
+  <button data-cmd="lock">Ekranı Kilitle <span class="shortcut">⌃⌘Q</span></button>
+</div>
+
+<!-- CONTEXT MENU -->
+<div id="context-menu" class="popover menu" hidden>
+  <button data-cmd="newfolder">Yeni Klasör</button>
+  <button data-cmd="getinfo">Bilgi Al</button>
+  <hr>
+  <button data-cmd="wallpaper">Duvar Kağıdını Değiştir…</button>
+  <button data-cmd="settings">Masaüstünü Düzenle…</button>
+</div>
+
+<!-- NOTIFICATION -->
+<aside id="notification" hidden>
+  <span class="notif-icon"><img src="../assets/branding/logo/bananaos-logo.svg" alt=""></span>
+  <div>
+    <b>BananaOS'a hoş geldin</b>
+    <p>Her şey hazır. <kbd>Ctrl</kbd>+<kbd>Boşluk</kbd> ile arama yapabilirsin.</p>
+  </div>
+  <button id="notif-close" aria-label="Kapat">×</button>
+</aside>
+
+<!-- GÜNCELLEME BİLDİRİMİ -->
+<aside id="update-banner" hidden>
+  <span class="ub-icon" id="ub-icon" aria-hidden="true"></span>
+  <div class="ub-body">
+    <span class="ub-kicker">BananaOS Güncelleme</span>
+    <b>Yeni Güncelleme Var!</b>
+    <p><span id="ub-version">1.1 “Cavendish”</span> hazır · 486 MB</p>
+    <small id="ub-notes"></small>
+  </div>
+  <div class="ub-actions">
+    <button class="btn primary" id="ub-download">İndir</button>
+    <button class="btn" id="ub-later">Sonraya Bırak</button>
+  </div>
+  <button class="ub-close" id="ub-close" aria-label="Kapat">×</button>
+</aside>
+
+<!-- LOCK SCREEN -->
+<div id="lockscreen" hidden>
+  <div class="lock-inner">
+    <div class="lock-clock" id="lock-clock">21:34</div>
+    <div class="lock-date" id="lock-date">19 Kasım 2026, Perşembe</div>
+    <div class="lock-avatar"><img src="../assets/branding/logo/bananaos-logo.svg" alt="BananaOS"></div>
+    <div class="lock-name">Banana Kullanıcısı</div>
+    <div class="lock-field"><input type="password" id="lock-pass" placeholder="Parola" autocomplete="off"><button id="lock-go">→</button></div>
+    <p class="lock-hint">Devam etmek için Enter'a bas</p>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
+

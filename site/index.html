@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BananaOS — Debian tabanlı, macOS esintili işletim sistemi</title>
+<meta name="description" content="BananaOS: Debian 12 ve GNOME 43 tabanlı, macOS esintili, Türkçe, ücretsiz ve açık kaynak işletim sistemi. Görev çubuğu veya Dock, güncelleme bildirimleri ve gizlilik merkeziyle birlikte gelir.">
+<meta name="theme-color" content="#060d14">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="BananaOS">
+<meta property="og:title" content="BananaOS — Debian tabanlı, macOS esintili işletim sistemi">
+<meta property="og:description" content="Sade, hızlı ve tanıdık. Muz sarısı bir dokunuşla. İndirilebilir canlı ISO, tarayıcıda etkileşimli masaüstü prototipi.">
+<meta property="og:image" content="assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BananaOS — Debian tabanlı, macOS esintili işletim sistemi">
+<meta name="twitter:description" content="Sade, hızlı ve tanıdık. Muz sarısı bir dokunuşla.">
+<meta name="twitter:image" content="assets/og.jpg">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">İçeriğe geç</a>
+
+<!-- ───────────────────────── ÜST MENÜ ───────────────────────── -->
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#" aria-label="BananaOS ana sayfa">
+      <img src="assets/favicon.svg" alt="" width="28" height="28">
+      <span>Banana<b>OS</b></span>
+    </a>
+
+    <nav class="nav" id="site-nav" aria-label="Site menüsü">
+      <a href="#ozellikler">Özellikler</a>
+      <a href="#ekranlar">Ekran Görüntüleri</a>
+      <a href="#indir">İndir</a>
+      <a href="#kurulum">Kurulum</a>
+      <a href="#sss">SSS</a>
+      <a class="nav-demo" href="demo/">Tarayıcıda Dene</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="icon-link" href="https://github.com/xshezz/bananaos" target="_blank" rel="noopener" aria-label="GitHub deposu" title="GitHub deposu">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.3 11.3 0 0 0-3.6 22c.6.1.8-.2.8-.5v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.6.8.5A11.3 11.3 0 0 0 12 .7Z"/></svg>
+      </a>
+      <a class="btn btn-primary btn-sm" href="#indir">İndir</a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Menüyü aç" aria-expanded="false" aria-controls="site-nav">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ───────────────────────── HERO ───────────────────────── -->
+<section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">
+        <span class="dot" aria-hidden="true"></span>
+        Sürüm 1.0 “Plantain” yayında
+      </span>
+      <h1>Masaüstünün <span class="grad">muz sarısı</span> hâli.</h1>
+      <p class="lead">
+        BananaOS; Debian 12 ve GNOME 43 üzerine kurulu, macOS esintili, tamamen Türkçe,
+        ücretsiz ve açık kaynak bir işletim sistemidir. Sade, hızlı ve tanıdık.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="#indir">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+          ISO'yu İndir
+        </a>
+        <a class="btn btn-ghost btn-lg" href="demo/">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg>
+          Tarayıcıda Dene
+        </a>
+      </div>
+      <ul class="hero-badges" aria-label="Öne çıkanlar">
+        <li>Debian 12 <i>bookworm</i></li>
+        <li>GNOME 43</li>
+        <li>%100 Türkçe arayüz</li>
+        <li>GPL-3.0 lisanslı</li>
+      </ul>
+    </div>
+
+    <div class="hero-visual">
+      <div class="shot-frame" aria-hidden="true">
+        <div class="shot-bar">
+          <span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span>
+          <span class="shot-url">bananaos.local</span>
+        </div>
+        <img src="assets/screenshots/desktop.jpg" alt="BananaOS masaüstü" width="1440" height="810" fetchpriority="high">
+      </div>
+      <div class="float-chip chip-1">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+        Gizlilik Merkezi
+      </div>
+      <div class="float-chip chip-2">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9Z"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+        Yeni Güncelleme Var!
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── ŞERİT ───────────────────────── -->
+<section class="strip" aria-label="Kısa bilgiler">
+  <div class="container strip-grid">
+    <div class="strip-item">
+      <img src="assets/favicon.svg" alt="" width="22" height="22" aria-hidden="true">
+      <b>Debian 12 tabanlı</b>
+      <span>Kararlı, güvenli, uzun destekli temel</span>
+    </div>
+    <div class="strip-item">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg>
+      <b>macOS esintili arayüz</b>
+      <span>WhiteSur tema, trafik ışıkları, yuvarlak köşeler</span>
+    </div>
+    <div class="strip-item">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.6 4.2 5.6 4.2 9s-1.4 6.4-4.2 9c-2.8-2.6-4.2-5.6-4.2-9S9.2 5.6 12 3Z"/></svg>
+      <b>İnternetsiz de tema</b>
+      <span>Tema bulunamazsa zarifçe Adwaita'ya düşer</span>
+    </div>
+    <div class="strip-item">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V7l-8-4Z"/></svg>
+      <b>Gizlilik önce gelir</b>
+      <span>IP/MAC maskeleme, güvenlik duvarı, şifreli DNS</span>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── ÖZELLİKLER ───────────────────────── -->
+<section class="section" id="ozellikler">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <span class="kicker">Özellikler</span>
+      <h2>Tanıdık his, muz sarısı dokunuş</h2>
+      <p>Alıştığın masaüstünün zarafeti, Debian'ın sağlamlığı ve senin dilinde bir deneyim.</p>
+    </div>
+
+    <div class="features">
+      <article class="feature" data-reveal>
+        <span class="f-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 8h18"/><circle cx="6" cy="6" r=".6" fill="currentColor"/><circle cx="8" cy="6" r=".6" fill="currentColor"/></svg>
+        </span>
+        <h3>macOS esintili masaüstü</h3>
+        <p>Üstte ince menü çubuğu, yuvarlak köşeli pencereler, solda trafik ışığı düğmeleri ve yarı saydam yüzeyler. WhiteSur GTK/Shell teması ve ikonlarıyla gelir; Apple'a ait hiçbir varlık kullanılmaz.</p>
+      </article>
+
+      <article class="feature" data-reveal>
+        <span class="f-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="15" width="18" height="5" rx="2"/><path d="M7 15V9m5 6V6m5 9v-3"/></svg>
+        </span>
+        <h3>Görev çubuğu veya Dock</h3>
+        <p>Windows tarzı, özelleştirilebilir alt görev çubuğu (<i>dash-to-panel</i> + <i>ArcMenu</i> başlat menüsü) varsayılan gelir. Tek komutla macOS tarzı Dock'a geçebilir, panel boyunu ve konumunu değiştirebilirsin.</p>
+      </article>
+
+      <article class="feature" data-reveal>
+        <span class="f-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9Z"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+        </span>
+        <h3>Güncelleme bildirimleri</h3>
+        <p><code>bananaos-updater</code> oturum açılışında GitHub Releases'i denetler. Yeni sürüm varsa “Yeni Güncelleme Var!” penceresi çıkar; İndir ya da Sonraya Bırak dersin. Ağ yoksa sessizce bekler.</p>
+      </article>
+
+      <article class="feature" data-reveal>
+        <span class="f-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v5c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <h3>Gizlilik Merkezi</h3>
+        <p>Tor ile IP maskeleme, <code>macchanger</code> ile MAC rastgeleleştirme, ufw güvenlik duvarı ve isteğe bağlı şifreli DNS (stubby) tek uygulamada. Ayarlar paneline de entegredir.</p>
+      </article>
+
+      <article class="feature" data-reveal>
+        <span class="f-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+        </span>
+        <h3>Adım adım kurulum</h3>
+        <p>Calamares kurulum sihirbazı BananaOS markasıyla ISO'ya gömülü: dil, klavye, disk bölümleme, kullanıcı hesabı ve önyükleyici. Canlı oturumdan “Sistemi Kur” düğmesiyle açılır.</p>
+      </article>
+
+      <article class="feature" data-reveal>
+        <span class="f-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg>
+        </span>
+        <h3>Geniş uygulama seti</h3>
+        <p>Firefox, Chromium, LibreOffice, GIMP, Inkscape, Krita, Blender, VLC, OBS Studio, Kdenlive, Thunderbird, Transmission, Calibre, KeepassXC ve daha fazlası kutuyla birlikte gelir; üstüne Flatpak mağazası hazır.</p>
+      </article>
+    </div>
+
+    <ul class="mini-features" data-reveal>
+      <li>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        PipeWire ses altyapısı
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg>
+        Sanal makine dostu: VirtualBox, VMware, QEMU/SPICE
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 9h16"/></svg>
+        Türkçe dil, klavye ve saat dilimi
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg>
+        Zaman tüneli tarzı yedekleme (Timeshift) ve Déjà Dup
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>
+        Geliştiriciler için araçlar: Python, Git, GCC, Neovim
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ───────────────────────── EKRAN GÖRÜNTÜLERİ ───────────────────────── -->
+<section class="section section-alt" id="ekranlar">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <span class="kicker">Ekran Görüntüleri</span>
+      <h2>Yakından bak</h2>
+      <p>Etkileşimli prototipten alınan gerçek ekran görüntüleri. Büyütmek için üzerine tıkla.</p>
+    </div>
+
+    <div class="gallery" id="gallery" data-reveal>
+      <button class="shot" data-caption="Masaüstü — ilk açılış karşılama penceresi, üst menü çubuğu ve alt görev çubuğu">
+        <img src="assets/screenshots/desktop.jpg" alt="BananaOS masaüstü, koyu tema" width="1440" height="810" loading="lazy">
+        <span>Masaüstü</span>
+      </button>
+      <button class="shot" data-caption="Dosyalar — macOS esintili kenar çubuğu ve muz sarısı vurgulu seçim">
+        <img src="assets/screenshots/files.jpg" alt="Dosyalar uygulaması" width="1440" height="810" loading="lazy">
+        <span>Dosyalar</span>
+      </button>
+      <button class="shot" data-caption="Başlat menüsü — sabitlenen uygulamalar, arama ve tüm uygulamalar">
+        <img src="assets/screenshots/start-menu.jpg" alt="Başlat menüsü" width="1440" height="810" loading="lazy">
+        <span>Başlat Menüsü</span>
+      </button>
+      <button class="shot" data-caption="Gizlilik Merkezi — Tor, MAC rastgeleleştirme, güvenlik duvarı, şifreli DNS">
+        <img src="assets/screenshots/privacy.jpg" alt="Gizlilik Merkezi" width="1440" height="810" loading="lazy">
+        <span>Gizlilik Merkezi</span>
+      </button>
+      <button class="shot" data-caption="Güncelleme merkezi — GitHub Releases denetimi ve sürüm notları">
+        <img src="assets/screenshots/updates.jpg" alt="Güncellemeler" width="1440" height="810" loading="lazy">
+        <span>Güncellemeler</span>
+      </button>
+      <button class="shot" data-caption="“Yeni Güncelleme Var!” bildirimi — İndir veya Sonraya Bırak">
+        <img src="assets/screenshots/update-banner.jpg" alt="Güncelleme bildirimi" width="1440" height="810" loading="lazy">
+        <span>Güncelleme Bildirimi</span>
+      </button>
+      <button class="shot" data-caption="Sistem Ayarları — görev çubuğu / Dock düzeni ve boyut ayarları">
+        <img src="assets/screenshots/shell-settings.jpg" alt="Görev çubuğu ayarları" width="1440" height="810" loading="lazy">
+        <span>Görev Çubuğu Ayarları</span>
+      </button>
+      <button class="shot" data-caption="Açık tema ile Sistem Ayarları">
+        <img src="assets/screenshots/settings-light.jpg" alt="Açık tema ayarlar" width="1440" height="810" loading="lazy">
+        <span>Açık Tema</span>
+      </button>
+      <button class="shot" data-caption="Calamares kurulum sihirbazı, BananaOS markalamasıyla">
+        <img src="assets/screenshots/installer.jpg" alt="Kurulum ekranı" width="1440" height="810" loading="lazy">
+        <span>Kurulum</span>
+      </button>
+      <button class="shot" data-caption="Uygulama Mağazası — GNOME Software + Flatpak">
+        <img src="assets/screenshots/store.jpg" alt="Uygulama Mağazası" width="1440" height="810" loading="lazy">
+        <span>Uygulama Mağazası</span>
+      </button>
+      <button class="shot" data-caption="Uçbirim — BananaOS komut satırı araçlarıyla">
+        <img src="assets/screenshots/terminal.jpg" alt="Uçbirim" width="1440" height="810" loading="lazy">
+        <span>Uçbirim</span>
+      </button>
+      <button class="shot" data-caption="Launchpad — tüm uygulamalar tek ızgarada">
+        <img src="assets/screenshots/launchpad.jpg" alt="Launchpad" width="1440" height="810" loading="lazy">
+        <span>Launchpad</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── İNDİR ───────────────────────── -->
+<section class="section" id="indir">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <span class="kicker">İndir</span>
+      <h2>BananaOS 1.0 “Plantain”</h2>
+      <p>Tek dosyalık canlı ISO: kurmadan dene, beğenirsen Calamares ile diske kur.</p>
+    </div>
+
+    <div class="download-grid">
+      <div class="card iso-card" data-reveal>
+        <div class="iso-head">
+          <img src="assets/favicon.svg" alt="" width="46" height="46" aria-hidden="true">
+          <div>
+            <h3>bananaos-amd64.hybrid.iso</h3>
+            <p>Canlı sistem + kurulum · BIOS ve UEFI önyüklenebilir</p>
+          </div>
+        </div>
+
+        <dl class="facts">
+          <div><dt>Sürüm</dt><dd>1.0 “Plantain”</dd></div>
+          <div><dt>Taban</dt><dd>Debian 12 <i>bookworm</i> · amd64</dd></div>
+          <div><dt>Boyut</dt><dd id="iso-size">—</dd></div>
+          <div><dt>Canlı kullanıcı</dt><dd><code>banana</code> / <code>live</code> · otomatik giriş</dd></div>
+        </dl>
+
+        <div class="sha-box">
+          <span class="sha-label">SHA-256</span>
+          <code id="iso-sha">derleme tamamlanınca güncellenecek</code>
+          <button class="copy-btn" id="copy-sha" type="button" aria-label="SHA-256 değerini kopyala" title="Kopyala">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+          </button>
+        </div>
+
+        <div class="iso-actions">
+          <a class="btn btn-primary" id="iso-release" href="https://github.com/xshezz/bananaos/releases/latest" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+            GitHub Releases'tan İndir
+          </a>
+          <a class="btn btn-ghost" id="iso-actions-link" href="https://github.com/xshezz/bananaos/actions" target="_blank" rel="noopener">Actions artifact'ı</a>
+        </div>
+        <p class="fine">
+          ISO, GitHub Actions üzerinde derlenir. <code>bananaos-iso</code> artifact'ı indirildiğinde bir zip içinde gelir.
+          Artifact'lar bir süre sonra silinebilir; kalıcı bağlantı için depodaki Releases bölümünü kullan.
+        </p>
+      </div>
+
+      <div class="download-side">
+        <div class="card" data-reveal>
+          <h3 class="card-title">USB'ye yazma</h3>
+          <p class="card-sub">4 GB veya üzeri bir USB bellek yeterli.</p>
+          <div class="code-label">Linux / macOS</div>
+          <pre><code>sudo dd if=bananaos-amd64.hybrid.iso of=/dev/sdX \
+  bs=8M status=progress oflag=sync</code></pre>
+          <div class="code-label">Windows</div>
+          <p class="card-sub">Rufus veya balenaEtcher ile ISO'yu USB'ye yaz. UEFI ve Legacy BIOS desteklenir.</p>
+        </div>
+
+        <div class="card" data-reveal>
+          <h3 class="card-title">Sistem gereksinimleri</h3>
+          <ul class="check-list">
+            <li>64-bit x86 işlemci (amd64)</li>
+            <li>4 GB RAM (8 GB önerilir)</li>
+            <li>25 GB boş disk alanı (kurulum için)</li>
+            <li>4 GB+ USB bellek veya sanal makine</li>
+            <li>UEFI veya Legacy BIOS · Secure Boot kapalı olmalı</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── KURULUM ───────────────────────── -->
+<section class="section section-alt" id="kurulum">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <span class="kicker">Kurulum</span>
+      <h2>Üç adımda masaüstün</h2>
+      <p>İster USB'den gerçek makinede, ister sanal makinede dene.</p>
+    </div>
+
+    <ol class="steps">
+      <li data-reveal>
+        <span class="step-no">1</span>
+        <div>
+          <h3>ISO'yu indir ve yaz</h3>
+          <p>İndirdiğin <code>bananaos-amd64.hybrid.iso</code> dosyasını Rufus, balenaEtcher veya <code>dd</code> ile USB'ye yaz. Ya da doğrudan VirtualBox/VMware'e tak.</p>
+        </div>
+      </li>
+      <li data-reveal>
+        <span class="step-no">2</span>
+        <div>
+          <h3>Aç ve dene</h3>
+          <p>Sistem canlı olarak açılır ve <code>banana</code> kullanıcısıyla otomatik giriş yapar (şifre: <code>live</code>). Hiçbir şey kurulmadan masaüstünü keşfedebilirsin.</p>
+        </div>
+      </li>
+      <li data-reveal>
+        <span class="step-no">3</span>
+        <div>
+          <h3>İstersen diske kur</h3>
+          <p>Karşılama penceresindeki ya da masaüstündeki <b>BananaOS'u Kur</b> kısayolu Calamares'i açar. Dil, klavye, disk, kullanıcı ve önyükleyici ayarlarının ardından sistem diske kurulur.</p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="vm-grid">
+      <div class="card" data-reveal>
+        <h3 class="card-title">VirtualBox ayarları</h3>
+        <p class="card-sub">Akıcı bir deneyim için VM'yi şu değerlerle oluştur:</p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Ayar</th><th>Değer</th></tr></thead>
+            <tbody>
+              <tr><td>RAM</td><td>4096 MB veya üzeri</td></tr>
+              <tr><td>İşlemci</td><td>2+ çekirdek</td></tr>
+              <tr><td>Grafik denetleyicisi</td><td>VMSVGA · 128 MB video belleği</td></tr>
+              <tr><td>3B hızlandırma</td><td>Açık</td></tr>
+              <tr><td>Güçlendirilmiş oturum</td><td>Kapalı (Linux canlı sistem)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" data-reveal>
+        <h3 class="card-title">Sanal makine notları</h3>
+        <ul class="check-list">
+          <li>Varsayılan oturum <b>Xorg</b>'dur (<code>WaylandEnable=false</code>). Sanal makinelerde ve NVIDIA'da daha akıcıdır.</li>
+          <li>Ekran kararması ve kilit kapalı gelir (<code>idle-delay=0</code>).</li>
+          <li>VM algılanınca <code>bananaos-vm-tweaks</code> animasyonları otomatik kapatır.</li>
+          <li>ISO'da <code>dkms</code>, <code>linux-headers-amd64</code> ve <code>virtualbox-guest-additions-iso</code> hazır: <b>Aygıtlar → Konuk Eklentileri CD'sini Ekle</b> ile kurulabilir.</li>
+          <li>VMware ve QEMU/SPICE konuk araçları da ISO'da kuruludur.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── SSS ───────────────────────── -->
+<section class="section" id="sss">
+  <div class="container narrow">
+    <div class="section-head" data-reveal>
+      <span class="kicker">SSS</span>
+      <h2>Sıkça sorulan sorular</h2>
+    </div>
+
+    <div class="faq" data-reveal>
+      <details>
+        <summary>BananaOS ücretli mi?</summary>
+        <p>Hayır. Kod GPL-3.0-or-later, görseller CC BY-SA 4.0 lisansıyla ücretsiz ve açık kaynaktır. Debian depolarındaki özgür yazılımları kullanır.</p>
+      </details>
+      <details>
+        <summary>Apple veya macOS dosyaları kullanılıyor mu?</summary>
+        <p>Hayır. “macOS esintili” yalnızca genel tasarım diline (üst menü çubuğu, Dock, trafik ışıkları, yuvarlak köşeler) bir göndermedir. Apple'a ait logo, yazı tipi, ikon veya duvar kağıdı yoktur; temalar WhiteSur gibi açık kaynak projelerden gelir.</p>
+      </details>
+      <details>
+        <summary>Canlı oturumdaki kullanıcı adı ve şifre ne?</summary>
+        <p>Canlı oturumda kullanıcı adı <code>banana</code>, şifre <code>live</code>'dır ve otomatik giriş açıktır. Diske kurduğunda kendi kullanıcını Calamares içinde oluşturursun.</p>
+      </details>
+      <details>
+        <summary>Hangi donanımı destekliyor?</summary>
+        <p>64-bit x86 sistemlerde UEFI veya Legacy BIOS ile açılır. yaygın Wi-Fi, ekran kartı ve ses firmware'leri ISO'ya dahildir. ARM64 imajı henüz yoktur.</p>
+      </details>
+      <details>
+        <summary>Güncellemeler nasıl geliyor?</summary>
+        <p>Sistem açılışında <code>bananaos-updater</code> GitHub Releases'i denetler ve yeni sürüm varsa “Yeni Güncelleme Var!” penceresini gösterir. Depoda henüz yayınlanmış bir sürüm yoksa “güncelleme yok” der. Debian paket güncellemeleri için GNOME Software veya <code>sudo apt upgrade</code> kullanılır.</p>
+      </details>
+      <details>
+        <summary>Gizlilik araçları gerçekten çalışıyor mu?</summary>
+        <p>Tor, <code>macchanger</code> ve ufw gerçek ağ arayüzü ve yetkilendirme (polkit) ister. Tor tüm uygulamaları otomatik proxy'lemez; GNOME proxy ayarı ve <code>torsocks</code> kullanılır. Şifreli DNS için isteğe bağlı <code>stubby</code> kurulabilir; araç, kurulu olan servisi otomatik algılar.</p>
+      </details>
+      <details>
+        <summary>Projede emoji kullanılıyor mu?</summary>
+        <p>Arayüzde emoji yoktur: uygulama simgeleri elle çizilmiş SVG vektörleri, harfler de metin olarak kullanılır.</p>
+      </details>
+      <details>
+        <summary>Kaynak koda ve belgelere nasıl ulaşabilirim?</summary>
+        <p>Depo <a href="https://github.com/xshezz/bananaos" target="_blank" rel="noopener">github.com/xshezz/bananaos</a> adresindedir. Kurulum ve derleme ayrıntıları için depodaki <code>README.md</code>, <code>docs/BUILD.md</code> ve <code>docs/DESIGN.md</code> dosyalarına bakabilirsin.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ───────────────────────── ALT BİLGİ ───────────────────────── -->
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="#" aria-label="BananaOS ana sayfa">
+        <img src="assets/favicon.svg" alt="" width="30" height="30">
+        <span>Banana<b>OS</b></span>
+      </a>
+      <p>Debian tabanlı, macOS esintili işletim sistemi. Muz sarısı bir dokunuşla, tamamen Türkçe.</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Proje</h4>
+      <a href="https://github.com/xshezz/bananaos" target="_blank" rel="noopener">GitHub deposu</a>
+      <a href="https://github.com/xshezz/bananaos/blob/main/README.md" target="_blank" rel="noopener">README</a>
+      <a href="https://github.com/xshezz/bananaos/blob/main/docs/BUILD.md" target="_blank" rel="noopener">Derleme rehberi</a>
+      <a href="https://github.com/xshezz/bananaos/blob/main/docs/DESIGN.md" target="_blank" rel="noopener">Tasarım notları</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Keşfet</h4>
+      <a href="#ozellikler">Özellikler</a>
+      <a href="#ekranlar">Ekran Görüntüleri</a>
+      <a href="demo/">Tarayıcıda Dene</a>
+      <a href="#indir">İndir</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>İndir</h4>
+      <a href="https://github.com/xshezz/bananaos/releases/latest" target="_blank" rel="noopener">Son sürüm (Releases)</a>
+      <a href="https://github.com/xshezz/bananaos/actions" target="_blank" rel="noopener">ISO derlemeleri</a>
+      <a href="#kurulum">Kurulum</a>
+      <a href="#sss">SSS</a>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© <span id="year">2026</span> BananaOS Projesi · Kod: GPL-3.0-or-later · Görseller: CC BY-SA 4.0</span>
+    <span>Apple varlıkları içermez · Debian, GNOME ve diğer adlar sahiplerinin tescilli markalarıdır</span>
+  </div>
+</footer>
+
+<!-- ───────────────────────── IŞIK KUTUSU ───────────────────────── -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Ekran görüntüsü">
+  <button class="lb-btn lb-close" id="lb-close" aria-label="Kapat">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+  <button class="lb-btn lb-prev" id="lb-prev" aria-label="Önceki">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+  </button>
+  <figure>
+    <img id="lb-img" src="" alt="">
+    <figcaption id="lb-cap"></figcaption>
+  </figure>
+  <button class="lb-btn lb-next" id="lb-next" aria-label="Sonraki">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
