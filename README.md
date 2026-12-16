@@ -128,11 +128,19 @@ sudo bash build/live-build/build.sh
 2. **Actions → BananaOS ISO → Run workflow**.
 3. Bitince `bananaos-iso` artifact'ını indir. `v1.0` gibi bir tag atarsan otomatik Release oluşur.
 
+Hazır derlenmiş ISO (Actions run `49806207155`, `main` @ `2abee5c`):
+
+| | |
+|---|---|
+| Dosya | `dist/bananaos-amd64.hybrid.iso` (~3.13 GB artifact, 3.0 GiB ISO) |
+| SHA-256 | `d235a08d992d1744a932159974d414e58a2f0ba4e5118e9a42815e7f3445b743` |
+| Canlı kullanıcı | `banana` / `live` (otomatik giriş) |
+
 ### USB'ye yazma
 
 ```bash
 # Linux / macOS
-sudo dd if=dist/bananaos-1.0-amd64.iso of=/dev/sdX bs=8M status=progress oflag=sync
+sudo dd if=dist/bananaos-amd64.hybrid.iso of=/dev/sdX bs=8M status=progress oflag=sync
 
 # Windows: Rufus veya balenaEtcher (UEFI + Legacy desteklenir)
 ```

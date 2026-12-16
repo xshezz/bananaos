@@ -58,7 +58,7 @@ Derleme `debian:bookworm` konteynerinde, `--privileged` ile yapılır. ISO
 ## Çıktı
 
 ```text
-dist/bananaos-1.0-amd64.iso
+dist/bananaos-amd64.hybrid.iso
 ```
 
 Doğrulama:
@@ -71,7 +71,7 @@ sha256sum dist/bananaos-*.iso
 
 ```bash
 # Linux / macOS
-sudo dd if=dist/bananaos-1.0-amd64.iso of=/dev/sdX bs=8M status=progress oflag=sync
+sudo dd if=dist/bananaos-amd64.hybrid.iso of=/dev/sdX bs=8M status=progress oflag=sync
 
 # Windows
 # Rufus veya balenaEtcher → ISO seç → yaz
@@ -201,7 +201,7 @@ bananaos-privacy --status   # arayüz, MAC, çıkış IP'si ve servis durumu
 
 ```bash
 qemu-system-x86_64 -enable-kvm -m 4096 -smp 2 \
-  -cdrom dist/bananaos-1.0-amd64.iso -boot d
+  -cdrom dist/bananaos-amd64.hybrid.iso -boot d
 ```
 
 VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açık/kapalı iki kez dene.
