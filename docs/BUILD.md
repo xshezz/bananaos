@@ -261,8 +261,20 @@ içinde `branding: bananaos` olmalı. `pkexec` için polkit ajanının (GNOME'da
 emin ol.
 
 **GDM açılmıyor / siyah ekran**
-`nvidia` sürücüsü kurulu değilse sorun olmamalı. Sanal makinede 3B hızlandırmayı kapat.
-Gerekirse `nomodeset` ekle.
+`nvidia` sürücüsü kurulu değilse sorun olmamalı. Gerekirse `nomodeset` ekle.
+
+**Sanal makinede masaüstü kasıyor, ekran ara ara kararıyor**
+En sık nedeni konuk eklentilerinin (Guest Additions) kurulu olmaması: GNOME yazılım
+çizimine (llvmpipe) düşer. ISO'da `dkms`, `linux-headers-amd64` ve
+`virtualbox-guest-additions-iso` hazır gelir; **Aygıtlar → Konuk Eklentileri CD'sini
+Ekle** ile kurun. Ayrıca:
+
+- VirtualBox: RAM ≥ 4096 MB, ≥ 2 CPU, **VMSVGA** + 128 MB video belleği, 3B hızlandırma açık.
+- ISO varsayılanı Xorg oturumudur (`WaylandEnable=false`); Wayland'ı açmak için
+  `/etc/gdm3/daemon.conf` düzenlenir.
+- `idle-delay=0` ve ekran kilidi kapalıdır; VM algılanınca `bananaos-vm-tweaks`
+  animasyonları da kapatır. Elle: `gsettings set org.gnome.desktop.interface enable-animations false`.
+- Hâlâ kararıyorsa `journalctl -b -k | grep -iE "drm|vbox|error"` çıktısına bakın.
 
 **GDM'de giriş alanı yok / ekran “takılı” görünüyor**
 İki nedeni olabilir:

@@ -147,6 +147,47 @@ sudo dd if=dist/bananaos-amd64.hybrid.iso of=/dev/sdX bs=8M status=progress ofla
 
 Ayrıntılar: [`docs/BUILD.md`](docs/BUILD.md)
 
+### Sanal makinede deneme (VirtualBox / VMware / QEMU)
+
+BananaOS varsayılan olarak **Xorg oturumu** açar (`/etc/gdm3/daemon.conf` →
+`WaylandEnable=false`). Sanal makinelerde Wayland + VMSVGA birleşimi yazılım
+çizimine düşüp arayüzü ağırlaştırdığı ve ekranı kararttığı için bu tercih yapıldı.
+
+**VirtualBox ayarları (önerilen):**
+
+| Ayar | Değer |
+|---|---|
+| RAM | 4096 MB veya üzeri |
+| CPU | 2 veya daha fazla çekirdek |
+| Ekran → Grafik Denetleyicisi | **VMSVGA** |
+| Ekran → Video Belleği | 128 MB (en az 64 MB) |
+| Ekran → 3B Hızlandırma | **Açık** (açıkken kasıyorsa kapatıp deneyin) |
+| Sistem → Ana Kart → EFI | Kapalı (BIOS) veya açık, ikisi de desteklenir |
+
+**Konuk eklentileri (Guest Additions):** ISO'da `dkms`, `linux-headers-amd64` ve
+`virtualbox-guest-additions-iso` hazır gelir. VirtualBox menüsünden
+**Aygıtlar → Konuk Eklentileri CD'sini Ekle** deyip uçbirimde:
+
+```bash
+sudo mount /dev/cdrom /mnt
+sudo /mnt/VBoxLinuxAdditions.run
+sudo reboot
+```
+
+Kurulumdan sonra pano paylaşımı, pencere yeniden boyutlandırma ve daha akıcı çizim çalışır.
+VMware için `open-vm-tools-desktop`, QEMU/SPICE için `spice-vdagent` ve
+`qemu-guest-agent` ISO'da kuruludur.
+
+**Ekran kararması / kasma:** ISO'da `idle-delay=0` ve kilit kapalıdır. Sanal makine
+algılanırsa `bananaos-vm-tweaks` oturum açılışında animasyonları da kapatır. Yine
+kararıyorsa uçbirimde:
+
+```bash
+gsettings set org.gnome.desktop.interface enable-animations false
+gsettings set org.gnome.desktop.session idle-delay 0
+systemctl restart gdm3
+```
+
 ---
 
 ## 3) İçinde ne var?
@@ -274,6 +315,10 @@ servislerini `pkexec` ile yönetir. Komut satırı durumu: `bananaos-privacy --s
   logosu 160 px'e küçültüldü. Düzeltilmiş ISO ile otomatik giriş beklenir; kurulum ekranı
   (Calamares) ve disk kurulumu hâlâ bir VM'de doğrulanmayı bekliyor. Canlı kullanıcı:
   `banana` / `live`.
+- **Wayland varsayılan olarak kapalı:** GDM Xorg oturumu açar. Sanal makinede ve
+  NVIDIA sürücülerinde belirgin biçimde daha akıcı olduğu için bu tercih yapıldı;
+  Wayland'ı açmak için `/etc/gdm3/daemon.conf` içindeki `WaylandEnable=false`
+  satırını yorumlayıp `systemctl restart gdm3` çalıştırın.
 - **Görev çubuğu birebir aynı değil:** Prototipteki özel görev çubuğu/başlat menüsü
   tarayıcıda çalışır. Gerçek GNOME oturumunda aynı görev `dash-to-panel` + `arcmenu`
   uzantılarıyla yapılır; görünüm birebir aynı olmayabilir. Uzantı ayarları ISO üzerinde

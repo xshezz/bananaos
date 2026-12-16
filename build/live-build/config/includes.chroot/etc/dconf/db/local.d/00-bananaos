@@ -21,11 +21,17 @@ primary-color='#07131d'
 secondary-color='#f0b429'
 color-shading-type='solid'
 
+[org/gnome/desktop/session]
+# Canlı oturumda ekranın kendiliğinden kararması "ekran gitti" izlenimi
+# veriyordu (varsayılan 300 sn). 0 = hiç karartma.
+idle-delay=uint32 0
+
 [org/gnome/desktop/screensaver]
 picture-uri='file:///usr/share/backgrounds/bananaos/bananaos-default.png'
 picture-options='zoom'
 primary-color='#07131d'
-lock-delay=uint32 300
+lock-enabled=false
+lock-delay=uint32 0
 
 [org/gnome/desktop/wm/preferences]
 button-layout='close,minimize,maximize:'
@@ -102,6 +108,7 @@ theme-name='freedesktop'
 
 [org/gnome/settings-daemon/plugins/power]
 sleep-inactive-ac-type='nothing'
+sleep-inactive-ac-timeout=0
 sleep-inactive-battery-timeout=1200
 
 [org/gnome/terminal/legacy]

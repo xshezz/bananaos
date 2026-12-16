@@ -1,0 +1,30 @@
+#!/bin/sh
+# BananaOS — sanal makine başarım ayarları
+#
+# Sanal makinelerde (VirtualBox, VMware, QEMU, Hyper-V) grafik çoğu zaman
+# yazılımla çizilir. GNOME'un animasyonları bu durumda arayüzü ağırlaştırır
+# ve ekran kararmalarına yol açar. Bu betik YALNIZCA sanal makinede çalışır;
+# gerçek donanımda hiçbir ayara dokunmaz.
+set -eu
+
+virt="$(systemd-detect-virt 2>/dev/null || true)"
+case "$virt" in
+	none|"")
+		exit 0
+		;;
+esac
+
+echo "[BananaOS] sanal makine algılandı: $virt → başarım ayarları uygulanıyor"
+
+# Gölge/pencere animasyonları yazılım çiziminde en pahalı kısım.
+gsettings set org.gnome.desktop.interface enable-animations false 2>/dev/null || true
+
+# Ekranın kendiliğinden kararması, "ekran gitti" izleniminin ana nedeniydi.
+gsettings set org.gnome.desktop.session idle-delay 0 2>/dev/null || true
+gsettings set org.gnome.desktop.screensaver lock-enabled false 2>/dev/null || true
+gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-timeout 0 2>/dev/null || true
+
+# VM penceresi yeniden boyutlandırılınca GNOME'un kare hızını düşürmesini engelle.
+gsettings set org.gnome.mutter check-alive-timeout 20000 2>/dev/null || true
+
+exit 0

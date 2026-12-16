@@ -158,6 +158,19 @@ gnome-boxes
 virt-manager
 qemu-system-x86
 
+# ── sanal makine konuk desteği ───────────────────────────────
+# BananaOS sık sık VM'de deneniyor. Konuk araçları olmadan GNOME yazılım
+# çizimine (llvmpipe) düşer; arayüz kasar ve ekran kararır.
+# Debian 12'de virtualbox-guest-utils YOK (paket bookworm'dan çıkarıldı),
+# bu yüzden VirtualBox Guest Additions'ı derleyebilmek için dkms + çekirdek
+# başlıkları ve hazır ISO'su eklenir. VMware/SPICE/QEMU araçları da hazır.
+virtualbox-guest-additions-iso
+dkms
+linux-headers-amd64
+open-vm-tools-desktop
+spice-vdagent
+qemu-guest-agent
+
 # ── gizlilik / güvenlik ──────────────────────────────────────
 # Not: dnscrypt-proxy bookworm'da yok. Şifreli DNS için isteğe bağlı
 # 'stubby' (DNS-over-TLS) elle kurulabilir; bananaos-privacy bunu zarifçe atlar.
