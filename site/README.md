@@ -39,7 +39,7 @@ klasörünü seçmen yeterlidir.
 ```text
 site/
 ├── index.html            # tek sayfa: hero, özellikler, galeri, indir, kurulum, SSS
-├── styles.css            # koyu tema, muz sarısı vurgu, duyarlı düzen
+├── styles.css            # açık cam teması, muz sarısı vurgu, bilgisayar süsleri, duyarlı düzen
 ├── app.js                # mobil menü, galeri ışık kutusu, kopyala, kaydırma animasyonu
 ├── robots.txt
 ├── assets/
@@ -54,7 +54,7 @@ site/
 ## İçerik güncelleme
 
 - **ISO bilgileri** (`site/index.html`, "İndir" bölümü):
-  - `#iso-size` → yeni ISO'nun bayt cinsinden boyutu (ör. `3.144.876.032 bayt (≈ 2,93 GiB)`)
+  - `#iso-size` → yeni ISO'nun bayt cinsinden boyutu (ör. `3.201.318.912 bayt (≈ 2,98 GiB)`)
   - `#iso-sha` → 64 haneli SHA-256 (kopyala düğmesi bu biçimi doğrular)
   - `#iso-actions-link` → ilgili GitHub Actions koşusunun bağlantısı
   - `#iso-release` → `https://github.com/xshezz/bananaos/releases/latest`
