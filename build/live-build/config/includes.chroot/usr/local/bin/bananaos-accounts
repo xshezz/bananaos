@@ -1,0 +1,1418 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+BananaOS Hesaplar
+─────────────────
+İki kipte çalışan GTK3 uygulaması:
+
+    bananaos-accounts               # masaüstü: "Hesaplar" (yerel hesap yönetimi)
+    bananaos-accounts --first-boot  # ilk açılış: tam ekran hesap oluşturma ekranı
+
+İlk açılış kipi GDM'nin bananaos-setup X oturumu içinde çalışır; kullanıcı
+hesabını oluşturup bananaos-account-helper finish-first-boot çağrılınca GDM
+otomatik girişi kapatır ve giriş ekranı gelir. Masaüstü kipinde yeni yerel
+hesap oluşturma, parola değiştirme ve hesap silme işlemleri yapılabilir.
+"""
+
+import getpass
+import grp
+import json
+import os
+import pwd
+import re
+import subprocess
+import sys
+import threading
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+gi.require_version("Pango", "1.0")
+from gi.repository import Gdk, GLib, GObject, Gtk, Pango  # noqa: E402
+
+APP_ID = "org.bananaos.Accounts"
+VERSION = "1.0"
+HELPER = "/usr/local/bin/bananaos-account-helper"
+LOGO = "/usr/share/pixmaps/bananaos-logo.svg"
+
+USERNAME_RE = re.compile(r"^[a-z][a-z0-9_-]{0,30}[a-z0-9]$")
+MIN_PASSWORD = 6
+MAX_PASSWORD = 128
+MAX_FULLNAME = 64
+
+RESERVED_NAMES = {
+    "root", "daemon", "bin", "sys", "sync", "games", "man", "lp", "mail",
+    "news", "uucp", "proxy", "www-data", "backup", "list", "irc", "gnats",
+    "nobody", "systemd-network", "systemd-resolve", "messagebus", "_apt",
+    "banana", "live", "admin", "administrator", "sudo", "users", "nogroup",
+    "guest", "misafir", "user", "kullanici",
+}
+
+LIVE = False
+try:
+    with open("/proc/cmdline", "r", encoding="utf-8", errors="ignore") as _fh:
+        LIVE = "boot=live" in _fh.read().split()
+except OSError:
+    LIVE = False
+
+CSS = b"""
+window.accounts-window {
+    background-color: #12141a;
+    color: #f2f2f4;
+}
+.header {
+    background-image: linear-gradient(160deg, #2c2210 0%, #12141a 74%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.brand-title {
+    font-family: Inter, "Cantarell", sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: #ffffff;
+}
+.hero-title {
+    font-family: Inter, "Cantarell", sans-serif;
+    font-size: 34px;
+    font-weight: 800;
+    color: #ffffff;
+}
+.dialog-title {
+    font-family: Inter, "Cantarell", sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    color: #ffffff;
+}
+.subtitle {
+    color: #a1a1a8;
+    font-size: 13px;
+}
+.chip {
+    background-color: rgba(240, 180, 41, 0.16);
+    color: #ffd60a;
+    border-radius: 99px;
+    padding: 3px 14px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.card {
+    background-color: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 14px;
+}
+.setup-card {
+    background-color: rgba(21, 24, 32, 0.94);
+}
+.caption {
+    color: #c9c9d1;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+.hint {
+    color: #7d7d87;
+    font-size: 11px;
+}
+.error {
+    color: #ff8a80;
+    font-size: 12px;
+    font-weight: 600;
+}
+.success {
+    color: #8ee08e;
+    font-size: 13.5px;
+    font-weight: 700;
+}
+.note {
+    background-color: rgba(240, 180, 41, 0.08);
+    border: 1px solid rgba(240, 180, 41, 0.22);
+    border-radius: 12px;
+}
+.note-text {
+    color: #cfc6ae;
+    font-size: 11.5px;
+}
+.row-title {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+}
+.row-sub {
+    color: #9a9aa4;
+    font-size: 11.5px;
+}
+.avatar {
+    background-color: #f0b429;
+    color: #2b1d00;
+    border-radius: 99px;
+    font-size: 17px;
+    font-weight: 800;
+}
+.badge {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #c7c7cf;
+    border-radius: 99px;
+    padding: 3px 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+.badge-admin {
+    background-color: rgba(240, 180, 41, 0.16);
+    color: #ffd60a;
+}
+.badge-current {
+    background-color: rgba(74, 222, 128, 0.14);
+    color: #8ee08e;
+}
+.status {
+    color: #ffd60a;
+    font-size: 12px;
+    font-weight: 600;
+}
+scrolledwindow.accounts-scroll,
+scrolledwindow.accounts-scroll viewport {
+    background-color: transparent;
+    border: none;
+}
+entry.field {
+    background-color: rgba(255, 255, 255, 0.055);
+    background-image: none;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 9px;
+    padding: 9px 12px;
+    color: #f2f2f4;
+    caret-color: #f0b429;
+    box-shadow: none;
+    min-height: 20px;
+}
+entry.field:focus {
+    border-color: #f0b429;
+    box-shadow: 0 0 0 2px rgba(240, 180, 41, 0.22);
+}
+entry.field:disabled {
+    color: #7d7d87;
+}
+button.pill {
+    background-color: rgba(255, 255, 255, 0.08);
+    background-image: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9px;
+    padding: 8px 16px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #f2f2f4;
+    box-shadow: none;
+    text-shadow: none;
+}
+button.pill:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+button.pill:disabled {
+    color: #6e6e78;
+    background-color: rgba(255, 255, 255, 0.035);
+    border-color: rgba(255, 255, 255, 0.06);
+}
+button.primary {
+    background-color: #f0b429;
+    background-image: none;
+    border-color: #f0b429;
+    color: #2b1d00;
+    text-shadow: none;
+}
+button.primary:hover {
+    background-color: #ffd60a;
+}
+button.primary:disabled {
+    background-color: rgba(240, 180, 41, 0.32);
+    border-color: rgba(240, 180, 41, 0.22);
+    color: rgba(43, 29, 0, 0.72);
+}
+button.danger {
+    background-color: rgba(255, 82, 70, 0.12);
+    border-color: rgba(255, 82, 70, 0.36);
+    color: #ff9a90;
+}
+button.danger:hover {
+    background-color: rgba(255, 82, 70, 0.22);
+}
+button.danger:disabled {
+    background-color: rgba(255, 255, 255, 0.035);
+    border-color: rgba(255, 255, 255, 0.06);
+    color: #6e6e78;
+}
+button.big {
+    font-size: 13.5px;
+    padding: 10px 22px;
+}
+radiobutton {
+    color: #e6e6ec;
+    font-size: 12.5px;
+}
+radiobutton:disabled {
+    color: #7d7d87;
+}
+list.accounts-list {
+    background-color: transparent;
+}
+list.accounts-list row {
+    background-color: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+}
+list.accounts-list row:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+list.accounts-list row:selected {
+    background-color: rgba(240, 180, 41, 0.12);
+    border-color: rgba(240, 180, 41, 0.55);
+}
+dialog.accounts-dialog {
+    background-color: #171a21;
+    color: #f2f2f4;
+}
+"""
+
+
+# ── ortak yardımcılar ────────────────────────────────────────
+
+def run_detached(cmd):
+    try:
+        subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        pass
+
+
+def _privileged_prefix():
+    if os.geteuid() == 0:
+        return [HELPER]
+    try:
+        probe = subprocess.run(
+            ["sudo", "-n", "true"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+        )
+        if probe.returncode == 0:
+            return ["sudo", "-n", HELPER]
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return ["pkexec", HELPER]
+
+
+def call_helper(action, payload=None):
+    """Yardımcıyı çalıştırır; (True, sonuç_sözlüğü) ya da (False, hata_metni) döner."""
+    cmd = _privileged_prefix() + [action]
+    # Sonda satır sonu: sudo use_pty etkin olsa bile kanonik kipte satır tamamlansın.
+    data = json.dumps(payload or {}, ensure_ascii=False) + "\n"
+    try:
+        res = subprocess.run(
+            cmd,
+            input=data,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=120,
+        )
+    except FileNotFoundError:
+        return False, "Yetkilendirme aracı (sudo/pkexec) bulunamadı."
+    except subprocess.TimeoutExpired:
+        return False, "İşlem zaman aşımına uğradı."
+    except OSError as exc:
+        return False, "İşlem başlatılamadı: %s" % exc
+
+    result = None
+    for line in reversed((res.stdout or "").strip().splitlines()):
+        line = line.strip()
+        if line.startswith("{"):
+            try:
+                result = json.loads(line)
+                break
+            except ValueError:
+                continue
+    if result is None:
+        if res.returncode in (126, 127):
+            return False, "İşlem iptal edildi veya yönetici yetkisi verilmedi."
+        lines = [l.strip() for l in (res.stderr or "").splitlines() if l.strip()]
+        detail = lines[-1] if lines else "bilinmeyen hata"
+        return False, "Beklenmeyen yanıt (kod %d): %s" % (res.returncode, detail)
+    if result.get("ok"):
+        return True, result
+    return False, result.get("error") or "İşlem tamamlanamadı."
+
+
+def run_in_thread(work, callback):
+    """work() -> (ok, data); callback(ok, data) ana GTK iş parçacığında çağrılır."""
+    def worker():
+        try:
+            ok, data = work()
+        except Exception as exc:  # beklenmeyen hata
+            ok, data = False, "Beklenmeyen hata: %s" % exc
+        GLib.idle_add(callback, ok, data)
+
+    threading.Thread(target=worker, daemon=True).start()
+
+
+def username_error(username):
+    if not username:
+        return "Kullanıcı adı gerekli."
+    if not USERNAME_RE.match(username):
+        return (
+            "Kullanıcı adı 2-32 karakter olmalı; küçük harfle başlamalı ve "
+            "yalnızca küçük harf, rakam, _ veya - içermeli."
+        )
+    if username in RESERVED_NAMES:
+        return "“%s” kullanıcı adı sistem için ayrılmış." % username
+    return None
+
+
+def password_error(pw1, pw2):
+    if len(pw1) < MIN_PASSWORD:
+        return "Parola en az %d karakter olmalı." % MIN_PASSWORD
+    if len(pw1) > MAX_PASSWORD:
+        return "Parola en fazla %d karakter olabilir." % MAX_PASSWORD
+    if any(ch in pw1 for ch in "\n\r\0"):
+        return "Parola satır sonu veya geçersiz karakter içeremez."
+    if pw1 != pw2:
+        return "Parolalar eşleşmiyor."
+    return None
+
+
+def validate_account_fields(fullname, username, pw1, pw2):
+    if len(fullname) < 2:
+        return "Ad soyad en az 2 karakter olmalı."
+    if len(fullname) > MAX_FULLNAME:
+        return "Ad soyad en fazla %d karakter olabilir." % MAX_FULLNAME
+    if any(ch in fullname for ch in ":\n\r\0"):
+        return "Ad soyad iki nokta üst üste veya satır sonu içeremez."
+    err = username_error(username)
+    if err:
+        return err
+    return password_error(pw1, pw2)
+
+
+def list_local_users():
+    current = getpass.getuser()
+    admins = set()
+    for gname in ("sudo", "admin"):
+        try:
+            admins.update(grp.getgrnam(gname).gr_mem)
+        except KeyError:
+            pass
+    users = []
+    for entry in pwd.getpwall():
+        if not (1000 <= entry.pw_uid < 60000):
+            continue
+        if entry.pw_name == "nobody":
+            continue
+        fullname = (entry.pw_gecos or "").split(",")[0].strip() or entry.pw_name
+        users.append({
+            "name": entry.pw_name,
+            "fullname": fullname,
+            "uid": entry.pw_uid,
+            "admin": entry.pw_name in admins,
+            "current": entry.pw_name == current,
+        })
+    users.sort(key=lambda u: (0 if u["current"] else 1, u["uid"]))
+    return users
+
+
+def make_password_entry(placeholder):
+    entry = Gtk.Entry()
+    entry.set_visibility(False)
+    entry.set_input_purpose(Gtk.InputPurpose.PASSWORD)
+    entry.set_placeholder_text(placeholder)
+    entry.set_icon_from_icon_name(Gtk.EntryIconPosition.SECONDARY, "view-reveal-symbolic")
+    entry.set_icon_tooltip_text(Gtk.EntryIconPosition.SECONDARY, "Parolayı göster / gizle")
+
+    def on_icon_press(widget, position, _event):
+        if position != Gtk.EntryIconPosition.SECONDARY:
+            return
+        show = not widget.get_visibility()
+        widget.set_visibility(show)
+        widget.set_icon_from_icon_name(
+            position,
+            "view-conceal-symbolic" if show else "view-reveal-symbolic",
+        )
+
+    entry.connect("icon-press", on_icon_press)
+    return entry
+
+
+def make_field(caption, widget, hint=None, top=0):
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+    box.set_margin_top(top)
+    cap = Gtk.Label(label=caption, xalign=0)
+    cap.get_style_context().add_class("caption")
+    box.pack_start(cap, False, False, 0)
+    widget.get_style_context().add_class("field")
+    box.pack_start(widget, False, False, 0)
+    if hint:
+        lbl = Gtk.Label(label=hint, xalign=0)
+        lbl.set_line_wrap(True)
+        lbl.set_max_width_chars(48)
+        lbl.get_style_context().add_class("hint")
+        box.pack_start(lbl, False, False, 0)
+    return box
+
+
+def show_error(parent, title, text):
+    dlg = Gtk.MessageDialog(
+        transient_for=parent,
+        modal=True,
+        message_type=Gtk.MessageType.ERROR,
+        buttons=Gtk.ButtonsType.OK,
+        text=title,
+    )
+    dlg.set_title("Hesaplar")
+    dlg.format_secondary_text(text)
+    dlg.connect("response", lambda d, _r: d.destroy())
+    dlg.show_all()
+
+
+# ── Yeni hesap / parola penceresi ────────────────────────────
+
+class AccountFormDialog(Gtk.Dialog):
+    def __init__(self, parent, mode, username=None, fullname=None, on_saved=None):
+        self.mode = mode  # "create" ya da "passwd"
+        self.username_fixed = username
+        self.on_saved = on_saved
+        self._busy = False
+        self._ok_label = "Oluştur" if mode == "create" else "Parolayı Değiştir"
+        title = "Yeni Yerel Hesap" if mode == "create" else "Parolayı Değiştir"
+
+        super().__init__(title=title, transient_for=parent, modal=True)
+        self.set_destroy_with_parent(True)
+        self.set_default_size(470, -1)
+        self.set_resizable(False)
+        self.get_style_context().add_class("accounts-dialog")
+        self.connect("response", self._on_response)
+        self.connect("delete-event", self._on_delete_event)
+
+        area = self.get_content_area()
+        area.set_border_width(22)
+        area.set_spacing(12)
+
+        heading = Gtk.Label(label=title, xalign=0)
+        heading.get_style_context().add_class("dialog-title")
+        area.pack_start(heading, False, False, 0)
+
+        if mode == "create":
+            subtitle_text = "Bu bilgisayarda oturum açabileceğin yeni bir yerel hesap oluştur."
+        else:
+            label = fullname or username or ""
+            subtitle_text = "“%s” (@%s) hesabı için yeni bir parola belirle." % (label, username)
+        subtitle = Gtk.Label(label=subtitle_text, xalign=0)
+        subtitle.set_line_wrap(True)
+        subtitle.set_max_width_chars(56)
+        subtitle.get_style_context().add_class("subtitle")
+        area.pack_start(subtitle, False, False, 0)
+
+        self._focus_widget = None
+        if mode == "create":
+            self.fullname_entry = Gtk.Entry()
+            self.fullname_entry.set_placeholder_text("Örn. Ayşe Yılmaz")
+            self.fullname_entry.set_input_purpose(Gtk.InputPurpose.NAME)
+            area.pack_start(make_field("Ad soyad", self.fullname_entry, top=4), False, False, 0)
+
+            self.username_entry = Gtk.Entry()
+            self.username_entry.set_placeholder_text("örn. ayse_yilmaz")
+            area.pack_start(
+                make_field(
+                    "Kullanıcı adı",
+                    self.username_entry,
+                    "Küçük harf, rakam, _ veya - kullanabilirsin (2-32 karakter).",
+                ),
+                False, False, 0,
+            )
+            self._focus_widget = self.fullname_entry
+        else:
+            self.fullname_entry = None
+            self.username_entry = None
+
+        self.pw_entry = make_password_entry("En az %d karakter" % MIN_PASSWORD)
+        self.pw2_entry = make_password_entry("Parolayı tekrar yaz")
+        pw_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        pw_row.pack_start(make_field("Yeni parola" if mode == "passwd" else "Parola", self.pw_entry), True, True, 0)
+        pw_row.pack_start(make_field("Parola (tekrar)", self.pw2_entry), True, True, 0)
+        area.pack_start(pw_row, False, False, 0)
+        if self._focus_widget is None:
+            self._focus_widget = self.pw_entry
+
+        self.radio_admin = None
+        self.radio_standard = None
+        if mode == "create":
+            type_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            cap = Gtk.Label(label="Hesap türü", xalign=0)
+            cap.get_style_context().add_class("caption")
+            type_box.pack_start(cap, False, False, 0)
+            radios = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=20)
+            self.radio_admin = Gtk.RadioButton()
+            self.radio_admin.set_label("Yönetici (önerilen)")
+            self.radio_admin.set_active(True)
+            self.radio_standard = Gtk.RadioButton.new_with_label_from_widget(self.radio_admin, "Standart")
+            radios.pack_start(self.radio_admin, False, False, 0)
+            radios.pack_start(self.radio_standard, False, False, 0)
+            type_box.pack_start(radios, False, False, 0)
+            th = Gtk.Label(
+                label="Yönetici hesaplar uygulama kurabilir ve sistem ayarlarını değiştirebilir."
+            )
+            th.set_line_wrap(True)
+            th.set_max_width_chars(58)
+            th.set_xalign(0)
+            th.get_style_context().add_class("hint")
+            type_box.pack_start(th, False, False, 0)
+            area.pack_start(type_box, False, False, 0)
+
+        spinner_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self._spinner = Gtk.Spinner()
+        self._spinner.set_no_show_all(True)
+        spinner_row.pack_start(self._spinner, False, False, 0)
+        self._error = Gtk.Label(xalign=0)
+        self._error.set_line_wrap(True)
+        self._error.set_max_width_chars(60)
+        self._error.get_style_context().add_class("error")
+        self._error.set_no_show_all(True)
+        spinner_row.pack_start(self._error, True, True, 0)
+        area.pack_start(spinner_row, False, False, 0)
+
+        self._cancel_btn = self.add_button("Vazgeç", Gtk.ResponseType.CANCEL)
+        self._cancel_btn.get_style_context().add_class("pill")
+        self._ok_btn = self.add_button(self._ok_label, Gtk.ResponseType.OK)
+        self._ok_btn.get_style_context().add_class("pill")
+        self._ok_btn.get_style_context().add_class("primary")
+        self._ok_btn.set_can_default(True)
+        self.set_default_response(Gtk.ResponseType.OK)
+
+        self.show_all()
+        self._error.hide()
+        self._spinner.hide()
+        if self._focus_widget is not None:
+            GLib.idle_add(lambda: (self._focus_widget.grab_focus(), False)[1])
+
+    def _fields(self):
+        items = [self.pw_entry, self.pw2_entry]
+        if self.fullname_entry is not None:
+            items += [self.fullname_entry, self.username_entry]
+        if self.radio_admin is not None:
+            items += [self.radio_admin, self.radio_standard]
+        return items
+
+    def _on_delete_event(self, *_args):
+        # İşlem sürerken pencere kapatılmasın.
+        return self._busy
+
+    def _show_error(self, text):
+        self._error.set_text(text)
+        self._error.show()
+
+    def _hide_error(self):
+        self._error.hide()
+
+    def _on_response(self, _dlg, response):
+        if self._busy:
+            GObject.signal_stop_emission_by_name(self, "response")
+            return
+        if response != Gtk.ResponseType.OK:
+            self.destroy()
+            return
+        err = self._validate()
+        if err:
+            self._show_error(err)
+            GObject.signal_stop_emission_by_name(self, "response")
+            return
+
+        # Pencereyi kapatma; işlem bitince kendimiz kapatacağız.
+        GObject.signal_stop_emission_by_name(self, "response")
+        self._hide_error()
+        self._busy = True
+        for widget in self._fields():
+            widget.set_sensitive(False)
+        self._cancel_btn.set_sensitive(False)
+        self._ok_btn.set_sensitive(False)
+        self._ok_btn.set_label("Kaydediliyor…")
+        self._spinner.show()
+        self._spinner.start()
+
+        action, payload = self._build_request()
+
+        def work():
+            return call_helper(action, payload)
+
+        def done(ok, data):
+            self._busy = False
+            self._spinner.stop()
+            self._spinner.hide()
+            if ok:
+                self.destroy()
+                if self.on_saved:
+                    self.on_saved(data, payload)
+                return False
+            for widget in self._fields():
+                widget.set_sensitive(True)
+            self._cancel_btn.set_sensitive(True)
+            self._ok_btn.set_sensitive(True)
+            self._ok_btn.set_label(self._ok_label)
+            self._show_error(data if isinstance(data, str) else "İşlem tamamlanamadı.")
+            return False
+
+        run_in_thread(work, done)
+
+    def _validate(self):
+        pw1 = self.pw_entry.get_text()
+        pw2 = self.pw2_entry.get_text()
+        if self.mode == "create":
+            fullname = self.fullname_entry.get_text().strip()
+            username = self.username_entry.get_text().strip()
+            return validate_account_fields(fullname, username, pw1, pw2)
+        return password_error(pw1, pw2)
+
+    def _build_request(self):
+        pw1 = self.pw_entry.get_text()
+        if self.mode == "create":
+            payload = {
+                "username": self.username_entry.get_text().strip(),
+                "fullname": self.fullname_entry.get_text().strip(),
+                "password": pw1,
+                "account_type": "admin" if self.radio_admin.get_active() else "standard",
+            }
+            return "create", payload
+        return "passwd", {"username": self.username_fixed, "password": pw1}
+
+
+# ── Masaüstü: Hesaplar penceresi ─────────────────────────────
+
+class AccountsWindow(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Hesaplar")
+        self.set_default_size(900, 650)
+        self.set_size_request(740, 500)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.get_style_context().add_class("accounts-window")
+        self.connect("destroy", Gtk.main_quit)
+        try:
+            self.set_icon_from_file(LOGO)
+        except Exception:
+            pass
+
+        self.current_user = getpass.getuser()
+        self._busy = False
+        self._dialog = None
+        self._users = {}
+
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.add(outer)
+
+        # ── başlık ────────────────────────────────────────
+        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+        header.get_style_context().add_class("header")
+        header.set_border_width(22)
+
+        logo = Gtk.Image.new_from_file(LOGO)
+        logo.set_pixel_size(60)
+        header.pack_start(logo, False, False, 0)
+
+        htext = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        htext.set_valign(Gtk.Align.CENTER)
+        title = Gtk.Label(label="Hesaplar", xalign=0)
+        title.get_style_context().add_class("brand-title")
+        subtitle = Gtk.Label(label="Bu bilgisayardaki yerel hesapları oluştur ve yönet.", xalign=0)
+        subtitle.get_style_context().add_class("subtitle")
+        htext.pack_start(title, False, False, 0)
+        htext.pack_start(subtitle, False, False, 0)
+        header.pack_start(htext, True, True, 0)
+
+        settings_btn = Gtk.Button(label="Sistem Ayarları")
+        settings_btn.get_style_context().add_class("pill")
+        settings_btn.set_valign(Gtk.Align.CENTER)
+        settings_btn.set_tooltip_text("Kullanıcılar panelini GNOME Sistem Ayarları'nda aç")
+        settings_btn.connect("clicked", lambda _b: run_detached(["gnome-control-center", "users"]))
+        header.pack_end(settings_btn, False, False, 0)
+        outer.pack_start(header, False, False, 0)
+
+        # ── gövde ─────────────────────────────────────────
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        body.set_border_width(20)
+
+        toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.new_btn = Gtk.Button(label="Yeni Hesap")
+        self.new_btn.get_style_context().add_class("pill")
+        self.new_btn.get_style_context().add_class("primary")
+        self.new_btn.connect("clicked", self.on_new_account)
+        self.pw_btn = Gtk.Button(label="Parolayı Değiştir")
+        self.pw_btn.get_style_context().add_class("pill")
+        self.pw_btn.connect("clicked", self.on_change_password)
+        self.del_btn = Gtk.Button(label="Hesabı Sil")
+        self.del_btn.get_style_context().add_class("pill")
+        self.del_btn.get_style_context().add_class("danger")
+        self.del_btn.connect("clicked", self.on_delete)
+        self.refresh_btn = Gtk.Button(label="Yenile")
+        self.refresh_btn.get_style_context().add_class("pill")
+        self.refresh_btn.connect("clicked", lambda _b: self.refresh())
+        toolbar.pack_start(self.new_btn, False, False, 0)
+        toolbar.pack_start(self.pw_btn, False, False, 0)
+        toolbar.pack_start(self.del_btn, False, False, 0)
+        toolbar.pack_end(self.refresh_btn, False, False, 0)
+        body.pack_start(toolbar, False, False, 0)
+
+        scrolled = Gtk.ScrolledWindow()
+        scrolled.get_style_context().add_class("accounts-scroll")
+        scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scrolled.set_shadow_type(Gtk.ShadowType.NONE)
+        scrolled.set_vexpand(True)
+        scrolled.set_hexpand(True)
+        self.listbox = Gtk.ListBox()
+        self.listbox.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        self.listbox.set_activate_on_single_click(False)
+        self.listbox.get_style_context().add_class("accounts-list")
+        self.listbox.connect("row-selected", self._on_row_selected)
+        self.listbox.connect("row-activated", self._on_row_activated)
+        scrolled.add(self.listbox)
+        body.pack_start(scrolled, True, True, 0)
+
+        self.status = Gtk.Label(label="", xalign=0)
+        self.status.set_line_wrap(True)
+        self.status.set_max_width_chars(96)
+        self.status.get_style_context().add_class("status")
+        self.status.set_no_show_all(True)
+        body.pack_start(self.status, False, False, 0)
+
+        if LIVE:
+            note_text = (
+                "Canlı oturum notu: Burada oluşturduğun hesaplar bilgisayarı yeniden başlatana kadar "
+                "saklanır; kalıcı hesap için BananaOS'u diske kur. Acil durum girişi: banana / live."
+            )
+        else:
+            note_text = (
+                "Yerel hesaplar bu bilgisayarda saklanır. Profil resmi, otomatik giriş ve dil gibi "
+                "gelişmiş ayarlar için Sistem Ayarları → Kullanıcılar bölümünü kullanabilirsin."
+            )
+        note = Gtk.Label(label=note_text, xalign=0)
+        note.set_line_wrap(True)
+        note.set_max_width_chars(100)
+        note.get_style_context().add_class("hint")
+        body.pack_start(note, False, False, 0)
+
+        outer.pack_start(body, True, True, 0)
+
+        self.connect("key-press-event", self._on_key)
+        self.refresh()
+
+    # ── liste ─────────────────────────────────────────────
+
+    @staticmethod
+    def _row_username(row):
+        name = row.get_name() if row is not None else ""
+        if name and name.startswith("user:"):
+            return name[5:]
+        return None
+
+    def selected_username(self):
+        row = self.listbox.get_selected_row()
+        return self._row_username(row)
+
+    def _make_row(self, user):
+        row = Gtk.ListBoxRow()
+        row.set_name("user:" + user["name"])
+        row.set_margin_top(3)
+        row.set_margin_bottom(3)
+        row.set_margin_start(2)
+        row.set_margin_end(2)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        box.set_border_width(12)
+
+        initial = (user["fullname"] or user["name"])[:1].upper() or "?"
+        avatar = Gtk.Label(label=initial)
+        avatar.set_size_request(44, 44)
+        avatar.set_halign(Gtk.Align.CENTER)
+        avatar.set_valign(Gtk.Align.CENTER)
+        avatar.get_style_context().add_class("avatar")
+        box.pack_start(avatar, False, False, 0)
+
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        text.set_valign(Gtk.Align.CENTER)
+        name_lbl = Gtk.Label(label=user["fullname"], xalign=0)
+        name_lbl.set_ellipsize(Pango.EllipsizeMode.END)
+        name_lbl.get_style_context().add_class("row-title")
+        role = "Yönetici" if user["admin"] else "Standart hesap"
+        sub = Gtk.Label(label="@" + user["name"] + "  ·  " + role, xalign=0)
+        sub.get_style_context().add_class("row-sub")
+        text.pack_start(name_lbl, False, False, 0)
+        text.pack_start(sub, False, False, 0)
+        box.pack_start(text, True, True, 0)
+
+        badges = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        badges.set_valign(Gtk.Align.CENTER)
+        if user["admin"]:
+            badge = Gtk.Label(label="Yönetici")
+            badge.get_style_context().add_class("badge")
+            badge.get_style_context().add_class("badge-admin")
+            badges.pack_start(badge, False, False, 0)
+        if user["current"]:
+            badge = Gtk.Label(label="Şu an açık")
+            badge.get_style_context().add_class("badge")
+            badge.get_style_context().add_class("badge-current")
+            badges.pack_start(badge, False, False, 0)
+        if LIVE and user["name"] == "banana":
+            badge = Gtk.Label(label="Canlı yedek")
+            badge.get_style_context().add_class("badge")
+            badges.pack_start(badge, False, False, 0)
+        box.pack_end(badges, False, False, 0)
+        row.add(box)
+        return row
+
+    def refresh(self, select=None):
+        if self._busy:
+            return
+        previous = select or self.selected_username()
+        for child in self.listbox.get_children():
+            self.listbox.remove(child)
+        try:
+            users = list_local_users()
+        except Exception as exc:
+            users = []
+            show_error(self, "Hesaplar okunamadı", str(exc))
+        self._users = {u["name"]: u for u in users}
+
+        if not users:
+            row = Gtk.ListBoxRow()
+            row.set_selectable(False)
+            row.set_activatable(False)
+            lbl = Gtk.Label(label="Henüz yerel hesap yok. “Yeni Hesap” ile başla.")
+            lbl.get_style_context().add_class("hint")
+            lbl.set_margin_top(32)
+            lbl.set_margin_bottom(32)
+            row.add(lbl)
+            self.listbox.add(row)
+        else:
+            for user in users:
+                self.listbox.add(self._make_row(user))
+
+        self.listbox.show_all()
+
+        if previous in self._users:
+            target = previous
+        elif self.current_user in self._users:
+            target = self.current_user
+        elif users:
+            target = users[0]["name"]
+        else:
+            target = None
+        if target is not None:
+            for row in self.listbox.get_children():
+                if self._row_username(row) == target:
+                    self.listbox.select_row(row)
+                    break
+        self._update_buttons()
+
+    def _on_row_selected(self, _listbox, _row):
+        self._update_buttons()
+
+    def _on_row_activated(self, _listbox, row):
+        if self._row_username(row) is not None and not self._busy:
+            self.on_change_password()
+
+    def _set_busy(self, busy):
+        self._busy = busy
+        self.listbox.set_sensitive(not busy)
+        self.refresh_btn.set_sensitive(not busy)
+        self._update_buttons()
+
+    def _update_buttons(self):
+        username = self.selected_username()
+        has_selection = username is not None
+        self.new_btn.set_sensitive(not self._busy)
+        self.refresh_btn.set_sensitive(not self._busy)
+        self.pw_btn.set_sensitive(not self._busy and has_selection)
+        can_delete = not self._busy and has_selection and username != self.current_user
+        self.del_btn.set_sensitive(can_delete)
+        if has_selection and username == self.current_user:
+            self.del_btn.set_tooltip_text("Şu an oturum açtığın hesabı silemezsin.")
+        else:
+            self.del_btn.set_tooltip_text(None)
+
+    def set_status(self, text):
+        if text:
+            self.status.set_text(text)
+            self.status.show()
+        else:
+            self.status.hide()
+
+    def _on_key(self, _widget, event):
+        if event.keyval == Gdk.KEY_F5:
+            self.refresh()
+            return True
+        return False
+
+    # ── eylemler ──────────────────────────────────────────
+
+    def _open_dialog(self, dlg):
+        self._dialog = dlg
+        dlg.connect("destroy", self._on_form_destroyed)
+
+    def _on_form_destroyed(self, dlg):
+        if self._dialog is dlg:
+            self._dialog = None
+
+    def on_new_account(self, _btn=None):
+        if self._busy or self._dialog is not None:
+            return
+        dlg = AccountFormDialog(self, "create", on_saved=self._account_created)
+        self._open_dialog(dlg)
+
+    def _account_created(self, result, payload):
+        self._dialog = None
+        username = result.get("username") or payload.get("username")
+        self.set_status("“%s” hesabı oluşturuldu." % username)
+        self.refresh(select=username)
+
+    def on_change_password(self, _btn=None):
+        if self._busy or self._dialog is not None:
+            return
+        username = self.selected_username()
+        if not username:
+            return
+        fullname = self._users.get(username, {}).get("fullname")
+
+        def saved(_result, _payload):
+            self._dialog = None
+            self.set_status("“%s” hesabının parolası güncellendi." % username)
+            self.refresh(select=username)
+
+        dlg = AccountFormDialog(
+            self, "passwd", username=username, fullname=fullname, on_saved=saved
+        )
+        self._open_dialog(dlg)
+
+    def on_delete(self, _btn=None):
+        if self._busy:
+            return
+        username = self.selected_username()
+        if not username:
+            return
+        if username == self.current_user:
+            show_error(self, "Bu hesap silinemez", "Şu an oturum açtığın hesabı silemezsin.")
+            return
+        label = self._users.get(username, {}).get("fullname") or username
+        dlg = Gtk.MessageDialog(
+            transient_for=self,
+            modal=True,
+            message_type=Gtk.MessageType.WARNING,
+            buttons=Gtk.ButtonsType.NONE,
+            text="“%s” hesabı silinsin mi?" % label,
+        )
+        dlg.set_title("Hesabı Sil")
+        dlg.format_secondary_text(
+            "@%s hesabı, ev dizinindeki tüm dosyalar ve hesap ayarları kalıcı olarak "
+            "silinecek. Bu işlem geri alınamaz." % username
+        )
+        cancel_btn = dlg.add_button("Vazgeç", Gtk.ResponseType.CANCEL)
+        cancel_btn.get_style_context().add_class("pill")
+        del_btn = dlg.add_button("Hesabı Sil", 1)
+        del_btn.get_style_context().add_class("destructive-action")
+
+        def on_response(d, response):
+            d.destroy()
+            if response == 1:
+                self._do_delete(username, label)
+
+        dlg.connect("response", on_response)
+        dlg.show_all()
+
+    def _do_delete(self, username, label):
+        self._set_busy(True)
+        self.set_status("“%s” hesabı siliniyor…" % label)
+
+        def done(ok, data):
+            self._set_busy(False)
+            if ok:
+                extra = ""
+                if isinstance(data, dict) and data.get("home_left"):
+                    extra = " (ev dizini tamamen kaldırılamadı)"
+                self.set_status("“%s” hesabı silindi%s." % (label, extra))
+                self.refresh()
+            else:
+                self.set_status("")
+                show_error(self, "Hesap silinemedi", str(data))
+            return False
+
+        run_in_thread(lambda: call_helper("delete", {"username": username}), done)
+
+
+# ── İlk açılış: tam ekran hesap oluşturma ────────────────────
+
+class FirstBootWindow(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="BananaOS Hesap Kurulumu")
+        self.set_decorated(False)
+        self.set_resizable(False)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.get_style_context().add_class("accounts-window")
+        self.get_style_context().add_class("setup-window")
+        try:
+            self.set_icon_from_file(LOGO)
+        except Exception:
+            pass
+
+        self._busy = False
+        self._created = False
+        self._finished = False
+        self._submit_label = "Hesabı Oluştur ve Devam Et"
+        self._username = ""
+        self._fullname = ""
+
+        screen = Gdk.Screen.get_default()
+        sw = screen.get_width() if screen is not None else 1280
+        sh = screen.get_height() if screen is not None else 800
+        self.set_default_size(max(sw, 1024), max(sh, 700))
+        self.move(0, 0)
+
+        # İlk açılış ekranı kapatılamaz; hesap oluşturulunca GDM yeniden başlar.
+        self.connect("delete-event", lambda *_a: True)
+        self.connect("key-press-event", self._on_key)
+
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.add(outer)
+
+        wrap = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        wrap.set_halign(Gtk.Align.CENTER)
+        wrap.set_valign(Gtk.Align.CENTER)
+        wrap.set_size_request(640, -1)
+        outer.pack_start(wrap, True, True, 0)
+
+        logo = Gtk.Image.new_from_file(LOGO)
+        logo.set_pixel_size(88)
+        logo.set_halign(Gtk.Align.CENTER)
+        wrap.pack_start(logo, False, False, 0)
+
+        title = Gtk.Label(label="BananaOS'a Hoş Geldiniz")
+        title.get_style_context().add_class("hero-title")
+        title.set_halign(Gtk.Align.CENTER)
+        wrap.pack_start(title, False, False, 0)
+
+        subtitle = Gtk.Label(
+            label="Bilgisayarını kullanmaya başlamadan önce kendi yerel hesabını oluştur."
+        )
+        subtitle.get_style_context().add_class("subtitle")
+        subtitle.set_line_wrap(True)
+        subtitle.set_justify(Gtk.Justification.CENTER)
+        subtitle.set_max_width_chars(64)
+        subtitle.set_halign(Gtk.Align.CENTER)
+        wrap.pack_start(subtitle, False, False, 0)
+
+        chip = Gtk.Label(label="İlk açılış  ·  Hesap oluşturma")
+        chip.get_style_context().add_class("chip")
+        chip.set_halign(Gtk.Align.CENTER)
+        chip.set_margin_bottom(4)
+        wrap.pack_start(chip, False, False, 0)
+
+        # ── form kartı ────────────────────────────────────
+        self.card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        self.card.get_style_context().add_class("card")
+        self.card.get_style_context().add_class("setup-card")
+        self.card.set_border_width(22)
+
+        self.fullname_entry = Gtk.Entry()
+        self.fullname_entry.set_placeholder_text("Örn. Ayşe Yılmaz")
+        self.fullname_entry.set_input_purpose(Gtk.InputPurpose.NAME)
+        self.card.pack_start(make_field("Ad soyad", self.fullname_entry), False, False, 0)
+
+        self.username_entry = Gtk.Entry()
+        self.username_entry.set_placeholder_text("örn. ayse_yilmaz")
+        self.card.pack_start(
+            make_field(
+                "Kullanıcı adı",
+                self.username_entry,
+                "Küçük harf, rakam, _ veya - kullanabilirsin (2-32 karakter).",
+            ),
+            False, False, 0,
+        )
+
+        self.pw_entry = make_password_entry("En az %d karakter" % MIN_PASSWORD)
+        self.pw2_entry = make_password_entry("Parolayı tekrar yaz")
+        pw_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        pw_row.pack_start(make_field("Parola", self.pw_entry), True, True, 0)
+        pw_row.pack_start(make_field("Parola (tekrar)", self.pw2_entry), True, True, 0)
+        self.card.pack_start(pw_row, False, False, 0)
+
+        type_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        cap = Gtk.Label(label="Hesap türü", xalign=0)
+        cap.get_style_context().add_class("caption")
+        type_box.pack_start(cap, False, False, 0)
+        radios = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=20)
+        self.radio_admin = Gtk.RadioButton()
+        self.radio_admin.set_label("Yönetici (önerilen)")
+        self.radio_admin.set_active(True)
+        self.radio_standard = Gtk.RadioButton.new_with_label_from_widget(self.radio_admin, "Standart")
+        radios.pack_start(self.radio_admin, False, False, 0)
+        radios.pack_start(self.radio_standard, False, False, 0)
+        type_box.pack_start(radios, False, False, 0)
+        th = Gtk.Label(
+            label="Yönetici hesaplar uygulama kurabilir, güncelleme yapabilir ve sistem ayarlarını değiştirebilir."
+        )
+        th.set_line_wrap(True)
+        th.set_max_width_chars(72)
+        th.set_xalign(0)
+        th.get_style_context().add_class("hint")
+        type_box.pack_start(th, False, False, 0)
+        self.card.pack_start(type_box, False, False, 0)
+
+        self.error_label = Gtk.Label(xalign=0)
+        self.error_label.set_line_wrap(True)
+        self.error_label.set_max_width_chars(72)
+        self.error_label.get_style_context().add_class("error")
+        self.error_label.set_no_show_all(True)
+        self.card.pack_start(self.error_label, False, False, 0)
+
+        self.submit_btn = Gtk.Button(label=self._submit_label)
+        self.submit_btn.get_style_context().add_class("pill")
+        self.submit_btn.get_style_context().add_class("primary")
+        self.submit_btn.get_style_context().add_class("big")
+        self.submit_btn.set_size_request(-1, 44)
+        self.submit_btn.connect("clicked", self._on_submit)
+        self.card.pack_start(self.submit_btn, False, False, 4)
+        wrap.pack_start(self.card, False, False, 0)
+
+        self.spinner = Gtk.Spinner()
+        self.spinner.set_no_show_all(True)
+
+        self.success_label = Gtk.Label(label="")
+        self.success_label.set_line_wrap(True)
+        self.success_label.set_justify(Gtk.Justification.CENTER)
+        self.success_label.set_max_width_chars(74)
+        self.success_label.set_halign(Gtk.Align.CENTER)
+        self.success_label.get_style_context().add_class("success")
+        self.success_label.set_no_show_all(True)
+        wrap.pack_start(self.success_label, False, False, 0)
+
+        self.success_spinner_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.success_spinner_row.set_halign(Gtk.Align.CENTER)
+        self.success_spinner_row.set_no_show_all(True)
+        self.success_spinner_row.pack_start(self.spinner, False, False, 0)
+        wrap.pack_start(self.success_spinner_row, False, False, 0)
+
+        # ── bilgi notları ─────────────────────────────────
+        self.note_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        self.note_box.get_style_context().add_class("note")
+        self.note_box.set_border_width(14)
+        if LIVE:
+            note1_text = (
+                "Canlı oturum notu: Oluşturduğun hesap, bilgisayarı yeniden başlatana kadar saklanır. "
+                "Kalıcı hesap için BananaOS'u diske kur."
+            )
+            note2_text = (
+                "Acil durum girişi: kullanıcı adı banana, parola live. Hesabını oluşturduktan sonra "
+                "giriş ekranı gelir ve kendi hesabınla giriş yaparsın."
+            )
+        else:
+            note1_text = (
+                "Bu hesap bu bilgisayarda kalıcı olarak saklanır. Daha sonra Hesaplar uygulamasından "
+                "veya Ayarlar → Kullanıcılar bölümünden yeni hesap ekleyebilirsin."
+            )
+            note2_text = (
+                "Hesabını oluşturduktan sonra giriş ekranı gelir ve kendi hesabınla giriş yaparsın."
+            )
+        for text in (note1_text, note2_text):
+            lbl = Gtk.Label(label=text, xalign=0)
+            lbl.set_line_wrap(True)
+            lbl.set_max_width_chars(80)
+            lbl.get_style_context().add_class("note-text")
+            self.note_box.pack_start(lbl, False, False, 0)
+        wrap.pack_start(self.note_box, False, False, 0)
+
+        self._identity_widgets = [
+            self.fullname_entry, self.username_entry, self.pw_entry, self.pw2_entry,
+            self.radio_admin, self.radio_standard,
+        ]
+
+    def _on_key(self, _widget, event):
+        # Escape ile kapatmayı engelle.
+        if event.keyval == Gdk.KEY_Escape:
+            return True
+        return False
+
+    def fit_screen(self):
+        screen = Gdk.Screen.get_default()
+        if screen is not None:
+            self.resize(screen.get_width(), screen.get_height())
+        self.move(0, 0)
+        try:
+            self.fullscreen()
+        except Exception:
+            pass
+        window = self.get_window()
+        if window is not None:
+            try:
+                window.focus(Gdk.CURRENT_TIME)
+            except Exception:
+                pass
+            try:
+                window.raise_()
+            except Exception:
+                pass
+        self.fullname_entry.grab_focus()
+        return False
+
+    def _show_error(self, text):
+        self.error_label.set_text(text)
+        self.error_label.show()
+
+    def _hide_error(self):
+        self.error_label.hide()
+
+    def _set_busy(self, busy, button_text=None):
+        self._busy = busy
+        for widget in self._identity_widgets:
+            widget.set_sensitive(not busy)
+        self.submit_btn.set_sensitive(not busy)
+        self.submit_btn.set_label(button_text or self._submit_label)
+        if busy:
+            self.success_spinner_row.show()
+            self.spinner.show()
+            self.spinner.start()
+        else:
+            self.spinner.stop()
+            self.spinner.hide()
+            self.success_spinner_row.hide()
+
+    def _on_submit(self, _btn=None):
+        if self._busy:
+            return
+        if self._finished:
+            return
+        if self._created:
+            self._run_finish_only()
+            return
+
+        fullname = self.fullname_entry.get_text().strip()
+        username = self.username_entry.get_text().strip()
+        pw1 = self.pw_entry.get_text()
+        pw2 = self.pw2_entry.get_text()
+        err = validate_account_fields(fullname, username, pw1, pw2)
+        if err:
+            self._show_error(err)
+            return
+
+        self._hide_error()
+        self._set_busy(True, "Hesap oluşturuluyor…")
+        payload = {
+            "username": username,
+            "fullname": fullname,
+            "password": pw1,
+            "account_type": "admin" if self.radio_admin.get_active() else "standard",
+        }
+
+        def work():
+            ok, data = call_helper("create", payload)
+            if not ok:
+                return False, ("create-failed", data)
+            ok2, data2 = call_helper("finish-first-boot", {})
+            if not ok2:
+                return True, ("finish-failed", username, fullname, data2)
+            return True, ("done", username, fullname)
+
+        def done(ok, info):
+            self._busy = False
+            self.spinner.stop()
+            self.spinner.hide()
+            kind = info[0]
+            if not ok:
+                self._set_busy(False, self._submit_label)
+                self._show_error(str(info[1]))
+                return False
+            self._username = info[1]
+            self._fullname = info[2]
+            if kind == "done":
+                self._finished = True
+                self._show_success()
+                return False
+            # Hesap oluştu ama GDM yeniden başlatılamadı; tekrar denenebilir.
+            self._created = True
+            self._set_busy(False, "Giriş Ekranını Açmayı Dene")
+            for widget in self._identity_widgets:
+                widget.set_sensitive(False)
+            self._show_error(
+                "Hesabın oluşturuldu ancak giriş ekranına geçilemedi: %s\n"
+                "Yeniden başlatırsan giriş ekranı gelir." % info[3]
+            )
+            return False
+
+        run_in_thread(work, done)
+
+    def _run_finish_only(self):
+        self._hide_error()
+        self._set_busy(True, "Giriş ekranı açılıyor…")
+
+        def work():
+            return call_helper("finish-first-boot", {})
+
+        def done(ok, data):
+            self._busy = False
+            self.spinner.stop()
+            self.spinner.hide()
+            if ok:
+                self._finished = True
+                self._show_success()
+                return False
+            self._set_busy(False, "Giriş Ekranını Açmayı Dene")
+            for widget in self._identity_widgets:
+                widget.set_sensitive(False)
+            self._show_error("Giriş ekranına geçilemedi: %s" % data)
+            return False
+
+        run_in_thread(work, done)
+
+    def _show_success(self):
+        self._hide_error()
+        for widget in self._identity_widgets:
+            widget.set_sensitive(False)
+        self.submit_btn.set_sensitive(False)
+        self.submit_btn.set_label("Giriş ekranı açılıyor…")
+        self.note_box.hide()
+        self.success_label.set_text(
+            "Hesabın hazır, %s!\nGiriş ekranında “%s” kullanıcısını seçip parolanı gir. "
+            "Ekran birkaç saniye içinde giriş ekranına dönecek."
+            % (self._fullname, self._username)
+        )
+        self.success_label.show()
+        self.success_spinner_row.show()
+        self.spinner.show()
+        self.spinner.start()
+
+
+def main():
+    if "--version" in sys.argv:
+        print("BananaOS Hesaplar %s" % VERSION)
+        return 0
+
+    first_boot = "--first-boot" in sys.argv
+
+    Gtk.init([])
+    screen = Gdk.Screen.get_default()
+    provider = Gtk.CssProvider()
+    provider.load_from_data(CSS)
+    if screen is not None:
+        Gtk.StyleContext.add_provider_for_screen(
+            screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+    if first_boot:
+        win = FirstBootWindow()
+    else:
+        win = AccountsWindow()
+
+    win.show_all()
+    win.present()
+
+    if first_boot:
+        GLib.idle_add(win.fit_screen)
+        GLib.timeout_add(350, win.fit_screen)
+
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

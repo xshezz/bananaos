@@ -289,6 +289,13 @@ VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açı
 | `config/includes.chroot/usr/local/bin/bananaos-privacy` | IP/MAC maskeleme ve güvenlik |
 | `config/includes.chroot/usr/local/bin/bananaos-smartboard` | Akıllı tahta algılama ve dokunmatik mod |
 | `config/includes.chroot/usr/local/bin/bananaos-perf` | Hız/başarım durum özeti (salt okunur) |
+| `config/includes.chroot/usr/local/bin/bananaos-accounts` | Hesaplar uygulaması; `--first-boot` ile tam ekran hesap oluşturma |
+| `config/includes.chroot/usr/local/bin/bananaos-account-helper` | Root yardımcı: `create`, `passwd`, `delete`, `finish-first-boot`, `ping` (JSON stdin/stdout) |
+| `config/includes.chroot/usr/local/bin/bananaos-first-boot` | İlk açılış hazırlığı: GDM oturumu/otomatik giriş kararı (canlı/kurulu ayrımı) |
+| `config/includes.chroot/etc/gdm3/daemon.conf` | GDM: Xorg, otomatik giriş kapalı, `InitialSetupEnable=false` |
+| `config/includes.chroot/etc/systemd/system/bananaos-first-boot.service` + `*.service.d/` | İlk açılış servisi ve GDM/display-manager/AccountsService sıralama drop-in'leri |
+| `config/includes.chroot/usr/share/xsessions/bananaos-setup.desktop` | İlk açılış `bananaos-setup` X oturumu (`bananaos-accounts --first-boot`) |
+| `config/includes.chroot/usr/share/applications/bananaos-accounts.desktop` | Masaüstü **Hesaplar** kısayolu (favorilerde) |
 | `config/includes.chroot/etc/default/zramswap` | zram algoritması ve boyutu |
 | `config/includes.chroot/etc/default/earlyoom` | Bellek darlığı koruması |
 | `config/includes.chroot/etc/sysctl.d/99-bananaos-performance.conf` | Çekirdek bellek ayarları |
@@ -302,7 +309,7 @@ VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açı
 
 ```text
 boot=live components quiet splash nowatchdog loglevel=2
-vt.global_cursor_default=0 udev.log_level=3 rd.udev.log_level=3 logo.nologo
+vt.global_cursor_default=0 udev.log_level=3 rd.udev.log_level=3 logo.nologo noautologin
 locales=tr_TR.UTF-8,en_US.UTF-8
 keyboard-layouts=tr,us
 timezone=Europe/Istanbul
@@ -321,8 +328,30 @@ siyah ekranda komut/yazı akması engellenir. Squashfs sıkıştırması
 `--chroot-squashfs-compression-type zstd` ile ayarlanır (daha hızlı açılış, daha küçük
 görüntü). `--compression xz` yalnızca kaynak arşivini etkiler; squashfs'i değiştirmez.
 
-Oturum açma ekranını atlayıp doğrudan masaüstüne gelmek istersen Debian canlı sistem
-varsayılanı zaten otomatik giriş yapar. Kapatmak için `noautologin` ekle.
+`noautologin`, `live-config`'in GDM'ye (ve konsol getty'lerine) otomatik giriş enjekte
+etmesini engeller; `etc/gdm3/daemon.conf` içinde de otomatik giriş kapalıdır. Açılışta
+GDM'den önce çalışan `bananaos-first-boot.service` (`bananaos-first-boot`) şu kararı verir:
+
+- **Canlı oturum (`boot=live`), `banana` dışında gerçek kullanıcı yok ve
+  `account-setup-done` yok:** `/etc/gdm3/daemon.conf` içine geçici olarak
+  `AutomaticLoginEnable=true` + `AutomaticLogin=banana` yazılır; `banana` kullanıcısının
+  AccountsService kaydına ve `~/.dmrc` dosyasına `bananaos-setup` oturumu işlenir. GDM bu
+  oturumda `bananaos-accounts --first-boot` uygulamasını tam ekran açar. Hesap
+  oluşturulunca `bananaos-account-helper finish-first-boot` otomatik girişi kapatır, geçici
+  oturum kayıtlarını temizler, `account-setup-done` + `first-boot-done` yazıp
+  `accounts-daemon.service` ve `gdm.service` servislerini yeniden başlatır; giriş ekranı gelir.
+- **Hesap kurulumu tamamlanmış canlı oturum, canlıda gerçek kullanıcı var ya da kurulu
+  sistem:** otomatik giriş kapatılır (kurulu sistemde Calamares'te `banana` dışındaki bir
+  kullanıcı için seçilmiş otomatik giriş korunur) ve normal GDM giriş ekranı gösterilir.
+
+Masaüstünde **Hesaplar** uygulaması (`bananaos-accounts`) ya da **Ayarlar → Kullanıcılar**
+ile yeni yerel hesap oluşturulabilir, parola değiştirilebilir ve hesap silinebilir. Uygulama
+`sudo -n` mümkünse onu, değilse `pkexec` ile `bananaos-account-helper` çağırır. Yalnızca
+canlı oturumda değil, kurulu sistemde de çalışır.
+
+GDM'yi elle yeniden başlatmak için `sudo systemctl restart gdm.service` kullanın
+(`gdm3.service` diye bir birim yoktur; `/lib/systemd/system/gdm.service` ve
+`display-manager.service` takma adı kullanılır).
 
 ## Sık karşılaşılan sorunlar
 
@@ -367,12 +396,28 @@ Ekle** ile kurun. Ayrıca:
 
 1. Canlı kullanıcı hiç oluşmamış olabilir. `live-build` `--apt-recommends false` ile
    derlendiği için `live-config`'in **önerdiği** `user-setup` paketi listede açıkça
-   bulunmalıdır; yoksa `banana` kullanıcısı oluşmaz ve otomatik giriş yapılamaz.
+   bulunmalıdır; yoksa `banana` kullanıcısı oluşmaz ve GDM açılmaz.
 2. GDM logosu çok büyükse giriş alanını ekranın altına iter. Bu depoda 160 px
    `bananaos-logo-gdm.png` kullanılır.
 
-Canlı kullanıcı: **`banana` / `live`** (yalnızca canlı oturumda). Kurulu sistemde
-Calamares'in oluşturduğu kullanıcı geçerlidir.
+İlk açılışta GDM doğrudan giriş ekranı yerine `bananaos-setup` oturumunda tam ekran hesap
+oluşturma ekranını açar (`bananaos-first-boot.service` → `bananaos-accounts --first-boot`).
+Hesap oluşturulduktan sonra otomatik giriş kapanır ve sonraki açılışlarda GDM giriş ekranı
+gelir. Kurulu sistemde Calamares'in oluşturduğu kullanıcı geçerlidir.
+
+Canlı kullanıcı: **`banana` / `live`** (yalnızca canlı oturumda, acil durum / yedek giriş;
+giriş ekranında `banana` kullanıcısını seçip `live` yazabilirsin). Canlı oturumda oluşturulan
+yerel hesaplar RAM üzerindeki overlay'de tutulur; yeniden başlatınca kaybolur. Kalıcı
+hesaplar için BananaOS'u diske kur. Sorun giderme:
+
+```bash
+cat /proc/cmdline | tr ' ' '\n' | grep -E 'noautologin|boot=live'
+systemctl status bananaos-first-boot.service gdm.service
+cat /etc/gdm3/daemon.conf
+cat /var/lib/AccountsService/users/banana
+ls -l /var/lib/bananaos /run/bananaos
+journalctl -b -u bananaos-first-boot.service -u gdm.service --no-pager | tail -n 60
+```
 
 **Türkçe karakterler bozuk**
 `locales=tr_TR.UTF-8` parametresi ve `locales` paketi kontrol edilmeli.

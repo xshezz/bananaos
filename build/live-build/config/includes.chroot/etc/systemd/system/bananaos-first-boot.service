@@ -1,7 +1,8 @@
 [Unit]
 Description=BananaOS ilk açılış hazırlığı
 ConditionPathExists=!/var/lib/bananaos/first-boot-done
-After=network.target
+After=local-fs.target live-config.service nss-user-lookup.target
+Before=gdm.service display-manager.service accounts-daemon.service
 
 [Service]
 Type=oneshot

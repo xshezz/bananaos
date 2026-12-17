@@ -47,7 +47,7 @@ switch-windows-backward=['<Shift><Alt>Tab']
 close=['<Super>q', '<Alt>F4']
 
 [org/gnome/shell]
-favorites=['org.gnome.Nautilus.desktop','firefox-esr.desktop','org.gnome.Terminal.desktop','org.gnome.TextEditor.desktop','org.gnome.Settings.desktop','bananaos-shell-mode.desktop','bananaos-privacy.desktop','bananaos-updater.desktop','bananaos-welcome.desktop','bananaos-install.desktop']
+favorites=['org.gnome.Nautilus.desktop','firefox-esr.desktop','org.gnome.Terminal.desktop','org.gnome.TextEditor.desktop','org.gnome.Settings.desktop','bananaos-accounts.desktop','bananaos-shell-mode.desktop','bananaos-privacy.desktop','bananaos-updater.desktop','bananaos-welcome.desktop','bananaos-install.desktop']
 enabled-extensions=['dash-to-panel@jderose9.github.com', 'arcmenu@arcmenu.com', 'appindicatorsupport@rgcjonas.gmail.com', 'user-theme@gnome-shell-extensions.gcampax.github.com']
 welcome-dialog-last-shown-version='99.0'
 disable-user-extensions=false

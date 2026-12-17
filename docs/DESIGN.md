@@ -172,6 +172,8 @@ Duvar kağıtları **SVG** olarak üretilir (ölçeklenebilir, küçük dosya) v
 | Terminal | `gnome-terminal` + koyu profil |
 | Karşılama | `bananaos-welcome` (GTK3/PyGObject) |
 | Kilit ekranı | GDM + GNOME ekran kilidi |
+| Hesaplar | `bananaos-accounts` (GTK3) + `bananaos-account-helper` (root JSON yardımcı) |
+| İlk açılış hesabı | GDM `bananaos-setup` oturumu → `bananaos-accounts --first-boot`, ardından giriş ekranı |
 | Açılış ekranı | Plymouth `bananaos` teması |
 
 ## 9. Akıllı tahta modu
@@ -193,7 +195,49 @@ kesintisiz görünürlüktür:
 Normal masaüstünde animasyonlar açık kalır; akıllı tahta modu yalnızca algılanan
 donanımda veya `bananaos-smartboard --enable` ile etkinleşir.
 
-## 10. Erişilebilirlik
+## 10. Hesaplar ve ilk açılış
+
+`bananaos-accounts` (GTK3/PyGObject) iki kipte çalışır ve gerçek sistemde prototipteki koyu
+cam dilini sürdürür (zemin `#12141A`, başlık gradyanı `#2C2210 → #12141A`, vurgu `#F0B429`).
+
+### İlk açılış — tam ekran hesap oluşturma (`--first-boot`)
+
+- GDM `bananaos-setup` X oturumunda açılır; pencere dekorasyonsuz ve tam ekrandır
+  (`fit_screen`), `Esc` ve pencere kapatma engellidir.
+- Ortada 640 px genişliğinde kart: muz logosu (88 px), **“BananaOS'a Hoş Geldiniz”** başlığı,
+  “İlk açılış · Hesap oluşturma” rozeti; formda Ad soyad, Kullanıcı adı, Parola ×2 (göster/gizle
+  simgesi), Yönetici (önerilen) / Standart radyo düğmeleri ve birincil **“Hesabı Oluştur ve
+  Devam Et”** düğmesi.
+- Altında muz sarısı çerçeveli bilgi notu: canlı oturumda hesabın yeniden başlatana kadar
+  saklandığı, kalıcı hesap için diske kurulum ve acil durum girişi (`banana` / `live`).
+- Başarıda form pasifleşir; “Hesabın hazır, … Giriş ekranında ‘kullanıcı’ kullanıcısını seçip
+  parolanı gir.” mesajı ve dönen ilerleme simgesiyle GDM giriş ekranına geçiş bildirilir.
+
+### Masaüstü — Hesaplar (`bananaos-accounts`)
+
+- 900×650 pencere; üstte 60 px logo, **Hesaplar** başlığı, “Bu bilgisayardaki yerel hesapları
+  oluştur ve yönet.” alt başlığı ve **Sistem Ayarları** düğmesi.
+- Araç çubuğu: birincil **Yeni Hesap**, **Parolayı Değiştir**, kırmızı **Hesabı Sil**, sağda
+  **Yenile** (F5).
+- Kullanıcı listesi: 44 px baş harf avatarı (muz sarısı zemin), ad soyad, `@kullanıcı · rol`
+  satırı ve sağda **Yönetici**, **Şu an açık**, canlı oturumda `banana` için **Canlı yedek**
+  rozetleri. Satıra çift tıklamak parola penceresini açar; kendi hesabın silinemez.
+- Yeni hesap / parola pencereleri 470 px genişlikte koyu diyalogdur; doğrulama hataları
+  formun içinde kırmızı satırda gösterilir, işlem sürerken pencere kapanmaz.
+- Canlı oturumda alt not kullanıcıya hesapların RAM'de kaldığını açıkça söyler.
+
+### Yerel hesap kuralları
+
+| Kural | Değer |
+|---|---|
+| Kullanıcı adı | `^[a-z][a-z0-9_-]{0,30}[a-z0-9]$` (2–32 karakter), ayrılmış adlar yasak |
+| Parola | 6–128 karakter; satır sonu/`\0` yasak; iki alan eşleşmeli |
+| Ad soyad | 2–64 karakter; `:`, `,`, sekme ve kontrol karakterleri temizlenir |
+| Yönetici grupları | `sudo, adm, cdrom, floppy, audio, dip, video, plugdev, netdev, lpadmin, scanner, bluetooth` |
+| Standart gruplar | `sudo` ve `adm` hariç aynı liste |
+| Korunanlar | `banana`, `live`, sistem hesapları (UID < 1000 veya ≥ 60000); oturum açık hesap silinemez |
+
+## 11. Erişilebilirlik
 
 - Tüm metin/zemin çiftleri WCAG AA kontrast hedefler (koyu temada 12:1 üzeri).
 - `prefers-reduced-motion` desteklenir: animasyonlar kapanır.
@@ -201,7 +245,7 @@ donanımda veya `bananaos-smartboard --enable` ile etkinleşir.
 - Vurgu rengi değişse bile `--accent-fg` kontrastı korunacak şekilde seçilir.
 - Akıllı tahta modu metin ölçeğini, imleci ve dokunma hedeflerini büyütür.
 
-## 11. Yapılmaması gerekenler
+## 12. Yapılmaması gerekenler
 
 - Üçüncü bir vurgu rengi eklemek (tek vurgu ilkesi).
 - Pencere gölgesini sertleştirmek veya köşeleri 8 px altına indirmek.

@@ -177,6 +177,7 @@ class WelcomeWindow(Gtk.Window):
         extra = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         extra.set_halign(Gtk.Align.CENTER)
         for label, cmd in (
+            ("Hesaplar", ["/usr/local/bin/bananaos-accounts"]),
             ("Gizlilik Merkezi", ["/usr/local/bin/bananaos-privacy"]),
             ("Güncellemeler", ["/usr/local/bin/bananaos-updater"]),
             ("Görev Çubuğu", ["/usr/local/bin/bananaos-shell-mode"]),

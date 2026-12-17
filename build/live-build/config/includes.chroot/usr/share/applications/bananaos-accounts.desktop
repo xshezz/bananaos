@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Hesaplar
+Name[en]=Accounts
+Comment=Yerel hesapları oluştur, parolalarını değiştir ve yönet
+Comment[en]=Create and manage local accounts
+Exec=/usr/local/bin/bananaos-accounts
+Icon=bananaos-logo
+Terminal=false
+Categories=System;Settings;
+Keywords=hesap;hesaplar;kullanici;kullanıcı;parola;sifre;şifre;accounts;user;
+StartupNotify=true

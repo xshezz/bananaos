@@ -69,7 +69,8 @@ chmod 0755 /usr/local/bin/bananaos-welcome /usr/local/bin/bananaos-first-boot \
 	/usr/local/bin/bananaos-updater /usr/local/bin/bananaos-privacy \
 	/usr/local/bin/bananaos-shell-mode /usr/local/bin/bananaos-installer \
 	/usr/local/bin/bananaos-vm-tweaks /usr/local/bin/bananaos-smartboard \
-	/usr/local/bin/bananaos-perf
+	/usr/local/bin/bananaos-perf /usr/local/bin/bananaos-accounts \
+	/usr/local/bin/bananaos-account-helper
 chmod 0644 /etc/profile.d/bananaos.sh /etc/bananaos/update.conf /etc/bananaos/version
 update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
 

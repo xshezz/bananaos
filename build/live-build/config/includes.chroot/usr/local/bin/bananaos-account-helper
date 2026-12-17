@@ -1,0 +1,464 @@
+#!/usr/bin/python3
+# -*- coding: utf-8 -*-
+"""
+BananaOS hesap yardımcısı (yalnızca root)
+─────────────────────────────────────────
+Hesaplar uygulaması (bananaos-accounts) tarafından sudo/pkexec ile çağrılır.
+İstek JSON'u stdin'den okunur, yanıt tek satır JSON olarak stdout'a yazılır:
+
+    echo '{"username":"ayse","fullname":"Ayşe Yılmaz",
+           "password":"...","account_type":"admin"}' \\
+        | bananaos-account-helper create
+
+Komutlar:
+    create             yeni yerel hesap oluştur (useradd + chpasswd)
+    passwd             yerel hesabın parolasını değiştir (chpasswd)
+    delete             yerel hesabı ve ev dizinini sil (userdel -r)
+    finish-first-boot  ilk açılış kurulumunu bitir: GDM otomatik girişini kapat,
+                       banana'nın geçici kurulum oturumunu temizle, GDM'yi yeniden başlat
+    ping               yetki/sürüm denemesi
+"""
+
+import grp
+import json
+import os
+import pwd
+import re
+import subprocess
+import sys
+import time
+
+# pkexec ortamı temizlediği için araçların bulunacağı yolu açıkça ayarla.
+os.environ["PATH"] = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+VERSION = "1.0"
+GDM_CONF = "/etc/gdm3/daemon.conf"
+STATE_DIR = "/var/lib/bananaos"
+RUN_DIR = "/run/bananaos"
+AS_USER_DIR = "/var/lib/AccountsService/users"
+AS_ICON_DIR = "/var/lib/AccountsService/icons"
+SETUP_SESSION = "bananaos-setup"
+SETUP_MARKER = os.path.join(STATE_DIR, "account-setup-done")
+FIRST_BOOT_MARKER = os.path.join(STATE_DIR, "first-boot-done")
+PENDING_MARKER = os.path.join(RUN_DIR, "account-setup-pending")
+
+USERNAME_RE = re.compile(r"^[a-z][a-z0-9_-]{0,30}[a-z0-9]$")
+MIN_PASSWORD = 6
+MAX_PASSWORD = 128
+MAX_FULLNAME = 64
+
+ADMIN_GROUPS = [
+    "sudo", "adm", "cdrom", "floppy", "audio", "dip", "video",
+    "plugdev", "netdev", "lpadmin", "scanner", "bluetooth",
+]
+STANDARD_GROUPS = [
+    "cdrom", "floppy", "audio", "dip", "video",
+    "plugdev", "netdev", "lpadmin", "scanner", "bluetooth",
+]
+
+RESERVED_NAMES = {
+    "root", "daemon", "bin", "sys", "sync", "games", "man", "lp", "mail",
+    "news", "uucp", "proxy", "www-data", "backup", "list", "irc", "gnats",
+    "nobody", "systemd-network", "systemd-resolve", "messagebus", "_apt",
+    "banana", "live", "admin", "administrator", "sudo", "users", "nogroup",
+    "guest", "misafir", "user", "kullanici",
+}
+
+
+class HelperError(Exception):
+    """Kullanıcıya gösterilecek Türkçe hata."""
+
+
+def emit(ok, error=None, **extra):
+    data = {"ok": bool(ok)}
+    if error:
+        data["error"] = error
+    data.update(extra)
+    sys.stdout.write(json.dumps(data, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+    sys.exit(0 if ok else 1)
+
+
+def safe_command(args, input_text=None, timeout=30):
+    """Hata fırlatmayan komut çalıştırıcı (temizlik / D-Bus / systemctl için)."""
+    try:
+        return subprocess.run(
+            args,
+            input=input_text,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=timeout,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def run_command(args, input_text=None, timeout=120):
+    try:
+        return subprocess.run(
+            args,
+            input=input_text,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=timeout,
+        )
+    except FileNotFoundError:
+        raise HelperError("Gerekli araç bulunamadı: %s" % args[0])
+    except subprocess.TimeoutExpired:
+        raise HelperError("Komut zaman aşımına uğradı: %s" % args[0])
+    except OSError as exc:
+        raise HelperError("Komut çalıştırılamadı (%s): %s" % (args[0], exc))
+
+
+def stderr_tail(result):
+    lines = [l.strip() for l in ((result.stderr or "") + "\n" + (result.stdout or "")).splitlines() if l.strip()]
+    return lines[-1] if lines else "bilinmeyen hata"
+
+
+def user_entry(name):
+    try:
+        return pwd.getpwnam(name)
+    except KeyError:
+        return None
+
+
+def group_exists(name):
+    try:
+        grp.getgrnam(name)
+        return True
+    except KeyError:
+        return False
+
+
+def caller_name():
+    """Yardımcıyı çağıran gerçek kullanıcı (sudo/pkexec ortamından)."""
+    uid_text = os.environ.get("PKEXEC_UID", "")
+    if uid_text.isdigit():
+        try:
+            return pwd.getpwuid(int(uid_text)).pw_name
+        except KeyError:
+            pass
+    sudo_user = os.environ.get("SUDO_USER") or ""
+    if sudo_user and sudo_user != "root":
+        return sudo_user
+    return None
+
+
+def clean_fullname(raw):
+    if not isinstance(raw, str):
+        return ""
+    chars = []
+    for ch in raw:
+        if ch in ":,\t\r\n" or ord(ch) < 32:
+            chars.append(" ")
+        else:
+            chars.append(ch)
+    return " ".join("".join(chars).split())[:MAX_FULLNAME].strip()
+
+
+def validate_username(name):
+    if not isinstance(name, str) or not USERNAME_RE.match(name):
+        raise HelperError(
+            "Kullanıcı adı 2-32 karakter olmalı; küçük harfle başlamalı ve "
+            "yalnızca küçük harf, rakam, _ veya - içermeli."
+        )
+    if name in RESERVED_NAMES:
+        raise HelperError("“%s” kullanıcı adı sistem için ayrılmış." % name)
+
+
+def validate_password(password):
+    if not isinstance(password, str) or len(password) < MIN_PASSWORD:
+        raise HelperError("Parola en az %d karakter olmalı." % MIN_PASSWORD)
+    if len(password) > MAX_PASSWORD:
+        raise HelperError("Parola en fazla %d karakter olabilir." % MAX_PASSWORD)
+    if any(ch in password for ch in "\n\r\0"):
+        raise HelperError("Parola satır sonu veya geçersiz karakter içeremez.")
+
+
+# ── GDM / AccountsService ────────────────────────────────────
+
+def rewrite_gdm_daemon(keys):
+    """[daemon] bölümündeki otomatik giriş anahtarlarını verilenlerle değiştir."""
+    try:
+        with open(GDM_CONF, "r", encoding="utf-8", errors="replace") as fh:
+            lines = fh.read().splitlines()
+    except OSError:
+        return False
+
+    drop = re.compile(
+        r"^\s*(AutomaticLoginEnable|AutomaticLogin|TimedLoginEnable|TimedLogin|"
+        r"TimedLoginDelay|InitialSetupEnable)\s*="
+    )
+    out = []
+    inserted = False
+    for line in lines:
+        if drop.match(line):
+            continue
+        out.append(line)
+        if not inserted and line.strip() == "[daemon]":
+            out.extend(keys)
+            inserted = True
+    if not inserted:
+        out.append("[daemon]")
+        out.extend(keys)
+
+    tmp = GDM_CONF + ".bananaos.tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(out) + "\n")
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, GDM_CONF)
+    except OSError:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        return False
+    return True
+
+
+def clean_banana_session_files():
+    """banana kullanıcısının geçici bananaos-setup oturum kayıtlarını temizle."""
+    users_file = os.path.join(AS_USER_DIR, "banana")
+    try:
+        with open(users_file, "r", encoding="utf-8", errors="replace") as fh:
+            lines = fh.read().splitlines()
+        drop = re.compile(r"^\s*(XSession|Session|SessionType)\s*=")
+        kept = [l for l in lines if not drop.match(l)]
+        tmp = users_file + ".bananaos.tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write("\n".join(kept) + "\n")
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, users_file)
+    except OSError:
+        pass
+
+    dmrc = "/home/banana/.dmrc"
+    try:
+        with open(dmrc, "r", encoding="utf-8", errors="replace") as fh:
+            content = fh.read()
+        if ("Session=" + SETUP_SESSION) in content:
+            os.remove(dmrc)
+    except OSError:
+        pass
+
+
+def sync_accounts_service(username, is_admin):
+    """Yeni kullanıcıyı AccountsService'e tanıt (GDM kullanıcı listesinde hemen görünsün)."""
+    res = safe_command([
+        "gdbus", "call", "--system",
+        "--dest", "org.freedesktop.Accounts",
+        "--object-path", "/org/freedesktop/Accounts",
+        "--method", "org.freedesktop.Accounts.CacheUser", "'%s'" % username,
+    ], timeout=20)
+    object_path = None
+    if res is not None and res.returncode == 0:
+        match = re.search(r"/org/freedesktop/Accounts/User\d+", res.stdout or "")
+        if match:
+            object_path = match.group(0)
+    if object_path and is_admin:
+        # Hesap türü: 0 = standart, 1 = yönetici. Kullanıcı zaten sudo grubunda;
+        # bu çağrı AccountsService önbelleğini de tutarlı tutar (en iyi çaba).
+        safe_command([
+            "gdbus", "call", "--system",
+            "--dest", "org.freedesktop.Accounts",
+            "--object-path", object_path,
+            "--method", "org.freedesktop.Accounts.User.SetAccountType", "1",
+        ], timeout=20)
+
+
+def schedule_gdm_restart():
+    """GDM'yi kısa bir gecikmeyle yeniden başlat (oturum kapanacağı için)."""
+    unit = "bananaos-gdm-restart-%d" % int(time.time())
+    res = safe_command([
+        "systemd-run", "--quiet", "--collect", "--on-active=1",
+        "--unit=" + unit, "/bin/systemctl", "restart", "gdm.service",
+    ], timeout=30)
+    if res is None or res.returncode != 0:
+        try:
+            subprocess.Popen(
+                ["/bin/sh", "-c", "sleep 1; systemctl restart gdm.service"],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+        except OSError:
+            pass
+
+
+# ── Komutlar ─────────────────────────────────────────────────
+
+def cmd_create(payload):
+    username = (payload.get("username") or "").strip()
+    fullname = clean_fullname(payload.get("fullname") or "")
+    password = payload.get("password") or ""
+    account_type = payload.get("account_type") or "standard"
+
+    if account_type not in ("admin", "standard"):
+        raise HelperError("Geçersiz hesap türü.")
+    validate_username(username)
+    if len(fullname) < 2:
+        raise HelperError("Ad soyad en az 2 karakter olmalı.")
+    validate_password(password)
+    if user_entry(username) is not None:
+        raise HelperError("“%s” kullanıcı adı zaten kullanılıyor." % username)
+    if group_exists(username):
+        raise HelperError("“%s” adında bir grup zaten var; başka bir kullanıcı adı seç." % username)
+
+    wanted = ADMIN_GROUPS if account_type == "admin" else STANDARD_GROUPS
+    groups = [g for g in wanted if group_exists(g)]
+    cmd = ["useradd", "-m", "-U", "-s", "/bin/bash", "-c", fullname]
+    if groups:
+        cmd += ["-G", ",".join(groups)]
+    cmd.append(username)
+
+    result = run_command(cmd)
+    if result.returncode != 0:
+        raise HelperError("Hesap oluşturulamadı: %s" % stderr_tail(result))
+
+    try:
+        result = run_command(["chpasswd"], input_text="%s:%s\n" % (username, password), timeout=30)
+        if result.returncode != 0:
+            raise HelperError("Parola belirlenemedi: %s" % stderr_tail(result))
+        sync_accounts_service(username, account_type == "admin")
+    except Exception:
+        # Geri al: yarım kalan hesabı sil.
+        safe_command(["userdel", "-r", "-f", username], timeout=60)
+        raise
+
+    emit(True, username=username, fullname=fullname, account_type=account_type)
+
+
+def cmd_passwd(payload):
+    username = (payload.get("username") or "").strip()
+    password = payload.get("password") or ""
+    if not username or "/" in username or username.startswith("-"):
+        raise HelperError("Geçersiz kullanıcı adı.")
+    if not isinstance(password, str):
+        raise HelperError("Parola gerekli.")
+    entry = user_entry(username)
+    if entry is None:
+        raise HelperError("“%s” kullanıcısı bulunamadı." % username)
+    if not (1000 <= entry.pw_uid < 60000):
+        raise HelperError("Sistem hesaplarının parolası buradan değiştirilemez.")
+    validate_password(password)
+
+    result = run_command(["chpasswd"], input_text="%s:%s\n" % (username, password), timeout=30)
+    if result.returncode != 0:
+        raise HelperError("Parola değiştirilemedi: %s" % stderr_tail(result))
+    emit(True, username=username)
+
+
+def cmd_delete(payload):
+    username = (payload.get("username") or "").strip()
+    if not username or "/" in username or username.startswith("-"):
+        raise HelperError("Geçersiz kullanıcı adı.")
+    entry = user_entry(username)
+    if entry is None:
+        raise HelperError("“%s” kullanıcısı bulunamadı." % username)
+    if not (1000 <= entry.pw_uid < 60000):
+        raise HelperError("Sistem hesapları silinemez.")
+    if caller_name() == username:
+        raise HelperError("Şu an oturum açtığın hesabı silemezsin.")
+
+    # Açık oturumları kapatmayı dene (en iyi çaba).
+    safe_command(["loginctl", "terminate-user", username], timeout=15)
+
+    result = run_command(["userdel", "-r", username], timeout=120)
+    home_left = False
+    if result.returncode != 0:
+        # 12: hesap silindi ancak ev dizini tamamen kaldırılamadı.
+        if result.returncode == 12 and user_entry(username) is None:
+            home_left = True
+        else:
+            raise HelperError("Hesap silinemedi: %s" % stderr_tail(result))
+
+    for path in (
+        os.path.join(AS_USER_DIR, username),
+        os.path.join(AS_ICON_DIR, username),
+    ):
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+
+    emit(True, username=username, home_left=home_left)
+
+
+def cmd_finish_first_boot(_payload):
+    rewrite_gdm_daemon([
+        "AutomaticLoginEnable=false",
+        "AutomaticLogin=",
+        "TimedLoginEnable=false",
+        "InitialSetupEnable=false",
+    ])
+    clean_banana_session_files()
+
+    os.makedirs(STATE_DIR, exist_ok=True)
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%S%z") + "\n"
+    for path in (SETUP_MARKER, FIRST_BOOT_MARKER):
+        try:
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(stamp)
+            os.chmod(path, 0o644)
+        except OSError:
+            pass
+    try:
+        os.remove(PENDING_MARKER)
+    except OSError:
+        pass
+
+    # Yeni kullanıcı GDM giriş ekranında hemen görünsün.
+    safe_command(["systemctl", "try-restart", "accounts-daemon.service"], timeout=30)
+    schedule_gdm_restart()
+    emit(True)
+
+
+def cmd_ping(_payload):
+    emit(True, version=VERSION)
+
+
+ACTIONS = {
+    "create": cmd_create,
+    "passwd": cmd_passwd,
+    "delete": cmd_delete,
+    "finish-first-boot": cmd_finish_first_boot,
+    "ping": cmd_ping,
+}
+
+
+def main():
+    if os.geteuid() != 0:
+        emit(False, "Bu işlem için yönetici yetkisi gerekiyor.")
+    if len(sys.argv) < 2 or sys.argv[1] not in ACTIONS:
+        emit(False, "Bilinmeyen komut. Kullanım: bananaos-account-helper create|passwd|delete|finish-first-boot")
+
+    action = sys.argv[1]
+    payload = {}
+    if not sys.stdin.isatty():
+        raw = sys.stdin.read()
+        if raw.strip():
+            try:
+                payload = json.loads(raw)
+            except ValueError:
+                emit(False, "Geçersiz istek verisi (JSON okunamadı).")
+            if not isinstance(payload, dict):
+                emit(False, "Geçersiz istek verisi.")
+
+    try:
+        ACTIONS[action](payload)
+    except HelperError as exc:
+        emit(False, str(exc))
+    except Exception as exc:  # beklenmeyen hata
+        emit(False, "Beklenmeyen hata: %s" % exc)
+
+
+if __name__ == "__main__":
+    main()

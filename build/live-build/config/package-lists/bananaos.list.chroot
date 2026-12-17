@@ -46,6 +46,11 @@ gnome-tweaks
 gnome-terminal
 nautilus
 gnome-control-center
+# Kullanıcılar paneli (Ayarlar → Kullanıcılar) ve Hesaplar uygulaması için:
+# accountsservice giriş ekranı/hesap listesini, cracklib-runtime parola
+# denetimini sağlar (--apt-recommends false olduğu için açıkça eklenir).
+accountsservice
+cracklib-runtime
 gnome-system-monitor
 gnome-disk-utility
 gnome-clocks

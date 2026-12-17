@@ -9,7 +9,7 @@ lb config noauto \
 	--architectures amd64 \
 	--archive-areas "main contrib non-free non-free-firmware" \
 	--linux-flavours amd64 \
-	--bootappend-live "boot=live components quiet splash nowatchdog loglevel=2 vt.global_cursor_default=0 udev.log_level=3 rd.udev.log_level=3 logo.nologo locales=tr_TR.UTF-8,en_US.UTF-8 keyboard-layouts=tr,us timezone=Europe/Istanbul username=banana hostname=bananaos" \
+	--bootappend-live "boot=live components quiet splash nowatchdog loglevel=2 vt.global_cursor_default=0 udev.log_level=3 rd.udev.log_level=3 logo.nologo noautologin locales=tr_TR.UTF-8,en_US.UTF-8 keyboard-layouts=tr,us timezone=Europe/Istanbul username=banana hostname=bananaos" \
 	--bootloaders "grub-efi,syslinux" \
 	--debian-installer none \
 	--memtest none \
