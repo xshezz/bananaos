@@ -240,7 +240,7 @@ giriş ekranında Xorg oturumu seçilebilir).
 | `irqbalance` | Donanım kesmelerini çekirdeklere dağıtır |
 | `etc/sysctl.d/99-bananaos-performance.conf` | `vm.swappiness=100`, `vm.vfs_cache_pressure=60`, kirli sayfa eşikleri |
 | `etc/modprobe.d/bananaos-performance.conf` | `pcspkr`, `snd_pcsp`, `floppy` kara listesi |
-| `auto/config` | Squashfs `zstd`, çekirdek cmdline `nowatchdog loglevel=3` |
+| `auto/config` | Squashfs `zstd`, sessiz açılış cmdline'ı (`nowatchdog loglevel=3 vt.global_cursor_default=0 udev.log_level=3 logo.nologo`) |
 | `0500-performance.hook.chroot` | Servisleri etkinleştirir ve aşağıdaki servis/timer'ları maskeler |
 
 Maskelenen servisler: `NetworkManager-wait-online.service`,
@@ -302,6 +302,7 @@ VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açı
 
 ```text
 boot=live components quiet splash nowatchdog loglevel=3
+vt.global_cursor_default=0 udev.log_level=3 rd.udev.log_level=3 logo.nologo
 locales=tr_TR.UTF-8,en_US.UTF-8
 keyboard-layouts=tr,us
 timezone=Europe/Istanbul
@@ -309,7 +310,12 @@ username=banana hostname=bananaos
 ```
 
 `nowatchdog` çekirdek watchdog zamanlayıcısını kapatır, `loglevel=3` açılışta yalnızca
-hataları gösterir. Squashfs sıkıştırması `--chroot-squashfs-compression-type zstd` ile
+hataları gösterir. `vt.global_cursor_default=0` metin konsolundaki yanıp sönen imleci
+gizler, `udev.log_level=3` / `rd.udev.log_level=3` udev günlüklerini susturur,
+`logo.nologo` açılış logosunu kaldırır. Plymouth teması (`bananaos`) initramfs'e
+`0200-branding.hook.chroot` içindeki `update-initramfs -u -k all` ile girer; bu
+parametrelerle açılış sırasında siyah ekranda komut/yazı akması en aza indirilir.
+Squashfs sıkıştırması `--chroot-squashfs-compression-type zstd` ile
 ayarlanır (daha hızlı açılış, daha küçük görüntü). `--compression xz` yalnızca kaynak
 arşivini etkiler; squashfs'i değiştirmez.
 

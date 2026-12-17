@@ -68,7 +68,8 @@ jobs:
             - **Akıllı tahta modu:** dokunmatik algılama, büyük arayüz, GNOME ekran klavyesi +
               Onboard, Xournal++, kalibrasyon (`bananaos-smartboard`)
             - **Hız:** zram (lz4), earlyoom, preload, irqbalance, `zstd` squashfs,
-              `nowatchdog loglevel=3`, gereksiz servis maskeleri (`bananaos-perf`)
+              `nowatchdog loglevel=3`, `vt.global_cursor_default=0`, `udev.log_level=3`,
+              `logo.nologo` ve gereksiz servis maskeleri (`bananaos-perf`)
             - **GitHub Releases güncelleme denetimi:** yeni sürümde “Yeni Güncelleme Var!”
               bildirimi, İndir / Sonraya Bırak (`bananaos-updater`)
             - **Gizlilik Merkezi:** Tor ile IP maskeleme, `macchanger` ile MAC rastgeleleştirme,

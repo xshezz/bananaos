@@ -190,7 +190,7 @@ class WelcomeWindow(Gtk.Window):
         cards = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         for head, text in (
             ("Hazır uygulamalar", "Firefox, Thunderbird, GIMP, VLC, LibreOffice ve daha fazlası."),
-            ("Spotlight", "Süper tuşu ile her şeyi ara: uygulama, ayar, dosya."),
+            ("Hızlı Arama", "Süper tuşu ile her şeyi ara: uygulama, ayar, dosya."),
             ("Kurulum", "Calamares sihirbazı ile BananaOS'u diske kalıcı olarak kur."),
         ):
             card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
