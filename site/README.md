@@ -54,7 +54,7 @@ site/
 ## İçerik güncelleme
 
 - **ISO bilgileri** (`site/index.html`, "İndir" bölümü):
-  - `#iso-size` → yeni ISO'nun bayt cinsinden boyutu (ör. `3.201.318.912 bayt (≈ 2,98 GiB)`)
+  - `#iso-size` → yeni ISO'nun bayt cinsinden boyutu (ör. `3.402.448.896 bayt (≈ 3,17 GiB)`)
   - `#iso-sha` → 64 haneli SHA-256 (kopyala düğmesi bu biçimi doğrular)
   - `#iso-actions-link` → ilgili GitHub Actions koşusunun bağlantısı
   - `#iso-release` → `https://github.com/xshezz/bananaos/releases/latest`
