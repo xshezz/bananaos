@@ -210,7 +210,7 @@ systemctl restart gdm3
 | Gizlilik | `bananaos-privacy`: Tor ile IP maskeleme, `macchanger` ile MAC rastgeleleştirme, ufw, GNOME proxy (şifreli DNS için isteğe bağlı `stubby`) |
 | Arama | GNOME arama + prototipte Hızlı Arama |
 | Akıllı tahta | `bananaos-smartboard`: dokunmatik/akıllı tahta algılama, büyük arayüz, ekran klavyesi (GNOME OSK + Onboard), kalibrasyon, `xournalpp`, dokunmatik sürücüler |
-| Hız | `zram-tools` (lz4, %50 RAM), `earlyoom`, `preload`, `irqbalance`; squashfs `zstd`; `nowatchdog loglevel=3` ve sessiz açılış parametreleri (`vt.global_cursor_default=0`, `udev.log_level=3`, `logo.nologo`); gereksiz servis/timer maskeleri; sysctl/modprobe iyileştirmeleri |
+| Hız | `zram-tools` (lz4, %50 RAM), `earlyoom`, `preload`, `irqbalance`; squashfs `zstd`; `nowatchdog loglevel=2` ve sessiz açılış parametreleri (`vt.global_cursor_default=0`, `udev.log_level=3`, `logo.nologo`); gereksiz servis/timer maskeleri; sysctl/modprobe iyileştirmeleri |
 | Kurulum | **Calamares** + `calamares-settings-debian`, BananaOS markalaması |
 | Açılış ekranı | Plymouth `bananaos` teması (muz sarısı başlık + animasyon) |
 | Giriş ekranı | GDM: BananaOS logosu, duvar kağıdı, karşılama metni |
@@ -339,7 +339,7 @@ ve fiziksel genişliği ≥ 90 cm olan ekran. Ekran klavyesi için GNOME'un yerl
 birincildir; Onboard uygulama menüsünden açıldığında alt kenara kenetlenir.
 
 **Hız / başarım:** Açılış ve günlük kullanım için zram (lz4, %50 RAM), earlyoom, preload,
-irqbalance, `zstd` squashfs sıkıştırması, `nowatchdog loglevel=3` ve açılışta metin
+irqbalance, `zstd` squashfs sıkıştırması, `nowatchdog loglevel=2` ve açılışta metin
 akmasını gizleyen `vt.global_cursor_default=0` / `udev.log_level=3` / `logo.nologo`
 çekirdek parametreleri,
 sysctl/modprobe ayarları ve maskelenen servisler (NetworkManager-wait-online, apt-daily,
