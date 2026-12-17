@@ -1,13 +1,15 @@
 #!/bin/sh
-# BananaOS — macOS görünümlü tema katmanı (WhiteSur)
-# İnternet erişimi gerekir; erişim yoksa zarifçe atlanır ve Adwaita/Papirus kullanılır.
+# BananaOS — macOS görünümlü tema katmanı (WhiteSur GTK/Shell)
+# İnternet erişimi gerekir; erişim yoksa zarifçe atlanır ve Adwaita kullanılır.
+# İkon teması: WhiteSur ikonları (Apple görselleri içerdiği için) KURULMAZ;
+# dağıtımla gelen özgür Papirus-Dark (papirus-icon-theme) kullanılır.
 set -e
 
 export DEBIAN_FRONTEND=noninteractive
 echo "──── BananaOS: tema kurulumu ────"
 
 cd /tmp
-rm -rf WhiteSur-gtk-theme WhiteSur-icon-theme
+rm -rf WhiteSur-gtk-theme
 
 # ── WhiteSur GTK + GNOME Shell teması ────────────────────────
 if git clone --depth=1 https://github.com/vinceliuice/WhiteSur-gtk-theme.git; then
@@ -25,14 +27,13 @@ else
 	echo "UYARI: WhiteSur GTK indirilemedi, Adwaita kullanılacak."
 fi
 
-# ── WhiteSur ikon teması ─────────────────────────────────────
-if git clone --depth=1 https://github.com/vinceliuice/WhiteSur-icon-theme.git; then
-	cd WhiteSur-icon-theme
-	chmod +x install.sh
-	./install.sh -d /usr/share/icons || true
-	cd /tmp
+# ── İkon teması ──────────────────────────────────────────────
+# WhiteSur-icon-theme kurulmaz: içinde Apple'a ait Finder/Safari/Photos gibi
+# simgeler bulunur. Papirus-Dark paket listesinden (papirus-icon-theme) gelir.
+if [ -d /usr/share/icons/Papirus-Dark ]; then
+	echo "ikon teması: Papirus-Dark hazır"
 else
-	echo "UYARI: WhiteSur ikonları indirilemedi, Papirus kullanılacak."
+	echo "UYARI: Papirus-Dark bulunamadı; Adwaita'ya düşülecek."
 fi
 
 # ── GTK varsayılanları ───────────────────────────────────────
@@ -40,7 +41,7 @@ mkdir -p /etc/gtk-3.0 /etc/gtk-4.0
 cat > /etc/gtk-3.0/settings.ini <<'EOF'
 [Settings]
 gtk-theme-name=WhiteSur-Dark
-gtk-icon-theme-name=WhiteSur-dark
+gtk-icon-theme-name=Papirus-Dark
 gtk-font-name=Inter 11
 gtk-application-prefer-dark-theme=true
 gtk-cursor-theme-name=Adwaita
@@ -67,5 +68,5 @@ EOF
 
 fc-cache -f >/dev/null 2>&1 || true
 
-rm -rf /tmp/WhiteSur-gtk-theme /tmp/WhiteSur-icon-theme
+rm -rf /tmp/WhiteSur-gtk-theme
 echo "──── BananaOS: tema katmanı tamam ────"

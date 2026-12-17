@@ -239,6 +239,34 @@ mtools
 upower
 acpi
 
+# ── akıllı tahta (dokunmatik) ────────────────────────────────
+# Dokunmatik sürücüleri, kalibrasyon araçları ve ekran klavyesi.
+# Onboard yalnızca uygulama menüsünden açılır; GNOME'un yerleşik ekran
+# klavyesi birincil yöntemdir (çift klavye görünmesin).
+onboard
+onboard-data
+xinput
+xinput-calibrator
+libinput-tools
+evtest
+python3-evdev
+xserver-xorg-input-libinput
+xserver-xorg-input-evdev
+xserver-xorg-input-synaptics
+xserver-xorg-input-wacom
+xserver-xorg-input-multitouch
+x11-xserver-utils
+xournalpp
+
+# ── başarım (hız) ────────────────────────────────────────────
+# zram: RAM içinde sıkıştırılmış takas; earlyoom: bellek darlığında
+# donmayı önler; preload: sık kullanılan uygulamaları önbelleğe alır;
+# irqbalance: kesmeleri çekirdeklere dağıtır.
+zram-tools
+earlyoom
+preload
+irqbalance
+
 # ── dil / bölge ──────────────────────────────────────────────
 locales
 console-setup

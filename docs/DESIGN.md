@@ -1,7 +1,7 @@
 # BananaOS — Tasarım Sistemi
 
 Bu belge, prototipteki (`preview/`) görsel dili ve bunun gerçek masaüstünde
-(GNOME 43 + WhiteSur) hangi ayarlara karşılık geldiğini açıklar.
+(GNOME 43 + WhiteSur GTK/Shell + Papirus-Dark) hangi ayarlara karşılık geldiğini açıklar.
 
 ## 1. İlkeler
 
@@ -32,10 +32,19 @@ Ek vurgular (kullanıcı seçimi): `orange #FF9F0A`, `mint #2DD4BF`, `blue #0A84
 
 ## 3. İkon dili
 
-- **Emoji yok.** Dock, Launchpad, Spotlight, mağaza ve kurulum ekranındaki tüm simgeler
-  elle çizilmiş inline SVG vektörlerdir (`preview/app.js` → `ICONS`).
+- **Emoji yok.** Dock, Uygulamalar, Hızlı Arama, mağaza ve kurulum ekranındaki tüm simgeler
+  özgün, elle çizilmiş inline SVG vektörlerdir (`preview/app.js` → `ICONS`).
+- **Apple simgeleri yok.** Finder yüzü, Safari pusulası, Photos yelpazesi, App Store
+  çantası, Music notası, Notlar sayfası ve Launchpad'in 3×3 renkli kareleri gibi
+  Apple'a özgü tasarımlar kaldırıldı. Yerlerine BananaOS'a özgü muz çizgili klasör, mavi
+  küre, fotoğraf kartları, hasır sepet, plak, halkalı bloknot, altın sürgülü ayar karosu
+  ve koyu zeminli 3×3 krem nokta ızgarası çizildi. Ekranda Apple'a ait adlar yerine
+  Türkçe adlar kullanılır: **Gezgin**, **Uygulamalar**, **Hızlı Arama**, **Yakın Paylaşım**.
 - Her ikon 48×48 `viewBox`, 11 px köşe yarıçapı ve dikey renk geçişli zemin kullanır;
-  Dock'ta 52 px, Launchpad'de 74 px, Spotlight'ta 26 px ölçeğinde keskin kalır.
+  Dock'ta 52 px, Uygulamalar'da 74 px, Hızlı Arama'da 26 px ölçeğinde keskin kalır.
+- Gerçek sistemde ikon teması dağıtımla gelen özgür **Papirus-Dark**'tır
+  (`papirus-icon-theme`). Telifli Apple görselleri içeren WhiteSur ikon teması kurulmaz;
+  WhiteSur yalnızca GPL-3.0 GTK/Shell teması olarak kalır.
 - Marka işareti muzdur; Apple logosu hiçbir yerde kullanılmaz. Menü çubuğunda monokrom
   muz silueti, kilit ekranı ve uygulama simgelerinde renkli muz logosu yer alır.
 - Üçüncü taraf uygulamalar (GIMP, VLC, Blender…) mağaza listesinde harf/şekil tabanlı
@@ -118,12 +127,12 @@ SF Pro yerine Inter kullanılır: metrik olarak yakın, açık lisanslı ve Debi
 - Sürükleme başlık çubuğundan; büyütme ekranı doldurur (Dock gizlenir).
 - Küçültme Dock'a doğru küçülerek kaybolur.
 
-### Spotlight
+### Hızlı Arama
 - `Ctrl/⌘ + Boşluk`, ortada 620 px panel.
 - Uygulama + sistem komutu sonuçları, `↑ ↓` ile gezinme, `Enter` ile açma.
 
 ### Denetim Merkezi
-- Wi-Fi / Bluetooth / AirDrop anahtarları, Odak, ekran ve ses kaydırıcıları.
+- Wi-Fi / Bluetooth / Yakın Paylaşım anahtarları, Odak, ekran ve ses kaydırıcıları.
 - Ekran kaydırıcısı duvar kağıdının parlaklığını gerçekten değiştirir (prototipte).
 
 ### Kilit ekranı
@@ -152,28 +161,51 @@ Duvar kağıtları **SVG** olarak üretilir (ölçeklenebilir, küçük dosya) v
 | Başlat menüsü | ArcMenu (Windows düzeni) |
 | Trafik ışıkları solda | `org.gnome.desktop.wm.preferences button-layout='close,minimize,maximize:'` |
 | GTK görünümü | WhiteSur-Dark / WhiteSur-Light |
-| İkonlar | WhiteSur-dark ikon teması |
-| Spotlight | GNOME Shell arama (Super tuşu) |
+| İkonlar | Papirus-Dark (WhiteSur ikonları telif nedeniyle kullanılmaz) |
+| Hızlı Arama | GNOME Shell arama (Super tuşu) |
 | Denetim Merkezi | GNOME hızlı ayarlar menüsü |
 | Güncelleme bildirimi | `bananaos-updater` (GitHub Releases API) + otomatik başlangıç |
 | Gizlilik Merkezi | `bananaos-privacy` (Tor, macchanger, ufw) |
+| Akıllı tahta | `bananaos-smartboard` (dokunmatik algılama, ölçekli arayüz, ekran klavyesi) |
+| Hız | zram (lz4), earlyoom, preload, irqbalance, zstd squashfs, servis maskeleri |
 | Sistem Ayarları | `gnome-control-center` + BananaOS görev çubuğu/Gizlilik girişleri |
 | Terminal | `gnome-terminal` + koyu profil |
 | Karşılama | `bananaos-welcome` (GTK3/PyGObject) |
 | Kilit ekranı | GDM + GNOME ekran kilidi |
 | Açılış ekranı | Plymouth `bananaos` teması |
 
-## 9. Erişilebilirlik
+## 9. Akıllı tahta modu
+
+Dokunmatik akıllı tahtalarda hedefler parmakla rahat kullanım ve ders sırasında
+kesintisiz görünürlüktür:
+
+| Öğe | Değer / davranış |
+|---|---|
+| Metin ölçeği | `text-scaling-factor=1.15` |
+| İmleç | 34 px (dokunmatikte görünürlük için) |
+| Animasyonlar | Kapalı (`enable-animations=false`) |
+| Ekran klavyesi | GNOME yerleşik OSK açık; Onboard yalnızca elle açılır, alt kenara kenetlenir |
+| Ekran kararma / kilit | Kapalı (`idle-delay=0`, `lock-enabled=false`) |
+| Dizinleyiciler | Tracker/localsearch kullanıcı servisleri maskeli |
+| Kalibrasyon | `bananaos-smartboard --calibrate` (Xorg) |
+| Çizim / not | `xournalpp`, dokunmatik sürücüler ve `libinput-tools` kurulu |
+
+Normal masaüstünde animasyonlar açık kalır; akıllı tahta modu yalnızca algılanan
+donanımda veya `bananaos-smartboard --enable` ile etkinleşir.
+
+## 10. Erişilebilirlik
 
 - Tüm metin/zemin çiftleri WCAG AA kontrast hedefler (koyu temada 12:1 üzeri).
 - `prefers-reduced-motion` desteklenir: animasyonlar kapanır.
 - Odak halkaları `:focus-visible` ile korunur (gerçek GNOME'da klavye gezinmesi).
 - Vurgu rengi değişse bile `--accent-fg` kontrastı korunacak şekilde seçilir.
+- Akıllı tahta modu metin ölçeğini, imleci ve dokunma hedeflerini büyütür.
 
-## 10. Yapılmaması gerekenler
+## 11. Yapılmaması gerekenler
 
 - Üçüncü bir vurgu rengi eklemek (tek vurgu ilkesi).
 - Pencere gölgesini sertleştirmek veya köşeleri 8 px altına indirmek.
 - Menü çubuğunu opak yapmak.
 - Pencere düğmelerini sağa almak (görev çubuğu Windows tarzı olsa da pencereler macOS düzenini korur).
-- Apple'a ait logo, simge, yazı tipi veya duvar kağıdı kullanmak.
+- Apple'a ait logo, simge, yazı tipi veya duvar kağıdı kullanmak; Apple simgelerini
+  taklit eden (Finder yüzü, Safari pusulası, Launchpad renkli kareleri vb.) ikonlar çizmek.

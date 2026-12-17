@@ -1,0 +1,83 @@
+#!/bin/sh
+# BananaOS — başarım durumu (salt okunur)
+# ─────────────────────────────────────────────────────────────
+# Hız için eklenen servis ve ayarların gerçekten etkin olup olmadığını
+# gösterir. Hiçbir ayarı değiştirmez; güvenle çalıştırılabilir.
+set -eu
+
+section() {
+	printf '\n== %s ==\n' "$1"
+}
+
+section "zram (sıkıştırılmış takas)"
+if command -v zramctl >/dev/null 2>&1; then
+	zramctl 2>/dev/null || echo "  zram aygıtı yok"
+else
+	echo "  zramctl bulunamadı"
+fi
+swapon --show 2>/dev/null || true
+
+section "bellek yönetimi (earlyoom)"
+if command -v systemctl >/dev/null 2>&1; then
+	printf '  servis : %s\n' "$(systemctl is-active earlyoom.service 2>/dev/null || true)"
+	printf '  açılış : %s\n' "$(systemctl is-enabled earlyoom.service 2>/dev/null || true)"
+fi
+if command -v pgrep >/dev/null 2>&1 && pgrep -x earlyoom >/dev/null 2>&1; then
+	echo "  süreç  : çalışıyor"
+else
+	echo "  süreç  : çalışmıyor"
+fi
+
+section "önbellek (preload)"
+if command -v pgrep >/dev/null 2>&1 && pgrep -x preload >/dev/null 2>&1; then
+	echo "  süreç  : çalışıyor"
+else
+	echo "  süreç  : çalışmıyor"
+fi
+if command -v systemctl >/dev/null 2>&1; then
+	printf '  servis : %s\n' "$(systemctl is-active preload.service 2>/dev/null || true)"
+fi
+
+section "IRQ dengeleme (irqbalance)"
+if command -v systemctl >/dev/null 2>&1; then
+	printf '  servis : %s\n' "$(systemctl is-active irqbalance.service 2>/dev/null || true)"
+	printf '  açılış : %s\n' "$(systemctl is-enabled irqbalance.service 2>/dev/null || true)"
+fi
+
+section "çekirdek ayarları"
+if command -v sysctl >/dev/null 2>&1; then
+	sysctl vm.swappiness vm.vfs_cache_pressure vm.dirty_background_bytes vm.dirty_bytes 2>/dev/null || true
+fi
+
+section "maskelenen servisler"
+for u in \
+	NetworkManager-wait-online.service \
+	systemd-networkd-wait-online.service \
+	apt-daily.service apt-daily.timer \
+	apt-daily-upgrade.service apt-daily-upgrade.timer \
+	motd-news.service motd-news.timer \
+	ModemManager.service \
+	cups-browsed.service \
+	e2scrub_all.timer \
+	man-db.timer; do
+	st="$(systemctl is-enabled "$u" 2>/dev/null || true)"
+	printf '  %-42s %s\n' "$u" "${st:-bilinmiyor}"
+done
+
+section "açılış süresi"
+if command -v systemd-analyze >/dev/null 2>&1; then
+	systemd-analyze 2>/dev/null || true
+	echo "  -- en yavaş 5 birim --"
+	systemd-analyze blame 2>/dev/null | head -n 5 || true
+fi
+
+section "akıllı tahta"
+if command -v bananaos-smartboard >/dev/null 2>&1; then
+	bananaos-smartboard --status 2>/dev/null || true
+else
+	echo "  bananaos-smartboard bulunamadı"
+fi
+
+echo
+echo "Not: apt-daily ve motd-news zamanlayıcıları hız için maskelidir."
+echo "Gerekirse: sudo systemctl unmask apt-daily.timer apt-daily-upgrade.timer motd-news.timer"

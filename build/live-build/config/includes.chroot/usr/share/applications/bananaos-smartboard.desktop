@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Akıllı Tahta Modu
+Comment=Dokunmatik ekran, büyük simgeler ve ekran klavyesi için uyumlu mod
+Exec=/usr/local/bin/bananaos-smartboard --enable
+Icon=input-tablet
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=akıllı tahta;dokunmatik;touch;tablet;ekran klavyesi;

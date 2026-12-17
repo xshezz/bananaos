@@ -61,9 +61,14 @@ jobs:
 
             Debian 12 (bookworm) tabanlı, macOS esintili BananaOS canlı ISO'su.
 
-            - GNOME 43 + WhiteSur teması; macOS tarzı pencereler, muz logosu
+            - GNOME 43 + WhiteSur GTK/Shell teması + Papirus-Dark ikonları; macOS tarzı pencereler, muz logosu
+            - Telif temizliği: Apple simgeleri (Finder/Safari/Photos…) kaldırıldı; özgün SVG ikonlar
             - **Windows tarzı, özelleştirilebilir görev çubuğu** + başlat menüsü
               (`dash-to-panel` + `arcmenu`); klasik Dock da seçilebilir (`bananaos-shell-mode`)
+            - **Akıllı tahta modu:** dokunmatik algılama, büyük arayüz, GNOME ekran klavyesi +
+              Onboard, Xournal++, kalibrasyon (`bananaos-smartboard`)
+            - **Hız:** zram (lz4), earlyoom, preload, irqbalance, `zstd` squashfs,
+              `nowatchdog loglevel=3`, gereksiz servis maskeleri (`bananaos-perf`)
             - **GitHub Releases güncelleme denetimi:** yeni sürümde “Yeni Güncelleme Var!”
               bildirimi, İndir / Sonraya Bırak (`bananaos-updater`)
             - **Gizlilik Merkezi:** Tor ile IP maskeleme, `macchanger` ile MAC rastgeleleştirme,

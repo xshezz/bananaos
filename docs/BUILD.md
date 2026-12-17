@@ -11,7 +11,7 @@ ISO, [live-build](https://salsa.debian.org/live-team/live-build) ile Debian 12 (
 | Disk | ~15 GB boş alan (ara dosyalar dahil) |
 | RAM | 4 GB+ |
 | Süre | 20–60 dk (ilk derleme; önbellekli sonraki derlemeler daha hızlı) |
-| Ağ | Tema hook'u GitHub'dan WhiteSur indirir (opsiyonel) |
+| Ağ | Tema hook'u GitHub'dan WhiteSur GTK/Shell indirir (opsiyonel); ikonlar Papirus-Dark paketinden gelir |
 
 > Windows'ta doğrudan derleme yoktur. Docker veya GitHub Actions kullan.
 
@@ -197,6 +197,69 @@ bananaos-privacy --status   # arayüz, MAC, çıkış IP'si ve servis durumu
 > MAC değişimini desteklemiyorsa başarısız olabilir. Bu araçlar ISO üzerinde canlı test
 > edilmedi.
 
+## Akıllı tahta modu
+
+`bananaos-smartboard`, dokunmatik akıllı tahtaları algılar ve oturum açılışında uyumlu
+ayarları uygular (otomatik başlangıç: `etc/xdg/autostart/bananaos-smartboard.desktop`).
+
+| Bileşen | Görev |
+|---|---|
+| `usr/local/bin/bananaos-smartboard` | Algılama + ayar + kalibrasyon (`--apply`, `--enable`, `--disable`, `--status`, `--calibrate`) |
+| `etc/xdg/autostart/bananaos-smartboard.desktop` | Oturum açılışında `--apply` |
+| `usr/share/applications/bananaos-smartboard.desktop` | Uygulama menüsünde **Akıllı Tahta Modu** |
+| `etc/modules-load.d/bananaos-smartboard.conf` | `hid_multitouch`, `usbtouchscreen` |
+| `package-lists/bananaos.list.chroot` | `onboard`, `xournalpp`, `xinput`, `xinput-calibrator`, `libinput-tools`, `evtest`, `python3-evdev`, Xorg giriş sürücüleri |
+
+Algılama sırası:
+
+1. `BANANAOS_SMARTBOARD=1` (aç) / `=0` (kapat) ortam değişkeni.
+2. DMI veya giriş aygıtı adında akıllı tahta anahtar kelimeleri: `smartboard`,
+   `promethean`, `mimio`, `seewo`, `iqboard`, `etkileşimli`, `akıllı tahta`,
+   `dokunmatik`, `egalax`, `ilitek`, `weida`, `microtouch`, `penmount`, `elo touch`.
+3. `INPUT_PROP_DIRECT` özellikli giriş aygıtı **ve** `xrandr` ile ölçülen fiziksel ekran
+   genişliği ≥ 900 mm (büyük dokunmatik ekran).
+
+Etkin modda uygulanan ayarlar: animasyonlar ve köşe tetikleyicileri kapalı,
+`text-scaling-factor=1.15`, `cursor-size=34`, ekran kararma/kilidi kapalı,
+`screen-keyboard-enabled=true` (GNOME yerleşik ekran klavyesi), Onboard otomatik
+açılmaz ve açıldığında alt kenara kenetlenir; kullanıcı oturumunda tracker/localsearch
+servisleri maskelenir. `--disable` bu ayarları varsayılana döndürür ve
+`~/.config/bananaos/smartboard-mode` dosyasına `off` yazarak sonraki açılışlarda
+otomatik etkinleşmeyi engeller; `--enable` yeniden açar.
+
+Kalibrasyon `xinput_calibrator` ile Xorg oturumunda yapılır (Wayland'da desteklenmez;
+giriş ekranında Xorg oturumu seçilebilir).
+
+## Hız / başarım katmanı
+
+| Bileşen | Ne yapar |
+|---|---|
+| `zram-tools` (`etc/default/zramswap`) | RAM'in %50'sini lz4 ile sıkıştırılmış takas olarak kullanır |
+| `earlyoom` (`etc/default/earlyoom`) | Bellek %5'in altına düşünce donmayı önlemek için önce tarayıcı/ofis süreçlerini sonlandırır; masaüstünü korur |
+| `preload` | Sık kullanılan uygulamaların sayfalarını önbelleğe alır (sysv-init üzerinden etkin) |
+| `irqbalance` | Donanım kesmelerini çekirdeklere dağıtır |
+| `etc/sysctl.d/99-bananaos-performance.conf` | `vm.swappiness=100`, `vm.vfs_cache_pressure=60`, kirli sayfa eşikleri |
+| `etc/modprobe.d/bananaos-performance.conf` | `pcspkr`, `snd_pcsp`, `floppy` kara listesi |
+| `auto/config` | Squashfs `zstd`, çekirdek cmdline `nowatchdog loglevel=3` |
+| `0500-performance.hook.chroot` | Servisleri etkinleştirir ve aşağıdaki servis/timer'ları maskeler |
+
+Maskelenen servisler: `NetworkManager-wait-online.service`,
+`systemd-networkd-wait-online.service`, `apt-daily.service`, `apt-daily.timer`,
+`apt-daily-upgrade.service`, `apt-daily-upgrade.timer`, `motd-news.service`,
+`motd-news.timer`, `ModemManager.service`, `cups-browsed.service`, `e2scrub_all.timer`,
+`man-db.timer`. Apt güncelleme zamanlayıcıları güvenlik güncellemelerini otomatik
+indirmediği için gerekirse `sudo systemctl unmask apt-daily.timer apt-daily-upgrade.timer
+motd-news.timer` ile geri açılabilir.
+
+Durum özeti (salt okunur):
+
+```bash
+bananaos-perf
+```
+
+Animasyonlar normal masaüstünde açık kalır; yalnızca sanal makine (`bananaos-vm-tweaks`)
+ve akıllı tahta modunda kapatılır.
+
 ## Sanal makinede deneme
 
 ```bash
@@ -213,29 +276,42 @@ VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açı
 | `auto/config` | `lb config` parametreleri (dağıtım, mimari, ISO adı, boot parametreleri) |
 | `config/package-lists/bananaos.list.chroot` | Kurulacak paketler |
 | `config/includes.chroot/` | Kök dosya sistemine kopyalanan dosyalar |
-| `config/hooks/normal/0100-themes.hook.chroot` | WhiteSur GTK/ikon + GTK varsayılanları |
+| `config/hooks/normal/0100-themes.hook.chroot` | WhiteSur GTK/Shell + GTK varsayılanları; ikon teması Papirus-Dark |
 | `config/hooks/normal/0200-branding.hook.chroot` | dconf, Plymouth, GDM, Calamares markası, servisler |
 | `config/hooks/normal/0300-cleanup.hook.chroot` | Boyut temizliği |
+| `config/hooks/normal/0400-extensions.hook.chroot` | `dash-to-panel` + `arcmenu` uzantıları |
+| `config/hooks/normal/0500-performance.hook.chroot` | zram/earlyoom/preload/irqbalance + servis maskeleri |
 | `config/includes.chroot/etc/dconf/db/local.d/00-bananaos` | Masaüstü, görev çubuğu ve Dock varsayılanları |
 | `config/includes.chroot/etc/calamares/branding/bananaos/` | Kurulum ekranı markalaması |
 | `config/includes.chroot/usr/share/applications/bananaos-install.desktop` | Kurulum kısayolu |
 | `config/includes.chroot/usr/local/bin/bananaos-shell-mode` | Dock ↔ görev çubuğu geçişi |
 | `config/includes.chroot/usr/local/bin/bananaos-updater` | GitHub Releases güncelleme denetimi |
 | `config/includes.chroot/usr/local/bin/bananaos-privacy` | IP/MAC maskeleme ve güvenlik |
+| `config/includes.chroot/usr/local/bin/bananaos-smartboard` | Akıllı tahta algılama ve dokunmatik mod |
+| `config/includes.chroot/usr/local/bin/bananaos-perf` | Hız/başarım durum özeti (salt okunur) |
+| `config/includes.chroot/etc/default/zramswap` | zram algoritması ve boyutu |
+| `config/includes.chroot/etc/default/earlyoom` | Bellek darlığı koruması |
+| `config/includes.chroot/etc/sysctl.d/99-bananaos-performance.conf` | Çekirdek bellek ayarları |
 | `config/includes.chroot/etc/bananaos/` | `version` + `update.conf` |
 | `config/includes.chroot/etc/xdg/autostart/bananaos-updater.desktop` | Açılışta güncelleme denetimi |
+| `config/includes.chroot/etc/xdg/autostart/bananaos-smartboard.desktop` | Açılışta akıllı tahta algılama |
 
 ## Önyükleme parametreleri
 
 `auto/config` içinde:
 
 ```text
-boot=live components quiet splash
+boot=live components quiet splash nowatchdog loglevel=3
 locales=tr_TR.UTF-8,en_US.UTF-8
 keyboard-layouts=tr,us
 timezone=Europe/Istanbul
 username=banana hostname=bananaos
 ```
+
+`nowatchdog` çekirdek watchdog zamanlayıcısını kapatır, `loglevel=3` açılışta yalnızca
+hataları gösterir. Squashfs sıkıştırması `--chroot-squashfs-compression-type zstd` ile
+ayarlanır (daha hızlı açılış, daha küçük görüntü). `--compression xz` yalnızca kaynak
+arşivini etkiler; squashfs'i değiştirmez.
 
 Oturum açma ekranını atlayıp doğrudan masaüstüne gelmek istersen Debian canlı sistem
 varsayılanı zaten otomatik giriş yapar. Kapatmak için `noautologin` ekle.
@@ -246,13 +322,15 @@ varsayılanı zaten otomatik giriş yapar. Kapatmak için `noautologin` ekle.
 Docker'da `--privileged`, Linux'ta `sudo` gerekir.
 
 **Tema hook'u başarısız**
-Ağ yoksa veya GitHub erişimi engelliyse Adwaita + Papirus'a düşer; derleme devam eder.
-`build.log` içinde `UYARI` satırlarına bak.
+Ağ yoksa veya GitHub erişimi engelliyse Adwaita'ya düşer; derleme devam eder. İkonlar
+her durumda paket listesindeki Papirus-Dark'tan gelir. `build.log` içinde `UYARI`
+satırlarına bak.
 
 **ISO çok büyük**
 `libreoffice-*`, `firefox-esr`, `chromium`, `blender` ve `calamares` en büyük kalemler.
-`package-lists/bananaos.list.chroot` içinden çıkarabilirsin. Sıkıştırmayı `--compression xz`
-yerine `zstd` yaparak süreyi kısaltabilirsin.
+`package-lists/bananaos.list.chroot` içinden çıkarabilirsin. Squashfs için varsayılan
+`zstd` sıkıştırması kullanılır; daha küçük ISO için `auto/config` içinde
+`--chroot-squashfs-compression-type xz` seçilebilir (daha yavaş açılış).
 
 **Calamares açılmıyor**
 `calamares` ve `calamares-settings-debian` paketlerinin chroot'a kurulduğunu doğrula

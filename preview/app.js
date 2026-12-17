@@ -88,25 +88,20 @@ const BANANA_PATH = "M172 130C150 236 186 330 292 366c38 13 80 11 104-4 14-9 8-2
 const BANANA_MARK = `<g transform="translate(-5.4 -1.2) scale(0.107)" fill="#ffd60a"><path d="${BANANA_PATH}"/></g>`;
 
 const ICONS = {
-  files: iconTile("#eaf6ff", "#3f93e2", `
-    <path d="M7 16h34v18.5A5.5 5.5 0 0 1 35.5 40h-23A5.5 5.5 0 0 1 7 34.5Z" fill="#ffffff" opacity=".92"/>
-    <path d="M7 16h34" stroke="#2c6cb5" stroke-width=".9" opacity=".55"/>
-    <ellipse cx="18" cy="25.5" rx="1.9" ry="3.4" fill="#123a63"/>
-    <ellipse cx="30" cy="25.5" rx="1.9" ry="3.4" fill="#123a63"/>
-    <path d="M16.6 32.4q7.4 5.4 14.8 0" fill="none" stroke="#123a63" stroke-width="1.7" stroke-linecap="round"/>`),
+  files: iconTile("#fff8e3", "#f5c242", `
+    <path d="M7.5 15.5A3.5 3.5 0 0 1 11 12h8.6c.9 0 1.8.4 2.5 1.1l2 2h12.4a3.5 3.5 0 0 1 3.5 3.5v16.9a3.5 3.5 0 0 1-3.5 3.5H11a3.5 3.5 0 0 1-3.5-3.5Z" fill="#e39a12"/>
+    <path d="M7.5 20.8H40.5v16.2a3.5 3.5 0 0 1-3.5 3.5H11a3.5 3.5 0 0 1-3.5-3.5Z" fill="#ffd65a"/>
+    <path d="M7.5 20.8H40.5" stroke="#c4830e" stroke-width="1.1" opacity=".7"/>
+    <path d="M16.2 30.6c4.3 4.7 12 4.9 17.9 1.4.9-.5.5-1.7-.5-1.4-4.8 1.5-10 .7-13.6-2.4-.8-.7-2 .7-1.2 1.5Z" fill="#a86406" opacity=".8"/>`),
 
-  launchpad: iconTile("#fcfcfe", "#d4d4de", `
-    <g>
-      <rect x="10.5" y="10.5" width="7" height="7" rx="2" fill="#ff6058"/>
-      <rect x="20.5" y="10.5" width="7" height="7" rx="2" fill="#ffbd2e"/>
-      <rect x="30.5" y="10.5" width="7" height="7" rx="2" fill="#28c840"/>
-      <rect x="10.5" y="20.5" width="7" height="7" rx="2" fill="#0a84ff"/>
-      <rect x="20.5" y="20.5" width="7" height="7" rx="2" fill="#bf5af2"/>
-      <rect x="30.5" y="20.5" width="7" height="7" rx="2" fill="#ff9f0a"/>
-      <rect x="10.5" y="30.5" width="7" height="7" rx="2" fill="#5ac8fa"/>
-      <rect x="20.5" y="30.5" width="7" height="7" rx="2" fill="#ff375f"/>
-      <rect x="30.5" y="30.5" width="7" height="7" rx="2" fill="#30d158"/>
-    </g>`),
+  launchpad: iconTile("#34455a", "#16212e", `
+    <g fill="#e8eef5" opacity=".88">
+      <circle cx="15" cy="15" r="2.6"/><circle cx="24" cy="15" r="2.6"/><circle cx="33" cy="15" r="2.6"/>
+      <circle cx="15" cy="24" r="2.6"/><circle cx="33" cy="24" r="2.6"/>
+      <circle cx="15" cy="33" r="2.6"/><circle cx="24" cy="33" r="2.6"/><circle cx="33" cy="33" r="2.6"/>
+    </g>
+    <circle cx="24" cy="24" r="3.3" fill="#ffd60a"/>
+    <circle cx="24" cy="24" r="5.6" fill="none" stroke="#ffd60a" stroke-width="1.1" opacity=".45"/>`),
 
   firefox: iconTile("#42105f", "#12061f", `
     <circle cx="24" cy="24" r="14" fill="#ff8a1f"/>
@@ -114,67 +109,66 @@ const ICONS = {
     <path d="M19.5 13c-4.4 2.7-6.8 6.6-6.8 10.9 0 5.8 4.7 10.5 11.3 10.5 2 0 3.8-.5 5.4-1.4-6.9.3-11.8-4.4-11.8-10.3 0-3.4 1.1-6.4 1.9-9.7Z" fill="#ff3b30" opacity=".85"/>
     <circle cx="24" cy="24" r="14" fill="none" stroke="#ffffff" stroke-opacity=".22"/>`),
 
-  safari: iconTile("#f7faff", "#c9dcf7", `
-    <circle cx="24" cy="24" r="14" fill="#ffffff"/>
-    <circle cx="24" cy="24" r="14" fill="none" stroke="#2f7fd4" stroke-width="1.1" opacity=".45"/>
-    <circle cx="24" cy="24" r="11.6" fill="none" stroke="#7fb6ef" stroke-width="1.7" stroke-dasharray="20 53" transform="rotate(-52 24 24)"/>
-    <path d="M31 17 26.4 26.4 17 31l4.6-9.4Z" fill="#e5e5ea"/>
-    <path d="M31 17 26.4 26.4 24 24Z" fill="#ff3b30"/>`),
+  browser: iconTile("#e9f6ff", "#8fd0f2", `
+    <circle cx="24" cy="24" r="13.2" fill="#2b82c9"/>
+    <path d="M24 10.8c-3.8 3.2-5.7 7.6-5.7 13.2s1.9 10 5.7 13.2M24 10.8c3.8 3.2 5.7 7.6 5.7 13.2s-1.9 10-5.7 13.2M11.2 20.6h25.6M11.2 27.4h25.6" fill="none" stroke="#eaf7ff" stroke-width="1.4" opacity=".55" stroke-linecap="round"/>
+    <path d="M14.6 18.2c2.6-2.2 5.3-2 7.2-.3 1.7 1.5.5 3.6-1.6 4.2-2.7.8-3 2.6-1.4 4.1 1.2 1.1.7 2.7-1.1 3.2-1 .3-2 .1-2.8-.4Z" fill="#8fd98a"/>
+    <path d="M29.2 28.1c2.6-.4 4.9.9 5.8 3.2-1.6 2.1-3.8 3.8-6.4 4.7-1.5-1.2-2.2-2.6-2.1-4.2.1-1.8 1-3.3 2.7-3.7Z" fill="#ffd166"/>
+    <circle cx="24" cy="24" r="13.2" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="1.2"/>
+    <circle cx="33.9" cy="13.8" r="2.4" fill="#ffd60a" stroke="#ffffff" stroke-width="1.2"/>`),
 
-  mail: iconTile("#74d4ff", "#0a5fd8", `
-    <rect x="9" y="14" width="30" height="21" rx="3.6" fill="#ffffff"/>
-    <path d="m10 16.4 11.6 8.9a4.2 4.2 0 0 0 4.8 0l11.6-8.9" fill="none" stroke="#0a5fd8" stroke-width="1.7" stroke-linejoin="round"/>
-    <path d="m10 33.4 9.6-8M38 33.4l-9.6-8" stroke="#bcdcff" stroke-width="1.2"/>`),
+  mail: iconTile("#63d8c2", "#0f7f78", `
+    <rect x="9" y="14" width="30" height="21" rx="3.8" fill="#fff9ec"/>
+    <path d="m11.2 17.6 11.2 8.2a3 3 0 0 0 3.6 0l10.8-8.2" fill="none" stroke="#d39a16" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="m11.5 32.6 8.6-7.6M36.5 32.6 27.9 25" stroke="#e8c98a" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="24" cy="27.4" r="2.1" fill="#ffd60a"/>`),
 
-  notes: iconTile("#ffdc4a", "#f59e0b", `
-    <rect x="12" y="9" width="24" height="30" rx="2.6" fill="#fffbe8"/>
-    <path d="M12 16h24M12 22h24M12 28h17M12 34h14" stroke="#e8c76a" stroke-width="1.4"/>
-    <path d="M12 9h24v5.5H12z" fill="#ffffff" opacity=".75"/>`),
+  notes: iconTile("#1d4959", "#0b2430", `
+    <rect x="13" y="12" width="24" height="29" rx="3" fill="#ffd84d"/>
+    <rect x="13" y="12" width="24" height="29" rx="3" fill="none" stroke="#e0a90c" stroke-width="1.1"/>
+    <path d="M13 19.5h24" stroke="#e0a90c" stroke-width="1.2"/>
+    <g fill="#fdf6df" stroke="#c98f06" stroke-width=".7">
+      <circle cx="17.6" cy="12" r="1.5"/><circle cx="21.6" cy="12" r="1.5"/><circle cx="25.6" cy="12" r="1.5"/><circle cx="29.6" cy="12" r="1.5"/>
+    </g>
+    <g stroke="#8f6504" stroke-width="1.5" stroke-linecap="round" opacity=".8">
+      <path d="M17.5 25.5h11"/><path d="M17.5 30.5h15"/><path d="M17.5 35.5h9"/>
+    </g>`),
 
   terminal: iconTile("#303038", "#0c0c10", `
     <path d="m15 18 7 6-7 6" stroke="#7ef7b0" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M25 30h8" stroke="#7ef7b0" stroke-width="2.4" stroke-linecap="round"/>`),
 
-  settings: iconTile("#e2e2e8", "#8a8a92", `
-    <g fill="#4c4c55">
-      <rect x="21.8" y="5.5" width="4.4" height="8.2" rx="2"/>
-      <rect x="21.8" y="5.5" width="4.4" height="8.2" rx="2" transform="rotate(45 24 24)"/>
-      <rect x="21.8" y="5.5" width="4.4" height="8.2" rx="2" transform="rotate(90 24 24)"/>
-      <rect x="21.8" y="5.5" width="4.4" height="8.2" rx="2" transform="rotate(135 24 24)"/>
-      <rect x="21.8" y="5.5" width="4.4" height="8.2" rx="2" transform="rotate(180 24 24)"/>
-      <rect x="21.8" y="5.5" width="4.4" height="8.2" rx="2" transform="rotate(225 24 24)"/>
-      <rect x="21.8" y="5.5" width="4.4" height="8.2" rx="2" transform="rotate(270 24 24)"/>
-      <rect x="21.8" y="5.5" width="4.4" height="8.2" rx="2" transform="rotate(315 24 24)"/>
+  settings: iconTile("#3a4759", "#19222e", `
+    <g stroke="#dfe8f2" stroke-width="1.7" stroke-linecap="round" opacity=".75">
+      <path d="M12 16h24"/><path d="M12 24h24"/><path d="M12 32h24"/>
     </g>
-    <circle cx="24" cy="24" r="12.6" fill="#f4f4f7"/>
-    <circle cx="24" cy="24" r="7.8" fill="#8e8e96"/>
-    <circle cx="24" cy="24" r="3.5" fill="#f4f4f7"/>`),
+    <circle cx="29" cy="16" r="3.6" fill="#ffd60a" stroke="#19222e" stroke-width="1.2"/>
+    <circle cx="18" cy="24" r="3.6" fill="#ffd60a" stroke="#19222e" stroke-width="1.2"/>
+    <circle cx="26" cy="32" r="3.6" fill="#ffd60a" stroke="#19222e" stroke-width="1.2"/>`),
 
-  music: iconTile("#ff6b8a", "#c2185b", `
-    <g fill="#ffffff">
-      <ellipse cx="17.5" cy="32.2" rx="4.2" ry="3.4" transform="rotate(-18 17.5 32.2)"/>
-      <ellipse cx="31" cy="29.6" rx="4.2" ry="3.4" transform="rotate(-18 31 29.6)"/>
-      <rect x="20.2" y="16" width="2.2" height="16.2" rx="1.1"/>
-      <rect x="33.4" y="13.6" width="2.2" height="16.1" rx="1.1"/>
-      <path d="M20.2 16.6 35.6 14.1v4.1l-15.4 2.5Z"/>
-    </g>`),
+  music: iconTile("#332a63", "#151030", `
+    <circle cx="24" cy="24" r="13.4" fill="#f5efe2"/>
+    <circle cx="24" cy="24" r="10.4" fill="none" stroke="#c9bfa9" stroke-width=".9"/>
+    <circle cx="24" cy="24" r="8.2" fill="none" stroke="#d8cfbd" stroke-width=".7"/>
+    <circle cx="24" cy="24" r="5.2" fill="#ffd60a"/>
+    <circle cx="24" cy="24" r="1.8" fill="#151030"/>`),
 
-  photos: iconTile("#ffffff", "#e6e6ee", `
-    <g transform="translate(24 24)">
-      <g fill="#ff3b30"><ellipse cx="0" cy="-8.8" rx="4.1" ry="7.2"/></g>
-      <g fill="#ff9f0a" transform="rotate(60)"><ellipse cx="0" cy="-8.8" rx="4.1" ry="7.2"/></g>
-      <g fill="#ffd60a" transform="rotate(120)"><ellipse cx="0" cy="-8.8" rx="4.1" ry="7.2"/></g>
-      <g fill="#34c759" transform="rotate(180)"><ellipse cx="0" cy="-8.8" rx="4.1" ry="7.2"/></g>
-      <g fill="#0a84ff" transform="rotate(240)"><ellipse cx="0" cy="-8.8" rx="4.1" ry="7.2"/></g>
-      <g fill="#bf5af2" transform="rotate(300)"><ellipse cx="0" cy="-8.8" rx="4.1" ry="7.2"/></g>
+  photos: iconTile("#1f5c4d", "#0c322a", `
+    <rect x="11.5" y="10.5" width="25" height="20" rx="3" fill="#f4ecd8" transform="rotate(-6 24 20.5)"/>
+    <rect x="11" y="17" width="26" height="21" rx="3.2" fill="#ffffff"/>
+    <rect x="13.4" y="19.4" width="21.2" height="13.4" rx="2" fill="#7cc8ef"/>
+    <circle cx="29.2" cy="23.6" r="2.3" fill="#ffd60a"/>
+    <path d="m13.4 32.8 6.4-6.2 4.4 4.2 3.3-3.1 7.1 5.1Z" fill="#3f9b63"/>
+    <path d="M15.8 35.1h16.4" stroke="#c9d6d0" stroke-width="1.3" stroke-linecap="round"/>`),
+
+  store: iconTile("#ffe27a", "#e8a317", `
+    <path d="M15 20.5h18l-2.3 13.6a3.2 3.2 0 0 1-3.2 2.7h-7a3.2 3.2 0 0 1-3.2-2.7Z" fill="#1f4e46"/>
+    <path d="M18.6 20.5c0-4.6 2.4-7.6 5.4-7.6s5.4 3 5.4 7.6" fill="none" stroke="#1f4e46" stroke-width="2.4" stroke-linecap="round"/>
+    <g stroke="#ffd65a" stroke-width="1.1" opacity=".7">
+      <path d="M15.9 25.2h16.2"/><path d="M17 29.9h14"/><path d="M18.4 34.3h11.2"/>
+      <path d="M20.5 21.5 22 36.5"/><path d="M27.5 21.5 26 36.5"/>
     </g>
-    <circle cx="24" cy="24" r="3.4" fill="#ffffff"/>`),
-
-  store: iconTile("#4da3ff", "#0040dd", `
-    <path d="M12.5 17.5h23l-1.9 19.6a4 4 0 0 1-4 3.4H18.4a4 4 0 0 1-4-3.4Z" fill="#ffffff"/>
-    <path d="M18.5 17.5v-2.4a5.5 5.5 0 0 1 11 0v2.4" fill="none" stroke="#ffffff" stroke-width="2.5"/>
-    <path d="M20.5 24.5c-1.2 5.4.8 8.3 4.6 9.1 1.6.3 2.6 0 2.6 0" fill="none" stroke="#f0b429" stroke-width="3.2" stroke-linecap="round"/>
-    <path d="M27.9 33.8c1.5.2 2.6-.4 2.6-.4" fill="none" stroke="#f0b429" stroke-width="2" stroke-linecap="round" opacity=".8"/>`),
+    <path d="M27 12.8c2.7-2.3 5.7-2.1 7.4-3.4-1.1 2.4-3.4 4-6.4 4.3" fill="#3f8f4f"/>`),
 
   privacy: iconTile("#0f3b3a", "#061a1c", `
     <path d="M24 8.5 36.5 13v9.5c0 8-5.1 13.4-12.5 16.5-7.4-3.1-12.5-8.5-12.5-16.5V13Z" fill="#2dd4bf" opacity=".22"/>
@@ -223,7 +217,7 @@ const SYS_ICONS = {
 const APPS = {
   files: { title: "Dosyalar", w: 820, h: 520, icon: ICONS.files, build: buildFiles },
   firefox: { title: "Firefox", w: 880, h: 560, icon: ICONS.firefox, build: buildFirefox },
-  browser: { title: "Safari", w: 820, h: 540, icon: ICONS.safari, build: buildBrowser },
+  browser: { title: "Gezgin", w: 820, h: 540, icon: ICONS.browser, build: buildBrowser },
   mail: { title: "Posta", w: 760, h: 480, icon: ICONS.mail, build: buildMail },
   notes: { title: "Notlar", w: 600, h: 460, icon: ICONS.notes, build: buildNotes },
   terminal: { title: "Terminal", w: 680, h: 420, icon: ICONS.terminal, build: buildTerminal },
@@ -1682,12 +1676,12 @@ function buildWelcome(body) {
       <p class="sub">Debian tabanlı, macOS esintili masaüstün.<br>Sade, hızlı ve tanıdık.</p>
       <div class="btn-row">
         <button class="btn primary" data-go="installer">Sistemi Kur</button>
-        <button class="btn" data-go="store">Uygulamalar</button>
-        <button class="btn" data-go="launchpad">Launchpad</button>
+        <button class="btn" data-go="store">Uygulama Mağazası</button>
+        <button class="btn" data-go="launchpad">Uygulamalar</button>
       </div>
       <div class="feat">
         <div class="feat-item"><span class="fi">${featIcon('<rect x="4" y="4" width="6" height="6" rx="1.6"/><rect x="14" y="4" width="6" height="6" rx="1.6"/><rect x="4" y="14" width="6" height="6" rx="1.6"/><rect x="14" y="14" width="6" height="6" rx="1.6"/>')}</span><b>Uygulamalar</b><small>Firefox, Thunderbird, GIMP, VLC ve daha fazlası hazır.</small></div>
-        <div class="feat-item"><span class="fi">${featIcon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/>')}</span><b>Spotlight</b><small>Ctrl + Boşluk ile her şeyi ara.</small></div>
+        <div class="feat-item"><span class="fi">${featIcon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/>')}</span><b>Hızlı Arama</b><small>Ctrl + Boşluk ile her şeyi ara.</small></div>
         <div class="feat-item"><span class="fi">${featIcon('<path d="M12 3v11"/><path d="m7.5 10 4.5 4.5L16.5 10"/><path d="M4 20h16"/>')}</span><b>Kurulum</b><small>Calamares ile diske kur, verilerini koru.</small></div>
       </div>
       <p class="fineprint">Bu, gerçek ISO'yu üreten projenin etkileşimli arayüz prototipidir. Kurulum sihirbazı da burada denenebilir.</p>
@@ -1703,7 +1697,7 @@ function buildWelcome(body) {
    ========================================================================== */
 function dockItemHTML(id) {
   const icon = id === "launchpad" ? ICONS.launchpad : APPS[id].icon;
-  const label = id === "launchpad" ? "Launchpad" : APPS[id].title;
+  const label = id === "launchpad" ? "Uygulamalar" : APPS[id].title;
   return `<button class="dock-item" data-app="${id}" aria-label="${label}">`
     + `<span class="app-icon">${icon}</span><span class="dock-dot"></span></button>`;
 }
@@ -2009,7 +2003,7 @@ function filterLaunchpad(q) {
 }
 
 /* ==========================================================================
-   Spotlight
+   Hızlı Arama
    ========================================================================== */
 function spotlightActions(q) {
   q = q.trim().toLocaleLowerCase("tr");
@@ -2230,6 +2224,11 @@ document.addEventListener("keydown", (e) => {
   if (cmd && e.code === "Space") {
     e.preventDefault();
     if ($("#spotlight").hidden) openSpotlight(); else closeSpotlight();
+    return;
+  }
+  if (cmd && e.altKey && e.code === "KeyL") {
+    e.preventDefault();
+    lockScreen();
     return;
   }
   if (e.key === "Escape") {

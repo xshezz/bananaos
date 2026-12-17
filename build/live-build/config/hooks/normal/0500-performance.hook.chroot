@@ -1,0 +1,37 @@
+#!/bin/sh
+# BananaOS — hız/başarım servisleri
+# ─────────────────────────────────────────────────────────────
+# zram, earlyoom, preload ve irqbalance'ı etkinleştirir; açılışı yavaşlatan
+# ve canlı masaüstünde gereksiz olan servis/zamanlayıcıları maskeler.
+set -e
+
+echo "──── BananaOS: başarım servisleri ────"
+
+systemctl enable zramswap.service >/dev/null 2>&1 || true
+systemctl enable earlyoom.service >/dev/null 2>&1 || true
+systemctl enable irqbalance.service >/dev/null 2>&1 || true
+
+# preload'un yerel systemd birimi yok; sysv-init üzerinden etkinleştir.
+systemctl enable preload.service >/dev/null 2>&1 || \
+	update-rc.d preload defaults >/dev/null 2>&1 || true
+
+# Açılışı yavaşlatan / canlı oturumda gereksiz servisler.
+# Not: apt-daily ve motd-news maskelenir; gerekirse `systemctl unmask` ile açılır.
+for u in \
+	NetworkManager-wait-online.service \
+	systemd-networkd-wait-online.service \
+	apt-daily.service apt-daily.timer \
+	apt-daily-upgrade.service apt-daily-upgrade.timer \
+	motd-news.service motd-news.timer \
+	ModemManager.service \
+	cups-browsed.service \
+	e2scrub_all.timer \
+	man-db.timer; do
+	systemctl mask "$u" >/dev/null 2>&1 || true
+done
+
+# Ayarları hemen uygula (canlı sistemde de geçerli olsun).
+sysctl -p /etc/sysctl.d/99-bananaos-performance.conf >/dev/null 2>&1 || true
+depmod -a >/dev/null 2>&1 || true
+
+echo "──── BananaOS: başarım servisleri tamam ────"

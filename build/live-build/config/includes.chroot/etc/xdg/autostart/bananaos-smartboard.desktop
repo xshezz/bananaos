@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=BananaOS Akıllı Tahta Algılama
+Comment=Akıllı tahta/dokunmatik donanımını algılar ve uyumlu ayarları uygular
+Exec=/usr/local/bin/bananaos-smartboard --apply
+Terminal=false
+NoDisplay=true
+OnlyShowIn=GNOME;
+X-GNOME-Autostart-enabled=true

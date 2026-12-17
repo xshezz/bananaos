@@ -43,7 +43,7 @@
         <path d="M3 9.5a14 14 0 0 1 18 0"/><path d="M6.5 13a9 9 0 0 1 11 0"/><path d="M10 16.4a4 4 0 0 1 4 0"/><circle cx="12" cy="19.4" r=".9" fill="currentColor" stroke="none"/>
       </svg>
     </button>
-    <button class="mb-item mb-status" id="status-search" title="Spotlight (⌘/Ctrl + Boşluk)">
+    <button class="mb-item mb-status" id="status-search" title="Hızlı Arama (Ctrl + Boşluk)">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
     </button>
     <button class="mb-item mb-status" id="status-control" title="Denetim Merkezi">
@@ -102,14 +102,14 @@
   <div class="sm-foot" id="sm-foot"></div>
 </div>
 
-<!-- LAUNCHPAD -->
+<!-- UYGULAMALAR (hızlı uygulama ızgarası) -->
 <div id="launchpad" class="overlay" hidden>
   <div class="lp-search"><input type="text" id="lp-input" placeholder="Uygulama ara" autocomplete="off" spellcheck="false"></div>
   <div class="lp-grid-apps" id="lp-grid"></div>
-  <p class="lp-hint">Launchpad'i kapatmak için <kbd>Esc</kbd></p>
+  <p class="lp-hint">Uygulamalar penceresini kapatmak için <kbd>Esc</kbd></p>
 </div>
 
-<!-- SPOTLIGHT -->
+<!-- HIZLI ARAMA -->
 <div id="spotlight" class="overlay overlay-top" hidden>
   <div class="spot-panel">
     <svg class="spot-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
@@ -125,7 +125,7 @@
     <div class="cc-card cc-toggles">
       <button class="cc-toggle" data-toggle="wifi"><span class="cc-dot cc-wifi">◔</span><span><b>Wi-Fi</b><small>BananaNet</small></span></button>
       <button class="cc-toggle" data-toggle="bt"><span class="cc-dot cc-bt">ᛒ</span><span><b>Bluetooth</b><small>Açık</small></span></button>
-      <button class="cc-toggle" data-toggle="airdrop"><span class="cc-dot cc-air">◎</span><span><b>AirDrop</b><small>Herkes</small></span></button>
+      <button class="cc-toggle" data-toggle="airdrop"><span class="cc-dot cc-air">◎</span><span><b>Yakın Paylaşım</b><small>Herkes</small></span></button>
     </div>
     <div class="cc-card cc-tile">
       <b>Odak</b>
@@ -141,12 +141,12 @@
     </div>
     <div class="cc-card cc-tile cc-wide cc-theme">
       <button class="cc-pill" id="cc-theme-btn">Görünüm: Koyu</button>
-      <button class="cc-pill" id="cc-spot">Spotlight</button>
+      <button class="cc-pill" id="cc-spot">Hızlı Arama</button>
     </div>
   </div>
 </div>
 
-<!-- APPLE MENU -->
+<!-- UYGULAMA MENÜSÜ -->
 <div id="apple-menu" class="popover menu" hidden>
   <button data-cmd="about">BananaOS Hakkında</button>
   <button data-cmd="settings">Sistem Ayarları…</button>
@@ -159,7 +159,7 @@
   <button data-cmd="restart">Yeniden Başlat…</button>
   <button data-cmd="shutdown">Kapat…</button>
   <hr>
-  <button data-cmd="lock">Ekranı Kilitle <span class="shortcut">⌃⌘Q</span></button>
+  <button data-cmd="lock">Ekranı Kilitle <span class="shortcut">Ctrl+Alt+L</span></button>
 </div>
 
 <!-- CONTEXT MENU -->

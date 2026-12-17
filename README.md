@@ -8,7 +8,9 @@
 BananaOS; Debian'ın sağlamlığını, macOS'un sakin ve tanıdık masaüstü diliyle birleştirir:
 üstte yarı saydam menü çubuğu, macOS tarzı pencereler, solda trafik ışıkları, muz sarısı
 bir kimlik — ve istersen Windows tarzı, özelleştirilebilir bir alt görev çubuğu.
-Ayrıca GitHub Releases tabanlı güncelleme bildirimi ve IP/MAC maskeleme merkezi içerir.
+Ayrıca GitHub Releases tabanlı güncelleme bildirimi, IP/MAC maskeleme merkezi,
+**akıllı tahta (dokunmatik) modu** ve açılışı hızlandıran zram/earlyoom/preload
+katmanı içerir. Apple'a ait logo, simge, yazı tipi veya duvar kağıdı kullanılmaz.
 
 <p align="center">
   <img src="docs/screenshots/desktop-dark.png" width="49%" alt="BananaOS koyu masaüstü">
@@ -43,14 +45,14 @@ Tarayıcıda çalışan bu prototip gerçek bir masaüstü gibi davranır:
 | Görev çubuğunu özelleştir | Sistem Ayarları → Görev Çubuğu (Dock / görev çubuğu, boyut, etiket, hizalama, otomatik gizle, saydamlık) |
 | Güncelleme bildirimi | GitHub Releases denetimi; ekranda **Yeni Güncelleme Var!** kartı, İndir / Sonraya Bırak |
 | Gizlilik | Gizlilik uygulaması: IP gizleme (Tor), MAC rastgeleleştirme, DNS/WebRTC/izleyici/çerez/güvenlik duvarı |
-| Spotlight araması | `Ctrl` + `Boşluk` (veya `⌘` + `Boşluk`) |
-| Launchpad | Dock'taki Launchpad simgesi |
+| Hızlı Arama | `Ctrl` + `Boşluk` (veya `⌘` + `Boşluk`) |
+| Uygulamalar | Dock'taki Uygulamalar simgesi (3×3 ızgara) |
 | Denetim Merkezi | Sağ üstteki kontrol simgesi |
 | Tema değiştir | Sistem Ayarları → Görünüm ya da Denetim Merkezi |
 | Duvar kağıdı değiştir | Masaüstüne sağ tık → Duvar Kağıdını Değiştir |
-| Kilit ekranı | Sol üstteki muz menüsü → Ekranı Kilitle |
+| Kilit ekranı | Sol üstteki muz menüsü → Ekranı Kilitle ya da `Ctrl` + `Alt` + `L` |
 | Terminal | Dock → Terminal; `help`, `neofetch`, `ls`, `open gizlilik` dene |
-| Uygulama Mağazası | Dock → çanta simgesi; Firefox, GIMP, VLC, OBS ve daha fazlası |
+| Uygulama Mağazası | Dock → sepet simgesi; Firefox, GIMP, VLC, OBS ve daha fazlası |
 | Kurulum sihirbazı | Hoş Geldiniz → **Sistemi Kur** (Calamares akışının prototipi) |
 
 **Doğrudan bağlantılar:** `index.html#files`, `#firefox`, `#store`, `#installer`,
@@ -63,8 +65,8 @@ Tarayıcıda çalışan bu prototip gerçek bir masaüstü gibi davranır:
   <img src="docs/screenshots/terminal.png" width="49%" alt="Terminal">
 </p>
 <p align="center">
-  <img src="docs/screenshots/launchpad.png" width="49%" alt="Launchpad">
-  <img src="docs/screenshots/spotlight.png" width="49%" alt="Spotlight">
+  <img src="docs/screenshots/launchpad.png" width="49%" alt="Uygulamalar">
+  <img src="docs/screenshots/spotlight.png" width="49%" alt="Hızlı Arama">
 </p>
 <p align="center">
   <img src="docs/screenshots/settings-light.png" width="49%" alt="Sistem Ayarları">
@@ -200,13 +202,15 @@ systemctl restart gdm3
 |---|---|
 | Taban | Debian 12 *bookworm* (main + contrib + non-free + non-free-firmware) |
 | Masaüstü | GNOME 43 (`gnome-core`) + GDM |
-| Görsel tema | [WhiteSur](https://github.com/vinceliuice/WhiteSur-gtk-theme) GTK/Shell + WhiteSur ikonları |
+| Görsel tema | [WhiteSur](https://github.com/vinceliuice/WhiteSur-gtk-theme) GTK/Shell + **Papirus-Dark** ikonları (WhiteSur ikon teması telif nedeniyle kurulmaz) |
 | Pencere düğmeleri | Solda `close,minimize,maximize` (macOS düzeni) |
 | Alt çubuk | Varsayılan: **görev çubuğu** (`dash-to-panel` + `arcmenu`, alt panel). Alternatif: macOS tarzı Dock (`dash-to-dock`). `bananaos-shell-mode` ile geçiş ve boyut ayarı |
 | Görev çubuğu | Başlat menüsü, sabitlenmiş uygulamalar, çalışan pencere göstergesi, sistem tepsisi, saat, masaüstünü göster |
 | Güncelleme | `bananaos-updater`: GitHub Releases denetimi, “Yeni Güncelleme Var!” penceresi, İndir / Sonraya Bırak, oturum açılışında otomatik denetim |
 | Gizlilik | `bananaos-privacy`: Tor ile IP maskeleme, `macchanger` ile MAC rastgeleleştirme, ufw, GNOME proxy (şifreli DNS için isteğe bağlı `stubby`) |
-| Arama | GNOME arama + prototipte Spotlight |
+| Arama | GNOME arama + prototipte Hızlı Arama |
+| Akıllı tahta | `bananaos-smartboard`: dokunmatik/akıllı tahta algılama, büyük arayüz, ekran klavyesi (GNOME OSK + Onboard), kalibrasyon, `xournalpp`, dokunmatik sürücüler |
+| Hız | `zram-tools` (lz4, %50 RAM), `earlyoom`, `preload`, `irqbalance`; squashfs `zstd`; `nowatchdog loglevel=3`; gereksiz servis/timer maskeleri; sysctl/modprobe iyileştirmeleri |
 | Kurulum | **Calamares** + `calamares-settings-debian`, BananaOS markalaması |
 | Açılış ekranı | Plymouth `bananaos` teması (muz sarısı başlık + animasyon) |
 | Giriş ekranı | GDM: BananaOS logosu, duvar kağıdı, karşılama metni |
@@ -264,12 +268,14 @@ BananaOS/
 │       ├── build.sh
 │       └── config/
 │           ├── package-lists/bananaos.list.chroot
-│           ├── hooks/normal/        # 0100 tema, 0200 markalama, 0300 temizlik
+│           ├── hooks/normal/        # 0100 tema, 0200 markalama, 0300 temizlik, 0400 uzantılar, 0500 başarım
 │           └── includes.chroot/
 │               ├── etc/bananaos/    # version + update.conf
 │               ├── etc/dconf/       # masaüstü, görev çubuğu, Dock varsayılanları
-│               ├── etc/xdg/autostart/  # bananaos-updater
-│               ├── usr/local/bin/   # welcome, updater, privacy, shell-mode
+│               ├── etc/default/     # zramswap, earlyoom
+│               ├── etc/sysctl.d/    # hız için çekirdek ayarları
+│               ├── etc/xdg/autostart/  # bananaos-updater, bananaos-smartboard
+│               ├── usr/local/bin/   # welcome, updater, privacy, shell-mode, smartboard, perf
 │               └── usr/share/       # ikonlar, duvar kağıtları, .desktop
 ├── docs/
 │   ├── BUILD.md             # derleme kılavuzu
@@ -292,7 +298,8 @@ BananaOS/
 `#F0B429` tonları ve WhiteSur tema varyantı üzerinden yönetilir.
 
 **Tema sürümü:** `config/hooks/normal/0100-themes.hook.chroot` içindeki depo adresleri.
-İnternet yoksa hook zarifçe Adwaita + Papirus'a düşer.
+İnternet yoksa hook zarifçe Adwaita'ya düşer. İkon teması her zaman dağıtımdan gelen
+**Papirus-Dark**'tır (`papirus-icon-theme`); telif riski taşıyan WhiteSur ikonları hiç indirilmez.
 
 **Görev çubuğu / Dock:** Prototipte **Sistem Ayarları → Görev Çubuğu**. Gerçek sistemde
 `bananaos-shell-mode` (GTK) ya da komut satırı:
@@ -313,6 +320,35 @@ terminalden denetleyebilirsiniz. Yeni sürüm yayınlandığında oturum açıl�
 
 **Gizlilik:** `bananaos-privacy` uygulaması Tor, macchanger ve ufw
 servislerini `pkexec` ile yönetir. Komut satırı durumu: `bananaos-privacy --status`.
+
+**Akıllı tahta modu:** Dokunmatik akıllı tahtalar oturum açılışında otomatik algılanır
+(`bananaos-smartboard --apply`). Büyük ekran, büyük imleç, animationsuz arayüz, ekran
+klavyesi ve kenetlenen Onboard uygulanır. Elle yönetim:
+
+```bash
+bananaos-smartboard --enable      # koşulsuz aç
+bananaos-smartboard --disable     # kapat (sonraki açılışlarda da kapalı kalır)
+bananaos-smartboard --status      # algılama ve ayar özeti
+bananaos-smartboard --calibrate   # dokunmatik kalibrasyonu (Xorg oturumu)
+```
+
+Uygulama menüsündeki **Akıllı Tahta Modu** kısayolu da aynı betiği çağırır. Algılama
+sırası: `BANANAOS_SMARTBOARD=1` ortam değişkeni, DMI/giriş aygıtı adı (Promethean, Seewo,
+eGalax, ILITEK, Weida, dokunmatik, akıllı tahta…), ardından `INPUT_PROP_DIRECT` özellikli
+ve fiziksel genişliği ≥ 90 cm olan ekran. Ekran klavyesi için GNOME'un yerleşik OSK'si
+birincildir; Onboard uygulama menüsünden açıldığında alt kenara kenetlenir.
+
+**Hız / başarım:** Açılış ve günlük kullanım için zram (lz4, %50 RAM), earlyoom, preload,
+irqbalance, `zstd` squashfs sıkıştırması, `nowatchdog loglevel=3` çekirdek parametreleri,
+sysctl/modprobe ayarları ve maskelenen servisler (NetworkManager-wait-online, apt-daily,
+motd-news, ModemManager, cups-browsed, e2scrub_all, man-db) devrededir. Durum özeti:
+
+```bash
+bananaos-perf
+```
+
+Apt güncelleme zamanlayıcılarını geri açmak isterseniz:
+`sudo systemctl unmask apt-daily.timer apt-daily-upgrade.timer motd-news.timer`
 
 ---
 
@@ -345,8 +381,15 @@ servislerini `pkexec` ile yönetir. Komut satırı durumu: `bananaos-privacy --s
 - **ISO yerelde derlenmez:** geliştirme ortamı Windows olduğu için derleme GitHub Actions
   (veya Docker/live-build bulunan bir Linux makinesi) üzerinden yapılır. Uzantılar derleme
   sırasında ağdan indirildiği için CI'da internet erişimi gerekir.
-- **Prototip ikonları:** arayüzde emoji yok; tüm uygulama simgeleri elle çizilmiş inline
-  SVG vektörlerdir. Gerçek sistemde WhiteSur ikon teması kullanılır.
+- **Prototip ikonları:** arayüzde emoji yok; tüm uygulama simgeleri özgün, elle çizilmiş
+  inline SVG vektörlerdir (Apple'ın Finder/Safari/Photos gibi simgeleri kullanılmaz).
+  Gerçek sistemde dağıtımın özgür **Papirus-Dark** ikon teması kullanılır; WhiteSur ikon
+  teması telif gerekçesiyle kurulmaz, yalnızca GPL-3.0 WhiteSur GTK/Shell teması kalır.
+- **Akıllı tahta algılama:** Masaüstünde otomatik algılama DMI/aygıt adına ve ekran
+  boyutuna dayanır; egzotik bir tahtada tetiklenmezse `bananaos-smartboard --enable`
+  veya `BANANAOS_SMARTBOARD=1` kullanılabilir. Kalibrasyon yalnızca Xorg oturumunda çalışır.
+- **Hız ayarları canlı test bekliyor:** zram/earlyoom/preload/irqbalance ve servis
+  maskeleri yeni ISO'da derlenir; gerçek açılış süresi ölçümü bu depoda yapılmadı.
 
 ---
 
@@ -358,6 +401,9 @@ servislerini `pkexec` ile yönetir. Komut satırı durumu: `bananaos-privacy --s
 - [x] Windows tarzı, özelleştirilebilir görev çubuğu + başlat menüsü (prototip ve GNOME uzantıları)
 - [x] GitHub Releases güncelleme bildirimi ve `bananaos-updater`
 - [x] IP/MAC maskeleme ve gizlilik merkezi (`bananaos-privacy`)
+- [x] Telif temizliği: özgün SVG ikon seti + Papirus-Dark; WhiteSur ikonları kaldırıldı
+- [x] Akıllı tahta modu: dokunmatik algılama, ekran klavyesi, kalibrasyon (`bananaos-smartboard`)
+- [x] Hız katmanı: zram, earlyoom, preload, irqbalance, zstd squashfs, servis maskeleri
 - [ ] Secure Boot imzalama
 - [ ] BananaOS Mağaza arka ucu (apt + Flatpak API)
 - [ ] Dinamik duvar kağıtları (saate göre gece/şafak)
@@ -366,5 +412,5 @@ servislerini `pkexec` ile yönetir. Komut satırı durumu: `bananaos-privacy --s
 ## Lisans
 
 Kod: **GPL-3.0-or-later** · Görseller: **CC BY-SA 4.0**
-Debian, GNOME ve WhiteSur kendi lisanslarına tabidir. Apple, macOS ve ilgili markalar
-Apple Inc.'e aittir; bu proje bağımsızdır.
+Debian, GNOME, WhiteSur ve Papirus kendi lisanslarına tabidir. Apple, macOS ve ilgili markalar
+Apple Inc.'e aittir; bu proje bağımsızdır ve Apple'a ait görsel varlık içermez.

@@ -10,7 +10,7 @@ disable-user-list=false
 
 [org/gnome/desktop/interface]
 gtk-theme='WhiteSur-Dark'
-icon-theme='WhiteSur-dark'
+icon-theme='Papirus-Dark'
 color-scheme='prefer-dark'
 font-name='Inter 11'
 

@@ -1,0 +1,4 @@
+# BananaOS — bellek darlığında donmayı önle
+# -r 60: 60 saniyede bir rapor, -m 5: %5 boş bellek, -s 5: %5 boş takas.
+# Masaüstü ve oturum yöneticisi korunur; tarayıcı/ofis uygulamaları önce seçilir.
+EARLYOOM_ARGS="-r 60 -m 5 -s 5 --avoid (^|/)(Xorg|gnome-shell|systemd|dbus-daemon|gdm3)$ --prefer (^|/)(firefox|chromium|chrome|libreoffice|soffice|blender|kdenlive|obs)$"

@@ -58,6 +58,12 @@ site/
   - `#iso-sha` → 64 haneli SHA-256 (kopyala düğmesi bu biçimi doğrular)
   - `#iso-actions-link` → ilgili GitHub Actions koşusunun bağlantısı
   - `#iso-release` → `https://github.com/xshezz/bananaos/releases/latest`
+- **Telif temizliği:** sitede ve demo'da Apple'a ait simgeler (Finder, Safari, Photos,
+  Launchpad renkli kareleri…) kullanılmaz; görünen adlar Gezgin, Uygulamalar, Hızlı Arama
+  ve Yakın Paylaşım'dır. Gerçek sistemde Papirus-Dark ikonları kullanılır.
+- **Akıllı tahta ve hız:** site metinlerinde `bananaos-smartboard` (dokunmatik algılama,
+  ekran klavyesi, kalibrasyon) ve hız katmanı (zram, earlyoom, preload, irqbalance, zstd
+  squashfs, servis maskeleri) anlatılır; ilgili ekran görüntüleri prototipten yenilenir.
 - **Sürüm adı** değişince `index.html` içindeki "1.0 “Plantain”" metinleri ve
   `branding/logo` ile `docs/BUILD.md` güncellenir.
 - **Ekran görüntüleri** `assets/screenshots/*.jpg` olarak 1440×810'dir. Yeni görüntü

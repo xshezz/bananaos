@@ -25,9 +25,11 @@ Creative Commons Atıf-AynıLisanslaPaylaş 4.0 (CC BY-SA 4.0)
 Üçüncü taraf bileşenler:
 - Debian GNU/Linux — kendi lisansları (çoğunlukla GPL, DFSG uyumlu)
 - GNOME — GPL/LGPL
-- WhiteSur GTK & Icon temaları — GPL-3.0 (vinceliuice)
+- WhiteSur GTK/Shell teması — GPL-3.0 (vinceliuice); WhiteSur ikon teması dağıtılmaz
+- Papirus ikon teması — GPL-3.0 (Papirus Ekibi)
 - Inter yazı tipi — SIL Open Font License 1.1
 - JetBrains Mono — SIL Open Font License 1.1
 
 Apple, macOS, Macintosh ve ilgili markalar Apple Inc.'e aittir.
-BananaOS bağımsız bir projedir ve Apple ile bağlantılı değildir.
+BananaOS bağımsız bir projedir ve Apple ile bağlantılı değildir; Apple'a ait
+logo, simge, yazı tipi veya duvar kağıdı içermez.

@@ -1,0 +1,281 @@
+#!/bin/sh
+# BananaOS — Akıllı tahta modu
+# ─────────────────────────────────────────────────────────────
+# Dokunmatik akıllı tahtalarda (ve büyük dokunmatik ekranlarda) arayüzü
+# büyütür, animasyonları kapatır, ekran klavyesini etkinleştirir ve
+# gereksiz masaüstü dizinleyicilerini durdurur.
+#
+# Kullanım:
+#   bananaos-smartboard --apply      (varsayılan) algıla + uygula
+#   bananaos-smartboard --enable     koşulsuz etkinleştir
+#   bananaos-smartboard --disable    varsayılan ayarlara dön
+#   bananaos-smartboard --status     durumu göster
+#   bananaos-smartboard --calibrate  dokunmatik kalibrasyonu (Xorg)
+#
+# Algılama sırası:
+#   1) BANANAOS_SMARTBOARD=1 ortam değişkeni
+#   2) DMI (anakart/ürün) veya giriş aygıtı adında akıllı tahta üreticisi
+#   3) INPUT_PROP_DIRECT özellikli ve fiziksel genişliği >= 900 mm ekran
+set -eu
+
+MARKER="${XDG_CONFIG_HOME:-$HOME/.config}/bananaos/smartboard-mode"
+
+gset() {
+	gsettings set "$1" "$2" "$3" >/dev/null 2>&1 || true
+}
+
+greset() {
+	gsettings reset "$1" "$2" >/dev/null 2>&1 || true
+}
+
+usage() {
+	cat <<'EOF'
+BananaOS — Akıllı tahta modu
+
+  bananaos-smartboard --apply      Donanımı algıla, uyumluysa uygula (varsayılan)
+  bananaos-smartboard --enable     Akıllı tahta modunu koşulsuz aç
+  bananaos-smartboard --disable    Varsayılan masaüstü ayarlarına dön
+  bananaos-smartboard --status     Algılama ve ayar durumunu göster
+  bananaos-smartboard --calibrate  Dokunmatik ekranı kalibre et (Xorg)
+  bananaos-smartboard --help       Bu yardımı göster
+
+İpucu: Akıllı tahta algılanmıyorsa BANANAOS_SMARTBOARD=1 ile açabilirsiniz.
+EOF
+}
+
+screen_width_mm() {
+	if command -v xrandr >/dev/null 2>&1; then
+		xrandr --current 2>/dev/null | awk '
+			/ connected/ {
+				for (i = 1; i <= NF; i++) {
+					if ($i ~ /^[0-9]+mm$/) {
+						v = $i
+						sub(/mm$/, "", v)
+						if (v + 0 > w) w = v + 0
+					}
+				}
+			}
+			END { print w + 0 }'
+	else
+		echo 0
+	fi
+}
+
+has_direct_input() {
+	for p in /sys/class/input/input*/properties; do
+		[ -r "$p" ] || continue
+		val="$(tr -d '[:space:]' < "$p" 2>/dev/null || true)"
+		case "$val" in
+			''|*[!0-9a-fA-F]*) continue ;;
+		esac
+		# INPUT_PROP_DIRECT = bit 1 (değer 2): dokunmatik/tablet
+		if [ $((0x$val & 2)) -ne 0 ]; then
+			return 0
+		fi
+	done
+	return 1
+}
+
+input_names() {
+	if command -v libinput >/dev/null 2>&1; then
+		libinput list-devices 2>/dev/null | sed -n 's/^Device:[[:space:]]*//p' || true
+	fi
+	sed -n 's/^N: Name="\(.*\)"$/\1/p' /proc/bus/input/devices 2>/dev/null || true
+}
+
+dmi_text() {
+	for f in /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/product_name \
+		/sys/class/dmi/id/product_version /sys/class/dmi/id/board_vendor \
+		/sys/class/dmi/id/board_name; do
+		[ -r "$f" ] && cat "$f" 2>/dev/null || true
+	done
+}
+
+detect() {
+	# 1) Ortam değişkeniyle açıkça isteğe bağlı açma/kapatma
+	case "${BANANAOS_SMARTBOARD:-}" in
+		1|true|yes|on|evet)
+			echo "ortam değişkeni (BANANAOS_SMARTBOARD)"
+			return 0
+			;;
+		0|false|no|off|hayir|hayır)
+			return 1
+			;;
+	esac
+
+	# 2) Üretici/model adları
+	hay="$(dmi_text)
+$(input_names)"
+	if printf '%s\n' "$hay" | grep -Eiq 'smartboard|smart[ _-]?board|promethean|mimio|seewo|iqboard|etkileşimli|etkilesimli|akıllı[ _-]?tahta|akilli[ _-]?tahta|dokunmatik|egalax|ilitek|weida|microtouch|penmount|elo[ _-]?touch'; then
+		echo "donanım adı akıllı tahta ile eşleşti"
+		return 0
+	fi
+
+	# 3) Büyük dokunmatik ekran (akıllı tahtalar genellikle >= 90 cm geniş)
+	if has_direct_input; then
+		mm="$(screen_width_mm)"
+		if [ "${mm:-0}" -ge 900 ] 2>/dev/null; then
+			echo "büyük dokunmatik ekran (${mm} mm)"
+			return 0
+		fi
+	fi
+
+	return 1
+}
+
+apply() {
+	# Dokunmatik kullanımda animasyonlar ve köşe tetikleyicileri gereksiz yük.
+	gset org.gnome.desktop.interface enable-animations false
+	gset org.gnome.desktop.interface enable-hot-corners false
+	gset org.gnome.desktop.interface text-scaling-factor 1.15
+	gset org.gnome.desktop.interface cursor-size 34
+
+	# Tahtada ekranın kararması/kilitlenmesi ders akışını bozar.
+	gset org.gnome.desktop.session idle-delay 0
+	gset org.gnome.desktop.screensaver lock-enabled false
+	gset org.gnome.settings-daemon.plugins.power sleep-inactive-ac-timeout 0
+
+	# GNOME'un yerleşik ekran klavyesi birincil yöntem.
+	gset org.gnome.desktop.a11y.applications screen-keyboard-enabled true
+
+	# Onboard yalnızca elle açıldığında alttan kenetlenir; otomatik açılmaz
+	# (çift klavye görünmesini engeller).
+	gset org.onboard.auto-show enabled false
+	gset org.onboard.window docking-enabled true
+	gset org.onboard.window docking-edge bottom
+	gset org.onboard.window docking-shrink-workarea true
+	gset org.onboard.keyboard show-click-buttons true
+
+	# Tahtada içerik dizinleme gereksiz CPU/disk tüketir.
+	for u in tracker-miner-fs-3.service localsearch-3.service \
+		tracker-extract-3.service tracker-miner-rss-3.service; do
+		systemctl --user mask "$u" >/dev/null 2>&1 || true
+	done
+
+	mkdir -p "$(dirname "$MARKER")"
+	printf 'on\n' > "$MARKER"
+
+	echo "[BananaOS] akıllı tahta modu etkinleştirildi."
+}
+
+disable() {
+	greset org.gnome.desktop.interface enable-animations
+	greset org.gnome.desktop.interface enable-hot-corners
+	greset org.gnome.desktop.interface text-scaling-factor
+	greset org.gnome.desktop.interface cursor-size
+	greset org.gnome.desktop.session idle-delay
+	greset org.gnome.desktop.screensaver lock-enabled
+	greset org.gnome.settings-daemon.plugins.power sleep-inactive-ac-timeout
+	greset org.gnome.desktop.a11y.applications screen-keyboard-enabled
+
+	greset org.onboard.auto-show enabled
+	greset org.onboard.window docking-enabled
+	greset org.onboard.window docking-edge
+	greset org.onboard.window docking-shrink-workarea
+	greset org.onboard.keyboard show-click-buttons
+
+	for u in tracker-miner-fs-3.service localsearch-3.service \
+		tracker-extract-3.service tracker-miner-rss-3.service; do
+		systemctl --user unmask "$u" >/dev/null 2>&1 || true
+	done
+
+	rm -f "$MARKER"
+	mkdir -p "$(dirname "$MARKER")"
+	printf 'off\n' > "$MARKER"
+	echo "[BananaOS] akıllı tahta modu kapatıldı; varsayılan ayarlara dönüldü."
+}
+
+status() {
+	echo "BananaOS akıllı tahta durumu"
+	if [ -f "$MARKER" ]; then
+		case "$(cat "$MARKER" 2>/dev/null || true)" in
+			off) echo "  mod            : kullanıcı tarafından kapatıldı" ;;
+			*)   echo "  mod            : etkin ($MARKER)" ;;
+		esac
+	else
+		echo "  mod            : kapalı"
+	fi
+
+	if reason="$(detect)"; then
+		echo "  algılama       : $reason"
+	else
+		echo "  algılama       : akıllı tahta bulunamadı"
+	fi
+
+	echo "  ekran genişliği: $(screen_width_mm) mm"
+	if has_direct_input; then
+		echo "  dokunmatik     : INPUT_PROP_DIRECT bulundu"
+	else
+		echo "  dokunmatik     : doğrudan giriş aygıtı yok"
+	fi
+
+	echo "  ayarlar        :"
+	for pair in \
+		"org.gnome.desktop.interface enable-animations" \
+		"org.gnome.desktop.interface text-scaling-factor" \
+		"org.gnome.desktop.interface cursor-size" \
+		"org.gnome.desktop.a11y.applications screen-keyboard-enabled" \
+		"org.onboard.window docking-enabled"; do
+		# shellcheck disable=SC2086
+		set -- $pair
+		val="$(gsettings get "$1" "$2" 2>/dev/null || echo '?')"
+		printf '    %-52s %s\n' "$1 $2" "$val"
+	done
+}
+
+calibrate() {
+	if [ "${XDG_SESSION_TYPE:-}" = "wayland" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; then
+		echo "Wayland oturumunda dokunmatik kalibrasyonu desteklenmiyor."
+		echo "Giriş ekranında 'Xorg' oturumunu seçip yeniden deneyin."
+		return 1
+	fi
+	if ! command -v xinput_calibrator >/dev/null 2>&1; then
+		echo "xinput-calibrator kurulu değil: sudo apt install xinput-calibrator"
+		return 1
+	fi
+	exec xinput_calibrator
+}
+
+case "${1:---apply}" in
+	--enable)
+		apply
+		;;
+	--disable)
+		disable
+		;;
+	--apply)
+		case "${BANANAOS_SMARTBOARD:-}" in
+			1|true|yes|on|evet)
+				apply
+				exit 0
+				;;
+			0|false|no|off|hayir|hayır)
+				exit 0
+				;;
+		esac
+		if [ -f "$MARKER" ]; then
+			case "$(cat "$MARKER" 2>/dev/null || true)" in
+				off) exit 0 ;;
+			esac
+			apply
+			exit 0
+		fi
+		if reason="$(detect)"; then
+			echo "[BananaOS] $reason → akıllı tahta modu"
+			apply
+		fi
+		;;
+	--status)
+		status
+		;;
+	--calibrate)
+		calibrate
+		;;
+	-h|--help|help)
+		usage
+		;;
+	*)
+		usage
+		exit 2
+		;;
+esac

@@ -11,6 +11,6 @@ rm -rf /tmp/* /var/tmp/* /root/.cache /root/.gitconfig
 rm -rf /usr/share/doc/*/changelog.Debian.gz 2>/dev/null || true
 
 # live-build kalıntıları
-rm -rf /tmp/WhiteSur-gtk-theme /tmp/WhiteSur-icon-theme
+rm -rf /tmp/WhiteSur-gtk-theme
 
 echo "──── BananaOS: temizlik tamam ────"

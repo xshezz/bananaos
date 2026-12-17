@@ -6,7 +6,7 @@ echo "──── BananaOS: markalama ────"
 
 DCONF=/etc/dconf/db/local.d/00-bananaos
 THEME="WhiteSur-Dark"
-ICONS="WhiteSur-dark"
+ICONS="Papirus-Dark"
 SHELL_THEME="WhiteSur-Dark"
 
 # Tema bulunamazsa güvenli varsayılanlara düş
@@ -16,9 +16,13 @@ if [ ! -d /usr/share/themes/WhiteSur-Dark ]; then
 	SHELL_THEME=""
 	sed -i "s#'user-theme@gnome-shell-extensions.gcampax.github.com', ##" "$DCONF" || true
 fi
-if [ ! -d /usr/share/icons/WhiteSur-dark ]; then
-	echo "WhiteSur ikonları yok → Papirus-Dark"
-	ICONS="Papirus-Dark"
+if [ ! -d /usr/share/icons/Papirus-Dark ]; then
+	echo "Papirus-Dark ikonları yok → Papirus / Adwaita"
+	if [ -d /usr/share/icons/Papirus ]; then
+		ICONS="Papirus"
+	else
+		ICONS="Adwaita"
+	fi
 fi
 
 sed -i "s/^gtk-theme=.*/gtk-theme='$THEME'/" "$DCONF"
@@ -64,7 +68,8 @@ fi
 chmod 0755 /usr/local/bin/bananaos-welcome /usr/local/bin/bananaos-first-boot \
 	/usr/local/bin/bananaos-updater /usr/local/bin/bananaos-privacy \
 	/usr/local/bin/bananaos-shell-mode /usr/local/bin/bananaos-installer \
-	/usr/local/bin/bananaos-vm-tweaks
+	/usr/local/bin/bananaos-vm-tweaks /usr/local/bin/bananaos-smartboard \
+	/usr/local/bin/bananaos-perf
 chmod 0644 /etc/profile.d/bananaos.sh /etc/bananaos/update.conf /etc/bananaos/version
 update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
 

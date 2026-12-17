@@ -1,0 +1,5 @@
+# BananaOS — zram (RAM içinde sıkıştırılmış takas)
+# lz4: en hızlı sıkıştırma; %50 RAM: bellek darlığında donmayı önler.
+ALGO=lz4
+PERCENT=50
+PRIORITY=100
