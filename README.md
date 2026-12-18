@@ -135,12 +135,12 @@ sudo bash build/live-build/build.sh
 2. **Actions → BananaOS ISO → Run workflow**.
 3. Bitince `bananaos-iso` artifact'ını indir. `v1.0` gibi bir tag atarsan otomatik Release oluşur.
 
-Hazır derlenmiş ISO (Actions run `50384990720`, `main` @ `43c9e08`):
+Hazır derlenmiş ISO (Actions run `50396301221`, `main` @ `fa21c6e`):
 
 | | |
 |---|---|
 | Dosya | `dist/bananaos-amd64.hybrid.iso` (3.402.448.896 bayt ≈ 3,17 GiB; artefakt zip'i ≈ 3,38 GB) |
-| SHA-256 | `3c63485f4d948eff196d89d85abda2cc32cd944d2e9c999839cf6639ceddfe72` |
+| SHA-256 | `f8a9fac3854657189b499fc5e709064196b5c6b087677f440615412a2c6aba0c` |
 | Canlı kullanıcı | `banana` / `live` (yedek/acil durum girişi; ilk açılışta tam ekran hesap oluşturma ekranı gelir) |
 
 ### USB'ye yazma
@@ -419,10 +419,11 @@ Apt güncelleme zamanlayıcılarını geri açmak isterseniz:
   canlı oturumda `banana` kullanıcısı korunur).
 - **Masaüstü Xorg oturumu açar:** LightDM `user-session=gnome-xorg` ile GNOME 43'ün X11
   oturumunu başlatır. Sanal makinede ve NVIDIA sürücülerinde belirgin biçimde daha akıcı
-  olduğu için bu tercih yapıldı. Wayland'a dönmek için
-  `/etc/lightdm/lightdm.conf.d/50-bananaos.conf` içindeki `user-session=gnome-xorg`
-  satırını `user-session=gnome` yapıp `sudo systemctl restart lightdm.service` çalıştırın
-  (LightDM'nin Wayland greeter desteği sınırlıdır; giriş ekranı yine X11'de kalır).
+  olduğu için bu tercih yapıldı. LightDM yalnızca `/usr/share/xsessions` altındaki X11
+  oturumlarını başlatır; `gnome.desktop` da `gnome-xorg.desktop` gibi
+  `Exec=/usr/bin/gnome-session` ile Xorg'da açılır, dolayısıyla `user-session=gnome`
+  yapmak Wayland'a geçirmez. Wayland oturumu için LightDM yerine GDM'nin yeniden
+  etkinleştirilmesi gerekir (`gdm3` paketi kurulu, `0200-branding` hook'u devre dışı bırakır).
 - **Görev çubuğu birebir aynı değil:** Prototipteki özel görev çubuğu/başlat menüsü
   tarayıcıda çalışır. Gerçek GNOME oturumunda aynı görev `dash-to-panel` + `arcmenu`
   uzantılarıyla yapılır; görünüm birebir aynı olmayabilir. Uzantı ayarları ISO üzerinde

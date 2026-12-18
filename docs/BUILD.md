@@ -295,7 +295,7 @@ VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açı
 | `config/includes.chroot/etc/lightdm/lightdm.conf.d/50-bananaos.conf` | LightDM temel ayarları: `greeter-session=lightdm-gtk-greeter`, `user-session=gnome-xorg`, `greeter-hide-users=true`, misafir kapalı, `logind-check-graphical=false`, `xserver-command=X -s 0 -dpms` |
 | `config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf` | Greeter: `BananaOS-Login` teması, duvar kağıdı, `hide-user-image=true`, üst çubuk göstergeleri (host, saat, dil, erişilebilirlik, güç) |
 | `config/includes.chroot/usr/share/themes/BananaOS-Login/gtk-3.0/gtk.css` | Greeter teması: koyu yarı saydam yuvarlak kart, yalnızca kullanıcı adı + parola alanları, “Vazgeç” / “Oturum aç”, muz sarısı üst çubuk |
-| `config/includes.chroot/etc/calamares/modules/displaymanager.conf` | Calamares yalnızca LightDM'yi yapılandırır (`lightdm.conf` yazar; gdm3'e dokunmaz) |
+| `config/includes.chroot/etc/calamares/modules/displaymanager.conf` | Calamares yalnızca LightDM'yi yapılandırır (`lightdm.conf` içindeki `user-session` / `greeter-session` / `autologin-user` satırlarını günceller; gdm3'e dokunmaz) |
 | `config/includes.chroot/etc/X11/xorg.conf.d/10-bananaos-no-blank.conf` | Xorg DPMS/ekran kararması kapalı (LightDM giriş ekranı dahil) |
 | `config/includes.chroot/etc/systemd/system/bananaos-first-boot.service` + `*.service.d/` | İlk açılış servisi ve LightDM/display-manager/AccountsService sıralama drop-in'leri |
 | `config/includes.chroot/etc/gdm3/daemon.conf` + `greeter.dconf-defaults` | gdm3 kurulu ama **etkin değil** (0200 hook'u gdm'yi devre dışı bırakır, `display-manager.service` → LightDM); bu dosyalar kullanılmaz |
@@ -340,13 +340,14 @@ etmesini engeller. Görüntü yöneticisi **LightDM**'dir: `config/package-lists
 `gdm3.service` servislerini devre dışı bırakır, `lightdm.service`'i etkinleştirir,
 `/etc/systemd/system/display-manager.service` bağlantısını `/lib/systemd/system/lightdm.service`'e
 çevirir ve `/etc/X11/default-display-manager` dosyasına `/usr/sbin/lightdm` yazar. `gnome-core`
-bağımlılığı olarak gelen `gdm3` paketi kurulu kalır ama çalışmaz. ISO'da
-`/etc/lightdm/lightdm.conf` **bulunmaz**; bu dosya canlı ilk açılışta `bananaos-first-boot`,
-kurulumda Calamares (`displaymanager` modülü) tarafından oluşturulur. Temel ayarlar
-`/etc/lightdm/lightdm.conf.d/50-bananaos.conf` drop-in'indedir (LightDM önce `.conf.d`
-dosyalarını, **en son** `/etc/lightdm/lightdm.conf` dosyasını okur; iki dosyanın anahtar
-kümeleri ayrıktır — drop-in temel ayarları, ana dosya yalnızca `autologin-*` anahtarlarını
-tutar). Açılışta LightDM'den önce çalışan `bananaos-first-boot.service`
+bağımlılığı olarak gelen `gdm3` paketi kurulu kalır ama çalışmaz. Debian'ın `lightdm`
+paketi `/etc/lightdm/lightdm.conf` dosyasını gönderir (tüm anahtarları yorumludur,
+`[Seat:*]` bölümü dosyanın ortasındadır); `bananaos-first-boot` ve
+`bananaos-account-helper` autologin anahtarlarını bu dosyanın `[Seat:*]` bölümüne yazar,
+dosya yoksa oluşturur. Temel ayarlar `/etc/lightdm/lightdm.conf.d/50-bananaos.conf`
+drop-in'indedir (LightDM önce `.conf.d` dosyalarını, **en son** `/etc/lightdm/lightdm.conf`
+dosyasını okur; bu yüzden ana dosyadaki bir anahtar drop-in'deki aynı anahtarı ezer).
+Açılışta LightDM'den önce çalışan `bananaos-first-boot.service`
 (`bananaos-first-boot`, `Before=lightdm.service display-manager.service`) şu kararı verir:
 
 - **Canlı oturum (`boot=live`), `banana` dışında gerçek kullanıcı yok ve
@@ -364,6 +365,18 @@ tutar). Açılışta LightDM'den önce çalışan `bananaos-first-boot.service`
   sistem:** otomatik giriş kapatılır (kurulu sistemde Calamares'te `banana` dışındaki bir
   kullanıcı için seçilmiş `autologin-user=<kullanıcı>` korunur; `autologin-user-timeout` /
   `autologin-session` satırları temizlenir) ve normal LightDM giriş ekranı gösterilir.
+
+**Kurulu sistemde Calamares (`displaymanager` modülü):** Calamares'in Debian'daki
+`DMlightdm` uygulaması `/etc/lightdm/lightdm.conf` içine `sed` ile `user-session=gnome` ve
+`greeter-session=lightdm-greeter` yazar, `autologin-user=` satırını kurulum tercihine göre
+`autologin-user=<kullanıcı>` ya da `#autologin-user=` yapar ve dosyanın başına ikinci bir
+`[Seat:*]` grubu ekler (GLib `GKeyFile` aynı adlı grupları birleştirir; zararsızdır).
+`/usr/share/xsessions/gnome.desktop` ile `gnome-xorg.desktop` aynı `Exec=/usr/bin/gnome-session`
+satırına sahiptir; LightDM yalnızca X11 oturumu başlattığı için `gnome` da GNOME'u Xorg'da
+açar. `greeter-session=lightdm-greeter` ise `/etc/alternatives/lightdm-greeter` →
+`/usr/share/xgreeters/lightdm-gtk-greeter.desktop` bağlantısıyla yine GTK+ greeter'ı
+başlatır. Calamares kurulumda otomatik giriş seçilmedikçe `autologin-user` yorumlu kalır;
+kurulu sistem de her açılışta giriş ekranını gösterir.
 
 Masaüstünde **Hesaplar** uygulaması (`bananaos-accounts`) ya da **Ayarlar → Kullanıcılar**
 ile yeni yerel hesap oluşturulabilir, parola değiştirilebilir ve hesap silinebilir. Uygulama
@@ -437,7 +450,9 @@ journalctl -b -u lightdm.service --no-pager | tail -n 80
 
 Sık nedenler: `lightdm.service` etkin değil (`systemctl status lightdm.service`),
 `display-manager.service` hâlâ `gdm.service`'e gidiyor, `greeter-session` yanlış ya da
-`/etc/lightdm/lightdm.conf` içinde bozuk bir `[Seat:*]` bölümü var. `nvidia` sürücüsü
+`/etc/lightdm/lightdm.conf` içinde bozuk bir `[Seat:*]` bölümü var (Calamares'in eklediği
+ikinci `[Seat:*]` grubu GLib tarafından birleştirildiği için tek başına sorun değildir).
+`nvidia` sürücüsü
 kurulu değilse sorun olmamalı. Gerekirse `nomodeset` ekle.
 
 **Sanal makinede masaüstü kasıyor, ekran ara ara kararıyor**
@@ -447,8 +462,12 @@ En sık nedeni konuk eklentilerinin (Guest Additions) kurulu olmaması: GNOME ya
 Ekle** ile kurun. Ayrıca:
 
 - VirtualBox: RAM ≥ 4096 MB, ≥ 2 CPU, **VMSVGA** + 128 MB video belleği, 3B hızlandırma açık.
-- Giriş ekranı LightDM (X11) + masaüstü Xorg oturumudur (`user-session=gnome-xorg`);
-  Wayland'a dönmek için `50-bananaos.conf` içinde `user-session=gnome` yapılır.
+- Giriş ekranı LightDM (X11) + masaüstü Xorg oturumudur (`user-session=gnome-xorg`).
+  LightDM yalnızca `/usr/share/xsessions` altındaki X11 oturumlarını başlatır;
+  `gnome.desktop` da `gnome-xorg.desktop` gibi `Exec=/usr/bin/gnome-session` çalıştırır, bu
+  yüzden `user-session=gnome` yapmak Wayland'a geçirmez. Wayland oturumu için LightDM yerine
+  GDM'nin yeniden etkinleştirilmesi gerekir (`gdm3` paketi kurulu, `0200-branding` hook'u
+  devre dışı bırakır).
 - Masaüstünde `idle-delay=0` ve ekran kilidi kapalıdır; LightDM giriş ekranında da kararma,
   ekran koruyucu ve uyku kapatılmıştır. VM algılanınca `bananaos-vm-tweaks` animasyonları
   da kapatır. Elle: `gsettings set org.gnome.desktop.interface enable-animations false`.
