@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=BananaOS-Login
+Comment=BananaOS LightDM giriş ekranı teması
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=BananaOS-Login
+IconTheme=Papirus-Dark
+CursorTheme=Adwaita

@@ -8,10 +8,11 @@ BananaOS Hesaplar
     bananaos-accounts               # masaüstü: "Hesaplar" (yerel hesap yönetimi)
     bananaos-accounts --first-boot  # ilk açılış: tam ekran hesap oluşturma ekranı
 
-İlk açılış kipi GDM'nin bananaos-setup X oturumu içinde çalışır; kullanıcı
-hesabını oluşturup bananaos-account-helper finish-first-boot çağrılınca GDM
-otomatik girişi kapatır ve giriş ekranı gelir. Masaüstü kipinde yeni yerel
-hesap oluşturma, parola değiştirme ve hesap silme işlemleri yapılabilir.
+İlk açılış kipi LightDM'nin açtığı bananaos-setup X oturumu içinde çalışır;
+kullanıcı hesabını oluşturup bananaos-account-helper finish-first-boot
+çağrılınca LightDM otomatik girişi kapatır ve giriş ekranı gelir. Masaüstü
+kipinde yeni yerel hesap oluşturma, parola değiştirme ve hesap silme
+işlemleri yapılabilir.
 """
 
 import getpass
@@ -1069,7 +1070,7 @@ class FirstBootWindow(Gtk.Window):
         self.set_default_size(max(sw, 1024), max(sh, 700))
         self.move(0, 0)
 
-        # İlk açılış ekranı kapatılamaz; hesap oluşturulunca GDM yeniden başlar.
+        # İlk açılış ekranı kapatılamaz; hesap oluşturulunca LightDM yeniden başlar.
         self.connect("delete-event", lambda *_a: True)
         self.connect("key-press-event", self._on_key)
 
@@ -1328,7 +1329,7 @@ class FirstBootWindow(Gtk.Window):
                 self._finished = True
                 self._show_success()
                 return False
-            # Hesap oluştu ama GDM yeniden başlatılamadı; tekrar denenebilir.
+            # Hesap oluştu ama LightDM yeniden başlatılamadı; tekrar denenebilir.
             self._created = True
             self._set_busy(False, "Giriş Ekranını Açmayı Dene")
             for widget in self._identity_widgets:
@@ -1372,7 +1373,7 @@ class FirstBootWindow(Gtk.Window):
         self.submit_btn.set_label("Giriş ekranı açılıyor…")
         self.note_box.hide()
         self.success_label.set_text(
-            "Hesabın hazır, %s!\nGiriş ekranında “%s” kullanıcısını seçip parolanı gir. "
+            "Hesabın hazır, %s!\nGiriş ekranında kullanıcı adı olarak “%s” yazıp parolanı gir. "
             "Ekran birkaç saniye içinde giriş ekranına dönecek."
             % (self._fullname, self._username)
         )

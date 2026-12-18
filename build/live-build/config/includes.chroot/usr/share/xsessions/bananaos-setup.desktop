@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=BananaOS Hesap Kurulumu
 Name[en]=BananaOS Account Setup
-Comment=İlk açılışta hesap oluşturma oturumu (GDM tarafından otomatik başlatılır)
+Comment=İlk açılışta hesap oluşturma oturumu (LightDM otomatik girişiyle başlatılır)
 Exec=/usr/local/bin/bananaos-accounts --first-boot
 TryExec=/usr/local/bin/bananaos-accounts
 Type=Application

@@ -1,4 +1,10 @@
-# BananaOS — GDM giriş ekranı (sade)
+# BananaOS — GDM giriş ekranı (sade) — KULLANILMIYOR
+#
+# NOT: BananaOS artık giriş ekranı için LightDM + lightdm-gtk-greeter
+# kullanır (gdm3 kurulu kalır ama devre dışıdır). Bu dosya yalnızca gdm3'ü
+# elle yeniden etkinleştirenler için yedek olarak tutulur.
+# LightDM ayarları: /etc/lightdm/lightdm-gtk-greeter.conf
+#
 # Bu dosya /usr/share/gdm/dconf/90-debian-settings bağlantısı üzerinden GDM
 # tarafından okunur. Değişiklikten sonra: sudo systemctl restart gdm.service
 #

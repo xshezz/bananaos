@@ -2,7 +2,7 @@
 # ── canlı sistem ─────────────────────────────────────────────
 # ÖNEMLİ: live-build --apt-recommends false ile derleniyor. live-config'in
 # canlı kullanıcıyı (banana) oluşturması için user-setup ŞARTTIR; aksi halde
-# oturum açılmaz ve GDM giriş ekranı boş kalır.
+# oturum açılmaz ve LightDM giriş ekranı boş kalır.
 live-boot
 live-config
 live-config-systemd
@@ -36,7 +36,16 @@ smartmontools
 # ── masaüstü ─────────────────────────────────────────────────
 gnome-core
 gnome-shell-extensions
+# gnome-core, gdm3'ü bağımlılık olarak getirir; gdm3 kurulu kalır ama
+# ETKİN DEĞİLDİR (0200-branding hook'u gdm'yi devre dışı bırakır).
+# Giriş ekranı: LightDM + GTK+ karşılama ekranı (X11 tabanlı, hafif).
+# GDM/GNOME Shell greeter sanal makinelerde (3B hızlandırma olmadan)
+# siyah ekran/çökme verebiliyor; lightdm-gtk-greeter her VM'de güvenilir
+# çalışır ve sade kullanıcı adı + parola kartı gösterir.
+# --apt-recommends false olduğu için açıkça eklenir.
 gdm3
+lightdm
+lightdm-gtk-greeter
 # X11 uyumluluğu: Calamares ve Qt5 uygulamaları (Krita, OBS, Scribus,
 # Stellarium) Wayland oturumunda XWayland ile çalışır. Xorg oturumu da
 # yedek olarak kurulur (--apt-recommends false olduğu için elle eklendi).

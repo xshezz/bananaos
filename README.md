@@ -10,7 +10,7 @@ BananaOS; Debian'ın sağlamlığını, macOS'un sakin ve tanıdık masaüstü d
 bir kimlik — ve istersen Windows tarzı, özelleştirilebilir bir alt görev çubuğu.
 Ayrıca GitHub Releases tabanlı güncelleme bildirimi, IP/MAC maskeleme merkezi,
 **akıllı tahta (dokunmatik) modu**, ilk açılışta tam ekran hesap oluşturma, her açılışta
-GDM giriş ekranı ve yerel hesap yönetimi (`bananaos-accounts`), açılışı hızlandıran
+temalı LightDM giriş ekranı ve yerel hesap yönetimi (`bananaos-accounts`), açılışı hızlandıran
 zram/earlyoom/preload katmanı içerir. Apple'a ait logo, simge, yazı tipi veya duvar kağıdı kullanılmaz.
 
 <p align="center">
@@ -156,9 +156,11 @@ Ayrıntılar: [`docs/BUILD.md`](docs/BUILD.md)
 
 ### Sanal makinede deneme (VirtualBox / VMware / QEMU)
 
-BananaOS varsayılan olarak **Xorg oturumu** açar (`/etc/gdm3/daemon.conf` →
-`WaylandEnable=false`). Sanal makinelerde Wayland + VMSVGA birleşimi yazılım
-çizimine düşüp arayüzü ağırlaştırdığı ve ekranı kararttığı için bu tercih yapıldı.
+BananaOS giriş ekranı için **LightDM + lightdm-gtk-greeter** (X11), masaüstü için
+**GNOME 43 Xorg oturumu** (`user-session=gnome-xorg`) kullanır. Giriş ekranları
+`/etc/lightdm/lightdm.conf.d/50-bananaos.conf` içinde tanımlıdır. Sanal makinelerde
+GDM/GNOME Shell greeter (Wayland + VMSVGA) yazılım çizimine düşüp siyah ekran
+verebildiği için X11 tabanlı LightDM tercih edildi.
 
 **VirtualBox ayarları (önerilen):**
 
@@ -185,16 +187,17 @@ Kurulumdan sonra pano paylaşımı, pencere yeniden boyutlandırma ve daha akıc
 VMware için `open-vm-tools-desktop`, QEMU/SPICE için `spice-vdagent` ve
 `qemu-guest-agent` ISO'da kuruludur.
 
-**Ekran kararması / kasma:** ISO'da `idle-delay=0` ve kilit kapalıdır; GDM giriş ekranı
-için de kararma/uyku kapatıldı (`/etc/gdm3/greeter.dconf-defaults` +
-`/etc/X11/xorg.conf.d/10-bananaos-no-blank.conf`, çekirdek `consoleblank=0`). Sanal makine
-algılanırsa `bananaos-vm-tweaks` oturum açılışında animasyonları da kapatır. Yine
-kararıyorsa uçbirimde:
+**Ekran kararması / kasma:** ISO'da `idle-delay=0` ve kilit kapalıdır; LightDM giriş
+ekranı için de kararma/uyku kapatıldı: `/etc/lightdm/lightdm.conf.d/50-bananaos.conf`
+içinde `xserver-command=X -s 0 -dpms`, ayrıca
+`/etc/X11/xorg.conf.d/10-bananaos-no-blank.conf` (BlankTime/DPMS 0) ve çekirdek
+`consoleblank=0` parametresi devrede. Sanal makine algılanırsa `bananaos-vm-tweaks`
+oturum açılışında animasyonları da kapatır. Yine kararıyorsa uçbirimde:
 
 ```bash
 gsettings set org.gnome.desktop.interface enable-animations false
 gsettings set org.gnome.desktop.session idle-delay 0
-sudo systemctl restart gdm.service
+sudo systemctl restart lightdm.service
 ```
 
 ---
@@ -204,7 +207,7 @@ sudo systemctl restart gdm.service
 | Katman | Uygulama |
 |---|---|
 | Taban | Debian 12 *bookworm* (main + contrib + non-free + non-free-firmware) |
-| Masaüstü | GNOME 43 (`gnome-core`) + GDM |
+| Masaüstü | GNOME 43 (`gnome-core`) + LightDM (gdm3 kurulu ama devre dışı) |
 | Görsel tema | [WhiteSur](https://github.com/vinceliuice/WhiteSur-gtk-theme) GTK/Shell + **Papirus-Dark** ikonları (WhiteSur ikon teması telif nedeniyle kurulmaz) |
 | Pencere düğmeleri | Solda `close,minimize,maximize` (macOS düzeni) |
 | Alt çubuk | Varsayılan: **görev çubuğu** (`dash-to-panel` + `arcmenu`, alt panel). Alternatif: macOS tarzı Dock (`dash-to-dock`). `bananaos-shell-mode` ile geçiş ve boyut ayarı |
@@ -216,8 +219,8 @@ sudo systemctl restart gdm.service
 | Hız | `zram-tools` (lz4, %50 RAM), `earlyoom`, `preload`, `irqbalance`; squashfs `zstd`; `nowatchdog loglevel=2` ve sessiz açılış parametreleri (`vt.global_cursor_default=0`, `udev.log_level=3`, `logo.nologo`, `consoleblank=0`); gereksiz servis/timer maskeleri; sysctl/modprobe iyileştirmeleri |
 | Kurulum | **Calamares** + `calamares-settings-debian`, BananaOS markalaması |
 | Açılış ekranı | Plymouth `bananaos` teması (muz sarısı başlık + animasyon) |
-| Giriş ekranı | GDM: sade **kullanıcı adı + parola** ekranı (kişi listesi/avatar yok), özel logo ve tema yok; otomatik giriş kapalı, her açılışta gelir ve boşta kararmaz |
-| Hesap / giriş | İlk açılışta tam ekran hesap oluşturma (`bananaos-accounts --first-boot`, `bananaos-setup` oturumu), sonrasında her açılışta GDM giriş ekranı. Masaüstünde **Hesaplar** uygulaması (`bananaos-accounts`) ve Ayarlar → Kullanıcılar ile yerel hesap oluşturma, parola değiştirme, silme; yönetici/standart seçimi (`bananaos-account-helper`, `bananaos-first-boot`) |
+| Giriş ekranı | **LightDM + lightdm-gtk-greeter** (`BananaOS-Login` teması): duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart, içinde yalnızca **kullanıcı adı + parola** alanları ve “Vazgeç” / “Oturum aç” düğmeleri (kişi listesi ve avatar yok). Üstte koyu yarı saydam çubuk: solda muz sarısı `bananaos`, ortada saat, sağda dil / erişilebilirlik / güç. Muz sarısı vurgu; otomatik giriş kapalı, her açılışta gelir ve boşta kararmaz |
+| Hesap / giriş | İlk açılışta tam ekran hesap oluşturma (`bananaos-accounts --first-boot`, `bananaos-setup` oturumu), sonrasında her açılışta LightDM giriş ekranı. Masaüstünde **Hesaplar** uygulaması (`bananaos-accounts`) ve Ayarlar → Kullanıcılar ile yerel hesap oluşturma, parola değiştirme, silme; yönetici/standart seçimi (`bananaos-account-helper`, `bananaos-first-boot`) |
 | Karşılama | `bananaos-welcome` — GTK3 tabanlı ilk açılış + Hesaplar, kurulum, gizlilik ve güncelleme düğmeleri |
 | Dil | Türkçe varsayılan, `tr_TR.UTF-8`, Europe/Istanbul |
 | Yazı tipleri | Inter (arayüz), JetBrains Mono (kod), Noto Color Emoji |
@@ -279,10 +282,12 @@ BananaOS/
 │               ├── etc/default/     # zramswap, earlyoom
 │               ├── etc/sysctl.d/    # hız için çekirdek ayarları
 │               ├── etc/xdg/autostart/  # bananaos-updater, bananaos-smartboard
-│               ├── etc/gdm3/daemon.conf  # GDM: Xorg, otomatik giriş kapalı
-│               ├── etc/systemd/system/  # bananaos-first-boot.service + GDM/AccountsService drop-in'leri
+│               ├── etc/lightdm/     # lightdm.conf.d/50-bananaos.conf + lightdm-gtk-greeter.conf
+│               ├── etc/calamares/modules/displaymanager.conf  # yalnız LightDM
+│               ├── etc/gdm3/        # gdm3 kurulu ama etkin değil (kullanılmaz)
+│               ├── etc/systemd/system/  # bananaos-first-boot.service + lightdm/AccountsService drop-in'leri
 │               ├── usr/local/bin/   # welcome, accounts, account-helper, first-boot, updater, privacy, shell-mode, smartboard, perf
-│               └── usr/share/       # ikonlar, duvar kağıtları, .desktop, xsessions/bananaos-setup.desktop
+│               └── usr/share/       # ikonlar, duvar kağıtları, .desktop, xsessions/bananaos-setup.desktop, themes/BananaOS-Login
 ├── docs/
 │   ├── BUILD.md             # derleme kılavuzu
 │   ├── DESIGN.md            # tasarım sistemi
@@ -319,28 +324,36 @@ bananaos-shell-mode --status
 Görev çubuğu `dash-to-panel` + `arcmenu`; Dock `dash-to-dock` ile çalışır. İnce ayar için
 **Uzantı Ayarları** düğmesi veya GNOME Extension Manager kullanılır.
 
-**Hesaplar / giriş ekranı:** GDM giriş ekranı sadedir: kişi listesi/avatar, özel logo ve
-karşılama metni yoktur; yalnızca **kullanıcı adı** ve **parola** alanları gösterilir
-(`disable-user-list=true`). Giriş ekranı boşta kararmaz/uyumaz. Canlı ISO `noautologin` ile
-açılır; otomatik giriş yoktur.
-`bananaos-first-boot.service` açılışta GDM'den önce çalışır: canlı oturumda `banana` dışında
-gerçek kullanıcı yoksa GDM geçici olarak `banana` + `bananaos-setup` oturumuyla başlar ve
-tam ekran **hesap oluşturma** ekranı gelir. Hesap oluşturulunca `bananaos-account-helper
-finish-first-boot` otomatik girişi kapatır, geçici oturum kayıtlarını temizler ve GDM'yi
-yeniden başlatıp giriş ekranına geçer. Sonraki açılışlarda ve kurulu sistemde doğrudan GDM
+**Hesaplar / giriş ekranı:** Giriş ekranı **LightDM + lightdm-gtk-greeter**'dır ve
+`BananaOS-Login` temasıyla gelir: duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart,
+içinde yalnızca **kullanıcı adı** ve **parola** alanları ile “Vazgeç” / “Oturum aç”
+düğmeleri vardır (kişi listesi/avatar yok: `greeter-hide-users=true`,
+`hide-user-image=true`). Üstteki koyu yarı saydam çubukta solda muz sarısı `bananaos`,
+ortada saat, sağda dil / erişilebilirlik / güç göstergeleri bulunur. Giriş ekranı boşta
+kararmaz/uyumaz (`xserver-command=X -s 0 -dpms`). Temel ayarlar
+`/etc/lightdm/lightdm.conf.d/50-bananaos.conf`, görünüm
+`/etc/lightdm/lightdm-gtk-greeter.conf` ve
+`/usr/share/themes/BananaOS-Login/gtk-3.0/gtk.css` dosyalarındadır. `gdm3` paketi
+`gnome-core` bağımlılığı olarak kurulu kalır ama etkin değildir.
+`bananaos-first-boot.service` açılışta LightDM'den önce çalışır: canlı oturumda `banana`
+dışında gerçek kullanıcı yoksa `/etc/lightdm/lightdm.conf` içine geçici olarak
+`autologin-user=banana` + `autologin-session=bananaos-setup` yazılır ve tam ekran **hesap
+oluşturma** ekranı gelir. Hesap oluşturulunca `bananaos-account-helper finish-first-boot`
+otomatik giriş satırlarını siler, geçici oturum kayıtlarını temizler ve LightDM'yi yeniden
+başlatıp giriş ekranına geçer. Sonraki açılışlarda ve kurulu sistemde doğrudan LightDM
 giriş ekranı gelir (Calamares'te seçilen otomatik giriş korunur). Masaüstünde **Hesaplar**
 uygulaması (`bananaos-accounts`) ya da **Ayarlar → Kullanıcılar** ile yeni yerel hesap
 açabilir, parola değiştirebilir, hesap silebilirsin:
 
 ```bash
 bananaos-accounts                         # Hesaplar penceresi (sudo -n ya da pkexec ile yetki)
-bananaos-accounts --first-boot            # ilk açılış tam ekran kurulumu (GDM çağırır)
+bananaos-accounts --first-boot            # ilk açılış tam ekran kurulumu (LightDM otomatik girişi çağırır)
 sudo bananaos-account-helper ping         # yardımcı komutlar: create | passwd | delete | finish-first-boot | ping (JSON stdin'den)
 ```
 
 Yardımcı JSON'u stdin'den okur, tek satır JSON döndürür. Yerel hesap oluşturma
 `useradd -m -U` + `chpasswd` ile yapılır; **Yönetici** hesaplar `sudo, adm, …` gruplarına
-eklenir. GDM'yi elle yeniden başlatmak için `sudo systemctl restart gdm.service`.
+eklenir. LightDM'yi elle yeniden başlatmak için `sudo systemctl restart lightdm.service`.
 
 **Güncelleme deposu:** `etc/bananaos/update.conf` içindeki `REPO` ve `RELEASE_URL`
 değerlerini kendi GitHub deponuza göre değiştirin. `bananaos-updater --check` ile
@@ -385,23 +398,31 @@ Apt güncelleme zamanlayıcılarını geri açmak isterseniz:
 
 ## 6) Bilinen sınırlar
 
-- **Canlı oturum ilk sürümde GDM'de takıldı (düzeltildi):** `--apt-recommends false`
-  nedeniyle `user-setup` paketi eksik kaldığı için canlı kullanıcı (`banana`) oluşmuyordu.
-  Paket listesine `user-setup`, `live-tools`, `xwayland` ve `xserver-xorg` eklendi. GDM
-  giriş ekranı sadeleştirildi: kişi listesi, özel logo/tema ve karşılama metni kaldırıldı;
-  boşta kararma/uyku kapatıldı. Kurulum ekranı (Calamares) ve disk kurulumu hâlâ bir VM'de
-  doğrulanmayı bekliyor.
-- **Hesaplar ve ilk açılış (VM'de doğrulanmadı):** İlk açılışta GDM geçici olarak
+- **Giriş ekranı LightDM'ye taşındı (VM'de doğrulanmadı):** GDM 43'ün GNOME Shell
+  greeter'ı 3B hızlandırmasız sanal makinelerde siyah ekranda kalabildiği ve sade
+  kullanıcı adı + parola kartı sunmadığı için giriş ekranı **LightDM +
+  lightdm-gtk-greeter**'a geçirildi. `gdm3` paketi kurulu kalır ama `0200-branding`
+  hook'u onu devre dışı bırakır ve `display-manager.service` LightDM'ye yönlendirilir.
+  Yeni giriş ekranı bu depoda yalnızca dosya/sözdizimi düzeyinde doğrulandı; gerçek
+  görünüm ve oturum açma akışı bir sanal makinede denenmeyi bekliyor. Daha önce
+  düzeltilen canlı oturum sorunu: `--apt-recommends false` nedeniyle `user-setup` eksik
+  kaldığı için canlı kullanıcı (`banana`) oluşmuyordu; paket listesine `user-setup`,
+  `live-tools`, `xwayland` ve `xserver-xorg` eklendi. Kurulum ekranı (Calamares) ve disk
+  kurulumu hâlâ bir VM'de doğrulanmayı bekliyor.
+- **Hesaplar ve ilk açılış (VM'de doğrulanmadı):** İlk açılışta LightDM geçici olarak
   `banana` kullanıcısıyla `bananaos-setup` oturumuna girer ve tam ekran hesap oluşturma
   ekranını açar; hesap oluşturulunca otomatik giriş kapanır ve giriş ekranı gelir. Bu akış
   ve `bananaos-accounts` arayüzü yeni ISO'da henüz bir sanal makinede denenmedi. Canlı
   oturumda oluşturulan hesaplar RAM üzerindeki overlay'de tutulur, yeniden başlatınca
   kaybolur; kalıcı hesap için BananaOS'u diske kurun (Calamares kullanıcıyı diske yazar).
-  Acil durum / yedek giriş: `banana` / `live` (canlı oturumda `banana` kullanıcısı korunur).
-- **Wayland varsayılan olarak kapalı:** GDM Xorg oturumu açar. Sanal makinede ve
-  NVIDIA sürücülerinde belirgin biçimde daha akıcı olduğu için bu tercih yapıldı;
-  Wayland'ı açmak için `/etc/gdm3/daemon.conf` içindeki `WaylandEnable=false`
-  satırını yorumlayıp `sudo systemctl restart gdm.service` çalıştırın.
+  Acil durum / yedek giriş: `banana` / `live` (giriş ekranında kullanıcı adı + parola;
+  canlı oturumda `banana` kullanıcısı korunur).
+- **Masaüstü Xorg oturumu açar:** LightDM `user-session=gnome-xorg` ile GNOME 43'ün X11
+  oturumunu başlatır. Sanal makinede ve NVIDIA sürücülerinde belirgin biçimde daha akıcı
+  olduğu için bu tercih yapıldı. Wayland'a dönmek için
+  `/etc/lightdm/lightdm.conf.d/50-bananaos.conf` içindeki `user-session=gnome-xorg`
+  satırını `user-session=gnome` yapıp `sudo systemctl restart lightdm.service` çalıştırın
+  (LightDM'nin Wayland greeter desteği sınırlıdır; giriş ekranı yine X11'de kalır).
 - **Görev çubuğu birebir aynı değil:** Prototipteki özel görev çubuğu/başlat menüsü
   tarayıcıda çalışır. Gerçek GNOME oturumunda aynı görev `dash-to-panel` + `arcmenu`
   uzantılarıyla yapılır; görünüm birebir aynı olmayabilir. Uzantı ayarları ISO üzerinde
@@ -442,7 +463,7 @@ Apt güncelleme zamanlayıcılarını geri açmak isterseniz:
 - [x] Telif temizliği: özgün SVG ikon seti + Papirus-Dark; WhiteSur ikonları kaldırıldı
 - [x] Akıllı tahta modu: dokunmatik algılama, ekran klavyesi, kalibrasyon (`bananaos-smartboard`)
 - [x] Hız katmanı: zram, earlyoom, preload, irqbalance, zstd squashfs, servis maskeleri
-- [x] Hesaplar: ilk açılışta tam ekran hesap oluşturma, her açılışta GDM giriş ekranı, yerel hesap yönetimi (`bananaos-accounts`, `bananaos-account-helper`)
+- [x] Hesaplar: ilk açılışta tam ekran hesap oluşturma, her açılışta LightDM giriş ekranı, yerel hesap yönetimi (`bananaos-accounts`, `bananaos-account-helper`)
 - [ ] Secure Boot imzalama
 - [ ] BananaOS Mağaza arka ucu (apt + Flatpak API)
 - [ ] Dinamik duvar kağıtları (saate göre gece/şafak)

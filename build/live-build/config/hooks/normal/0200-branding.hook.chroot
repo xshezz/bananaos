@@ -74,8 +74,30 @@ chmod 0755 /usr/local/bin/bananaos-welcome /usr/local/bin/bananaos-first-boot \
 chmod 0644 /etc/profile.d/bananaos.sh /etc/bananaos/update.conf /etc/bananaos/version
 update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
 
+# ── görüntü yöneticisi: LightDM ─────────────────────────────
+# gnome-core, gdm3'ü bağımlılık olarak getirir; gdm3 kurulu kalır ama
+# ETKİN DEĞİLDİR. Açılışta LightDM + lightdm-gtk-greeter çalışır
+# (X11 tabanlı, sanal makinelerde güvenilir; sade kullanıcı adı + parola).
+if [ -x /usr/sbin/lightdm ]; then
+	getent group lightdm >/dev/null 2>&1 || groupadd --system lightdm
+	getent passwd lightdm >/dev/null 2>&1 || \
+		useradd --system --gid lightdm --home-dir /var/lib/lightdm \
+			--shell /usr/sbin/nologin --comment "LightDM Display Manager" lightdm
+	install -d -o lightdm -g lightdm -m 0711 /var/lib/lightdm
+	systemctl disable gdm.service >/dev/null 2>&1 || true
+	systemctl disable gdm3.service >/dev/null 2>&1 || true
+	rm -f /etc/systemd/system/graphical.target.wants/gdm.service
+	systemctl enable lightdm.service >/dev/null 2>&1 || true
+	ln -sf /lib/systemd/system/lightdm.service /etc/systemd/system/display-manager.service
+	echo "/usr/sbin/lightdm" > /etc/X11/default-display-manager
+	chmod 0644 /etc/X11/default-display-manager
+	echo "shared/default-x-display-manager select lightdm" | debconf-set-selections || true
+	echo "görüntü yöneticisi: lightdm etkin (gdm devre dışı)"
+else
+	echo "UYARI: /usr/sbin/lightdm yok; LightDM etkinleştirilemedi."
+fi
+
 # ── servisler ───────────────────────────────────────────────
-systemctl enable gdm3.service >/dev/null 2>&1 || true
 systemctl enable NetworkManager.service >/dev/null 2>&1 || true
 systemctl enable bluetooth.service >/dev/null 2>&1 || true
 systemctl enable bananaos-first-boot.service >/dev/null 2>&1 || true

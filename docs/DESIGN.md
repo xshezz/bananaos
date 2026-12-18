@@ -173,10 +173,10 @@ Duvar kağıtları **SVG** olarak üretilir (ölçeklenebilir, küçük dosya) v
 | Sistem Ayarları | `gnome-control-center` + BananaOS görev çubuğu/Gizlilik girişleri |
 | Terminal | `gnome-terminal` + koyu profil |
 | Karşılama | `bananaos-welcome` (GTK3/PyGObject) |
-| Giriş ekranı | GDM sade giriş: kullanıcı adı + parola (`disable-user-list=true`), boşta kararma kapalı |
-| Kilit ekranı | GDM + GNOME ekran kilidi |
+| Giriş ekranı | **LightDM + lightdm-gtk-greeter**, `BananaOS-Login` teması: duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart, yalnızca kullanıcı adı + parola (“Vazgeç” / “Oturum aç”), avatar/kişi listesi yok; koyu yarı saydam üst çubukta muz sarısı `bananaos`, saat, dil / erişilebilirlik / güç. Boşta kararma kapalı (`xserver-command=X -s 0 -dpms`). gdm3 kurulu ama devre dışı |
+| Kilit ekranı | GNOME ekran kilidi (masaüstü oturumu içinde; LightDM yalnızca açılıştaki giriş ekranıdır) |
 | Hesaplar | `bananaos-accounts` (GTK3) + `bananaos-account-helper` (root JSON yardımcı) |
-| İlk açılış hesabı | GDM `bananaos-setup` oturumu → `bananaos-accounts --first-boot`, ardından giriş ekranı |
+| İlk açılış hesabı | LightDM `bananaos-setup` oturumu → `bananaos-accounts --first-boot`, ardından LightDM giriş ekranı |
 | Açılış ekranı | Plymouth `bananaos` teması |
 
 ## 9. Akıllı tahta modu
@@ -205,16 +205,17 @@ cam dilini sürdürür (zemin `#12141A`, başlık gradyanı `#2C2210 → #12141A
 
 ### İlk açılış — tam ekran hesap oluşturma (`--first-boot`)
 
-- GDM `bananaos-setup` X oturumunda açılır; pencere dekorasyonsuz ve tam ekrandır
-  (`fit_screen`), `Esc` ve pencere kapatma engellidir.
+- LightDM'nin otomatik girdiği `bananaos-setup` X oturumunda açılır; pencere dekorasyonsuz
+  ve tam ekrandır (`fit_screen`), `Esc` ve pencere kapatma engellidir.
 - Ortada 640 px genişliğinde kart: muz logosu (88 px), **“BananaOS'a Hoş Geldiniz”** başlığı,
   “İlk açılış · Hesap oluşturma” rozeti; formda Ad soyad, Kullanıcı adı, Parola ×2 (göster/gizle
   simgesi), Yönetici (önerilen) / Standart radyo düğmeleri ve birincil **“Hesabı Oluştur ve
   Devam Et”** düğmesi.
 - Altında muz sarısı çerçeveli bilgi notu: canlı oturumda hesabın yeniden başlatana kadar
   saklandığı, kalıcı hesap için diske kurulum ve acil durum girişi (`banana` / `live`).
-- Başarıda form pasifleşir; “Hesabın hazır, … Giriş ekranında ‘kullanıcı’ kullanıcısını seçip
-  parolanı gir.” mesajı ve dönen ilerleme simgesiyle GDM giriş ekranına geçiş bildirilir.
+- Başarıda form pasifleşir; “Hesabın hazır, … Giriş ekranında kullanıcı adı olarak
+  ‘kullanıcı’ yazıp parolanı gir.” mesajı ve dönen ilerleme simgesiyle LightDM giriş
+  ekranına geçiş bildirilir.
 
 ### Masaüstü — Hesaplar (`bananaos-accounts`)
 

@@ -1,17 +1,24 @@
 #!/bin/sh
 # BananaOS ilk açılış hazırlığı
 # ─────────────────────────────────────────────────────────────
-# Canlı oturumda gerçek bir kullanıcı yoksa GDM'yi geçici olarak
-# banana kullanıcısı + bananaos-setup oturumuyla açar; böylece ilk açılışta
-# tam ekran hesap oluşturma ekranı gelir. Hesap oluşturulunca
+# Görüntü yöneticisi LightDM'dir (lightdm-gtk-greeter). Temel ayarlar
+# /etc/lightdm/lightdm.conf.d/50-bananaos.conf içindedir. Otomatik giriş
+# anahtarları (autologin-user, autologin-user-timeout, autologin-session)
+# ise yalnızca /etc/lightdm/lightdm.conf içinde [Seat:*] altında tutulur;
+# LightDM bu ana dosyayı en son okur.
+#
+# Canlı oturumda gerçek bir kullanıcı yoksa LightDM geçici olarak
+# banana kullanıcısı + bananaos-setup oturumuyla otomatik girer; böylece
+# ilk açılışta tam ekran hesap oluşturma ekranı gelir. Hesap oluşturulunca
 # bananaos-account-helper (finish-first-boot) otomatik girişi kapatır ve
-# GDM giriş ekranına geçilir.
+# LightDM'yi yeniden başlatıp giriş ekranına geçer.
 #
 # Kurulu sistemde (boot=live yok) veya gerçek kullanıcı zaten varsa normal
-# GDM giriş ekranı hazırlanır; Calamares'te seçilen otomatik giriş korunur.
+# LightDM giriş ekranı hazırlanır; Calamares'te seçilen otomatik giriş
+# (autologin-user=<kullanıcı>) korunur.
 set -eu
 
-GDM_CONF=/etc/gdm3/daemon.conf
+LIGHTDM_CONF=/etc/lightdm/lightdm.conf
 STATE_DIR=/var/lib/bananaos
 RUN_DIR=/run/bananaos
 AS_USER_DIR=/var/lib/AccountsService/users
@@ -29,20 +36,42 @@ has_real_user() {
 	getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 && $1 != "banana" && $1 != "nobody" { found = 1 } END { exit !found }'
 }
 
-gdm_get() {
-	[ -f "$GDM_CONF" ] || return 0
-	sed -n -E "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" "$GDM_CONF" | tail -n 1 | sed 's/[[:space:]]*$//' | tr -d '\r'
+# /etc/lightdm/lightdm.conf içindeki etkin (yorum olmayan) anahtarın değeri.
+lightdm_get() {
+	[ -f "$LIGHTDM_CONF" ] || return 0
+	sed -n -E "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" "$LIGHTDM_CONF" | tail -n 1 | sed 's/[[:space:]]*$//' | tr -d '\r'
 }
 
-# GDM [daemon] bölümündeki otomatik giriş/ilk kurulum anahtarlarını temizleyip
-# verilen "Anahtar=Değer" satırlarını [daemon] altına yazar.
-set_gdm_keys() {
-	[ -f "$GDM_CONF" ] || return 0
-	sed -i -E '/^[[:space:]]*(AutomaticLoginEnable|AutomaticLogin|TimedLoginEnable|TimedLogin|TimedLoginDelay|InitialSetupEnable)[[:space:]]*=/d' "$GDM_CONF"
-	grep -q '^\[daemon\]' "$GDM_CONF" || printf '\n[daemon]\n' >> "$GDM_CONF"
+# Ana dosya yoksa [Seat:*] ile oluştur; [Seat:*] bölümü yoksa ekle.
+ensure_lightdm_conf() {
+	mkdir -p /etc/lightdm
+	if [ ! -f "$LIGHTDM_CONF" ]; then
+		printf '[Seat:*]\n' > "$LIGHTDM_CONF"
+		chmod 0644 "$LIGHTDM_CONF"
+	fi
+	if ! grep -q '^[[:space:]]*\[Seat:\*\]' "$LIGHTDM_CONF"; then
+		printf '\n[Seat:*]\n' >> "$LIGHTDM_CONF"
+	fi
+}
+
+# Yönetilen otomatik giriş anahtarlarını siler, verilen "Anahtar=Değer"
+# satırlarını [Seat:*] altına yazar. (Calamares'in yazdığı diğer satırlara
+# ve 50-bananaos.conf drop-in'ine dokunmaz.)
+set_lightdm_keys() {
+	ensure_lightdm_conf
+	sed -i -E '/^[[:space:]]*(autologin-user|autologin-user-timeout|autologin-session)[[:space:]]*=/d' "$LIGHTDM_CONF"
 	for kv in "$@"; do
-		sed -i "/^\[daemon\]/a $kv" "$GDM_CONF"
+		sed -i "/^[[:space:]]*\[Seat:\*\]/a $kv" "$LIGHTDM_CONF"
 	done
+	chmod 0644 "$LIGHTDM_CONF"
+}
+
+# Otomatik girişi kapat: ana dosyada etkin autologin satırı kalmasın.
+clear_lightdm_autologin() {
+	[ -f "$LIGHTDM_CONF" ] || return 0
+	ensure_lightdm_conf
+	sed -i -E '/^[[:space:]]*(autologin-user|autologin-user-timeout|autologin-session)[[:space:]]*=/d' "$LIGHTDM_CONF"
+	chmod 0644 "$LIGHTDM_CONF"
 }
 
 # banana kullanıcısının geçici kurulum oturumu kayıtlarını temizle.
@@ -55,15 +84,13 @@ clean_banana_session() {
 	fi
 }
 
-# İlk açılış: GDM geçici olarak banana kullanıcısıyla hesap kurulumu oturumuna girer.
+# İlk açılış: LightDM geçici olarak banana kullanıcısıyla hesap kurulumu
+# oturumuna otomatik girer.
 configure_setup_session() {
-	if [ ! -f "$GDM_CONF" ]; then
-		log "UYARI: $GDM_CONF yok; GDM otomatik girişi ayarlanamadı"
-		return 1
-	fi
+	set_lightdm_keys "autologin-user=banana" "autologin-user-timeout=0" "autologin-session=$SETUP_SESSION"
 
-	set_gdm_keys "AutomaticLoginEnable=true" "AutomaticLogin=banana" "TimedLoginEnable=false" "InitialSetupEnable=false"
-
+	# Yedek kayıtlar: LightDM oturumu autologin-session'dan alır; yine de
+	# AccountsService ve ~/.dmrc içinde banana için kurulum oturumu tutulur.
 	mkdir -p "$AS_USER_DIR"
 	if [ ! -f "$AS_USER_DIR/banana" ] || ! grep -q '^\[User\]' "$AS_USER_DIR/banana"; then
 		printf '[User]\n' > "$AS_USER_DIR/banana"
@@ -86,25 +113,26 @@ configure_setup_session() {
 
 	touch "$PENDING_MARKER"
 	rm -f "$SETUP_MARKER"
-	log "ilk açılış hesap kurulumu hazır (GDM oturumu: $SETUP_SESSION)"
+	log "ilk açılış hesap kurulumu hazır (LightDM oturumu: $SETUP_SESSION)"
 }
 
-# Normal açılış: otomatik giriş kapalı, GDM giriş ekranı gelir.
+# Normal açılış: otomatik giriş kapalı, LightDM giriş ekranı gelir.
 # Kurulu sistemde Calamares'te gerçek bir kullanıcı için otomatik giriş
 # seçildiyse o tercih korunur.
 configure_normal_login() {
-	auto_user=$(gdm_get AutomaticLogin || true)
-	auto_enable=$(gdm_get AutomaticLoginEnable || true)
-	if [ -n "$auto_user" ] && [ "$auto_user" != "banana" ] && [ "$auto_enable" = "true" ]; then
-		set_gdm_keys "AutomaticLoginEnable=true" "AutomaticLogin=$auto_user" "TimedLoginEnable=false" "InitialSetupEnable=false"
+	ensure_lightdm_conf
+	auto_user=$(lightdm_get autologin-user || true)
+	if [ -n "$auto_user" ] && { [ "$auto_user" != "banana" ] || ! is_live; }; then
+		# Yalnızca autologin-user kalsın; geçici oturum/zaman aşımı satırları temizlenir.
+		set_lightdm_keys "autologin-user=$auto_user"
 		log "kurulu sistemdeki otomatik giriş korundu ($auto_user)"
 	else
-		set_gdm_keys "AutomaticLoginEnable=false" "AutomaticLogin=" "TimedLoginEnable=false" "InitialSetupEnable=false"
+		clear_lightdm_autologin
 	fi
 	clean_banana_session
 	rm -f "$PENDING_MARKER"
 	touch "$SETUP_MARKER"
-	log "normal GDM giriş ekranı hazır"
+	log "normal LightDM giriş ekranı hazır"
 }
 
 echo "[BananaOS] ilk açılış hazırlığı"

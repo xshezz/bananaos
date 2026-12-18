@@ -1,0 +1,301 @@
+/* BananaOS-Login — lightdm-gtk-greeter özel teması
+ * ─────────────────────────────────────────────────────────────
+ * Adwaita dark (GTK kaynağı) taban alınır; giriş ekranına özel parçalar
+ * aşağıda ezilir:
+ *   - Üst çubuk: koyu yarı saydam şerit, muz sarısı "bananaos" yazısı,
+ *     ortada saat, sağda dil / erişilebilirlik / güç.
+ *   - Giriş kartı: duvar kağıdının ortasında koyu yarı saydam, yuvarlak
+ *     köşeli kart; içinde iki alan (kullanıcı adı + parola) ve
+ *     "Vazgeç" / "Oturum aç" düğmeleri.
+ *   - Güç penceresi: aynı koyu kart dili.
+ * Renkler: gece laciverti #07131d, muz sarısı #f0b429, sıcak beyaz #f6f3ea.
+ */
+
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+/* ── Üst çubuk ─────────────────────────────────────────────── */
+#panel_window {
+	background-color: rgba(7, 19, 29, 0.78);
+	background-image: none;
+	color: #f6f3ea;
+	border: none;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+	min-height: 38px;
+}
+
+#panel_window menubar {
+	background-color: transparent;
+	background-image: none;
+	color: #f6f3ea;
+	border: none;
+	box-shadow: none;
+	padding: 0 10px;
+	min-height: 38px;
+}
+
+#panel_window menubar > menuitem {
+	color: rgba(246, 243, 234, 0.88);
+	padding: 7px 12px;
+	margin: 0 2px;
+	border-radius: 9px;
+	border: none;
+	box-shadow: none;
+	min-height: 0;
+}
+
+#panel_window menubar > menuitem:hover {
+	background-color: rgba(255, 255, 255, 0.10);
+	color: #ffffff;
+}
+
+#panel_window menubar > menuitem:disabled {
+	color: rgba(246, 243, 234, 0.42);
+}
+
+#host_menuitem label {
+	color: #f0b429;
+	font-weight: 800;
+}
+
+#clock_menuitem label {
+	color: #f6f3ea;
+	font-weight: 600;
+}
+
+/* Ayırıcı menü öğeleri çubuğun zeminini değiştirmesin */
+#panel_window menubar > separator {
+	background-color: transparent;
+	background-image: none;
+	border: none;
+}
+
+/* Açılır menüler (güç, dil, erişilebilirlik, oturum) */
+menu,
+.menu {
+	background-color: rgba(10, 21, 33, 0.97);
+	background-image: none;
+	color: #f6f3ea;
+	border: 1px solid rgba(255, 255, 255, 0.11);
+	border-radius: 12px;
+	padding: 6px;
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.50);
+}
+
+menu menuitem {
+	color: #f6f3ea;
+	padding: 7px 14px;
+	margin: 1px 0;
+	border-radius: 8px;
+	min-height: 0;
+}
+
+menu menuitem:hover {
+	background-color: rgba(240, 180, 41, 0.22);
+	color: #ffffff;
+}
+
+menu menuitem:disabled {
+	color: rgba(246, 243, 234, 0.38);
+}
+
+menu menuitem accelerator {
+	color: rgba(246, 243, 234, 0.55);
+}
+
+menu separator {
+	background-color: rgba(255, 255, 255, 0.10);
+	min-height: 1px;
+	margin: 4px 8px;
+}
+
+/* ── Giriş kartı ───────────────────────────────────────────── */
+#login_window {
+	background-color: transparent;
+	background-image: none;
+	color: #f6f3ea;
+	border: none;
+	box-shadow: none;
+	padding: 0;
+}
+
+#login_window #login_box {
+	background-color: rgba(8, 19, 31, 0.86);
+	background-image: none;
+	color: #f6f3ea;
+	border: 1px solid rgba(255, 255, 255, 0.13);
+	border-radius: 22px;
+	box-shadow: 0 26px 64px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+	min-width: 400px;
+}
+
+#content_frame,
+#content_frame border,
+#buttonbox_frame,
+#buttonbox_frame border {
+	background-color: transparent;
+	background-image: none;
+	border: none;
+	box-shadow: none;
+}
+
+/* ── Giriş alanları (kullanıcı adı + parola) ───────────────── */
+#prompt_entry {
+	background-color: rgba(255, 255, 255, 0.07);
+	background-image: none;
+	color: #f7f4ec;
+	caret-color: #f0b429;
+	border: 1px solid rgba(255, 255, 255, 0.15);
+	border-radius: 12px;
+	padding: 10px 14px;
+	min-height: 24px;
+	box-shadow: none;
+}
+
+#prompt_entry:focus {
+	background-color: rgba(255, 255, 255, 0.11);
+	border-color: #f0b429;
+	box-shadow: 0 0 0 3px rgba(240, 180, 41, 0.18);
+}
+
+#prompt_entry:disabled {
+	color: rgba(247, 244, 236, 0.45);
+	background-color: rgba(255, 255, 255, 0.04);
+	border-color: rgba(255, 255, 255, 0.08);
+}
+
+#prompt_entry selection {
+	background-color: #f0b429;
+	color: #1c1405;
+}
+
+/* ── Düğmeler ──────────────────────────────────────────────── */
+#login_button,
+#cancel_button {
+	background-image: none;
+	border-radius: 12px;
+	border: 1px solid transparent;
+	padding: 9px 22px;
+	min-height: 24px;
+	font-weight: 700;
+	box-shadow: none;
+	text-shadow: none;
+}
+
+#login_button {
+	background-color: #f0b429;
+	color: #1c1405;
+	border-color: #f0b429;
+}
+
+#login_button:hover {
+	background-color: #ffc94a;
+	border-color: #ffc94a;
+	color: #1c1405;
+}
+
+#login_button:active {
+	background-color: #d99f1f;
+	border-color: #d99f1f;
+	color: #1c1405;
+}
+
+#login_button:disabled {
+	background-color: rgba(240, 180, 41, 0.32);
+	border-color: transparent;
+	color: rgba(28, 20, 5, 0.55);
+}
+
+#cancel_button {
+	background-color: rgba(255, 255, 255, 0.06);
+	color: #f6f3ea;
+	border-color: rgba(255, 255, 255, 0.17);
+}
+
+#cancel_button:hover {
+	background-color: rgba(255, 255, 255, 0.13);
+	border-color: rgba(255, 255, 255, 0.26);
+	color: #ffffff;
+}
+
+#cancel_button:active {
+	background-color: rgba(255, 255, 255, 0.18);
+}
+
+#cancel_button:disabled {
+	color: rgba(246, 243, 234, 0.40);
+	border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ── Hata / bilgi şeridi (ör. yanlış parola) ───────────────── */
+#greeter_infobar {
+	background-color: rgba(255, 107, 107, 0.13);
+	background-image: none;
+	border: 1px solid rgba(255, 107, 107, 0.28);
+	border-radius: 10px;
+	box-shadow: none;
+	margin: 0 20px 10px 20px;
+	padding: 2px 8px;
+}
+
+#greeter_infobar #message_label {
+	color: #ffb9ad;
+	font-weight: 600;
+}
+
+/* ── Güç penceresi (kapat / yeniden başlat) ────────────────── */
+#power_window {
+	background-color: transparent;
+	background-image: none;
+	color: #f6f3ea;
+}
+
+#power_window #box3 {
+	background-color: rgba(8, 19, 31, 0.94);
+	background-image: none;
+	border: 1px solid rgba(255, 255, 255, 0.13);
+	border-radius: 20px;
+	box-shadow: 0 26px 64px rgba(0, 0, 0, 0.55);
+}
+
+#power_content_frame,
+#power_content_frame border,
+#power_buttonbox_frame,
+#power_buttonbox_frame border {
+	background-color: transparent;
+	background-image: none;
+	border: none;
+	box-shadow: none;
+}
+
+#power_title {
+	color: #ffffff;
+	font-weight: 700;
+}
+
+#power_text {
+	color: rgba(246, 243, 234, 0.72);
+}
+
+#power_window button {
+	background-color: rgba(255, 255, 255, 0.07);
+	background-image: none;
+	color: #f6f3ea;
+	border: 1px solid rgba(255, 255, 255, 0.17);
+	border-radius: 12px;
+	padding: 8px 20px;
+	min-height: 24px;
+	font-weight: 700;
+	box-shadow: none;
+	text-shadow: none;
+}
+
+#power_window button:hover {
+	background-color: rgba(240, 180, 41, 0.24);
+	border-color: #f0b429;
+	color: #ffffff;
+}
+
+#power_window button:active {
+	background-color: rgba(240, 180, 41, 0.36);
+}
