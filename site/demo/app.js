@@ -371,9 +371,6 @@ function tickClock() {
   const tt = $("#tb-clock-time"), td = $("#tb-clock-date");
   if (tt) tt.textContent = time;
   if (td) td.textContent = `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
-  const lc = $("#lock-clock"), ld = $("#lock-date");
-  if (lc) lc.textContent = time;
-  if (ld) ld.textContent = `${d.getDate()} ${TR_MONTHS[d.getMonth()]} ${d.getFullYear()}, ${TR_DAYS[d.getDay()]}`;
 }
 
 /* ==========================================================================
@@ -2186,16 +2183,36 @@ $("#notif-close").addEventListener("click", () => { $("#notification").hidden = 
 function lockScreen() {
   const ls = $("#lockscreen");
   ls.hidden = false;
-  tickClock();
-  const inp = $("#lock-pass");
-  inp.value = "";
-  setTimeout(() => inp.focus(), 80);
-  inp.onkeydown = (e) => { if (e.key === "Enter") unlock(); };
-  $("#lock-go").onclick = unlock;
+  const user = $("#lock-user");
+  const pass = $("#lock-pass");
+  const err = $("#lock-error");
+  if (err) err.hidden = true;
+  if (user && !user.value.trim()) user.value = "banana";
+  if (pass) pass.value = "";
+  setTimeout(() => pass && pass.focus(), 80);
+  const submit = (e) => { if (e) e.preventDefault(); unlock(); };
+  $("#lock-go").onclick = submit;
+  [user, pass].forEach((inp) => {
+    if (inp) inp.onkeydown = (e) => { if (e.key === "Enter") submit(e); };
+  });
 }
 function unlock() {
+  const user = $("#lock-user");
+  const pass = $("#lock-pass");
+  const err = $("#lock-error");
+  const name = user ? user.value.trim() : "";
+  if (!name || !pass || !pass.value) {
+    if (err) {
+      err.textContent = "Kullanıcı adı ve parola gerekli.";
+      err.hidden = false;
+    }
+    if (!name && user) user.focus();
+    else if (pass) pass.focus();
+    return;
+  }
+  if (err) err.hidden = true;
   $("#lockscreen").hidden = true;
-  toast("BananaOS", "Tekrar hoş geldin.");
+  toast("BananaOS", `Hoş geldin, ${name}.`);
 }
 function powerScreen(mode) {
   const powerSvg = '<svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#ffd60a" stroke-width="4" stroke-linecap="round"><path d="M32 10v20"/><path d="M20 18a19 19 0 1 0 24 0"/></svg>';

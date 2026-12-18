@@ -62,9 +62,11 @@ site/
   Launchpad renkli kareleri…) kullanılmaz; görünen adlar Gezgin, Uygulamalar, Hızlı Arama
   ve Yakın Paylaşım'dır. Gerçek sistemde Papirus-Dark ikonları kullanılır.
 - **Hesaplar / giriş:** sitede ilk açılışta tam ekran hesap oluşturma ekranı, sonraki
-  açılışlarda GDM giriş ekranı ve masaüstündeki **Hesaplar** uygulaması anlatılır. Canlı
-  kullanıcı `banana` / `live` artık otomatik giriş değil, yedek/acil durum girişidir; canlı
-  oturumda oluşturulan hesaplar RAM'de tutulur ve yeniden başlatınca kaybolur.
+  açılışlarda **sade GDM giriş ekranı** (yalnızca kullanıcı adı + parola; kişi listesi,
+  avatar, özel logo ve tema yok; boşta kararma/uyku kapalı) ve masaüstündeki **Hesaplar**
+  uygulaması anlatılır. Canlı kullanıcı `banana` / `live` artık otomatik giriş değil,
+  yedek/acil durum girişidir; canlı oturumda oluşturulan hesaplar RAM'de tutulur ve yeniden
+  başlatınca kaybolur.
 - **Akıllı tahta ve hız:** site metinlerinde `bananaos-smartboard` (dokunmatik algılama,
   ekran klavyesi, kalibrasyon) ve hız katmanı (zram, earlyoom, preload, irqbalance, zstd
   squashfs, servis maskeleri) anlatılır; ilgili ekran görüntüleri prototipten yenilenir.
@@ -78,6 +80,8 @@ site/
   - `../branding/logo/bananaos-logo.svg` → `../assets/branding/logo/bananaos-logo.svg`
   - `../branding/wallpapers/bananaos-default.png` → `../assets/branding/wallpapers/bananaos-default.jpg`
   - `../branding/wallpapers/bananaos-dawn.png` → `../assets/branding/wallpapers/bananaos-dawn.jpg`
+  - Kilit ekranı sade karttır: `#lock-user`, `#lock-pass`, `#lock-error`, `#lock-go`.
+    Saat/tarih/avatar ve `.lock-hint` kaldırıldı; boş alanla giriş engellenir.
 
 ## Notlar
 

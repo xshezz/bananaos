@@ -240,7 +240,7 @@ giriş ekranında Xorg oturumu seçilebilir).
 | `irqbalance` | Donanım kesmelerini çekirdeklere dağıtır |
 | `etc/sysctl.d/99-bananaos-performance.conf` | `vm.swappiness=100`, `vm.vfs_cache_pressure=60`, kirli sayfa eşikleri |
 | `etc/modprobe.d/bananaos-performance.conf` | `pcspkr`, `snd_pcsp`, `floppy` kara listesi |
-| `auto/config` | Squashfs `zstd`, sessiz açılış cmdline'ı (`nowatchdog loglevel=2 vt.global_cursor_default=0 udev.log_level=3 logo.nologo`) |
+| `auto/config` | Squashfs `zstd`, sessiz açılış cmdline'ı (`nowatchdog loglevel=2 vt.global_cursor_default=0 udev.log_level=3 logo.nologo consoleblank=0`) |
 | `0500-performance.hook.chroot` | Servisleri etkinleştirir ve aşağıdaki servis/timer'ları maskeler |
 
 Maskelenen servisler: `NetworkManager-wait-online.service`,
@@ -293,6 +293,8 @@ VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açı
 | `config/includes.chroot/usr/local/bin/bananaos-account-helper` | Root yardımcı: `create`, `passwd`, `delete`, `finish-first-boot`, `ping` (JSON stdin/stdout) |
 | `config/includes.chroot/usr/local/bin/bananaos-first-boot` | İlk açılış hazırlığı: GDM oturumu/otomatik giriş kararı (canlı/kurulu ayrımı) |
 | `config/includes.chroot/etc/gdm3/daemon.conf` | GDM: Xorg, otomatik giriş kapalı, `InitialSetupEnable=false` |
+| `config/includes.chroot/etc/gdm3/greeter.dconf-defaults` | Sade giriş ekranı: kullanıcı adı + parola (`disable-user-list=true`), özel logo/tema yok, boşta kararma/uyku kapalı |
+| `config/includes.chroot/etc/X11/xorg.conf.d/10-bananaos-no-blank.conf` | Xorg DPMS/ekran kararması kapalı (GDM giriş ekranı dahil) |
 | `config/includes.chroot/etc/systemd/system/bananaos-first-boot.service` + `*.service.d/` | İlk açılış servisi ve GDM/display-manager/AccountsService sıralama drop-in'leri |
 | `config/includes.chroot/usr/share/xsessions/bananaos-setup.desktop` | İlk açılış `bananaos-setup` X oturumu (`bananaos-accounts --first-boot`) |
 | `config/includes.chroot/usr/share/applications/bananaos-accounts.desktop` | Masaüstü **Hesaplar** kısayolu (favorilerde) |
@@ -309,7 +311,7 @@ VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açı
 
 ```text
 boot=live components quiet splash nowatchdog loglevel=2
-vt.global_cursor_default=0 udev.log_level=3 rd.udev.log_level=3 logo.nologo noautologin
+vt.global_cursor_default=0 udev.log_level=3 rd.udev.log_level=3 logo.nologo noautologin consoleblank=0
 locales=tr_TR.UTF-8,en_US.UTF-8
 keyboard-layouts=tr,us
 timezone=Europe/Istanbul
@@ -321,9 +323,10 @@ kritik ve acil mesajları bırakır; `KERN_ERR` düzeyindeki zararsız sürücü
 (ör. VirtualBox VMSVGA'da `vmwgfx *ERROR* Failed to send host log message`) gizlenir.
 `vt.global_cursor_default=0` metin konsolundaki yanıp sönen imleci gizler,
 `udev.log_level=3` / `rd.udev.log_level=3` udev günlüklerini susturur, `logo.nologo`
-açılış logosunu kaldırır. Tüm çekirdek günlüğü her zaman `dmesg` / `journalctl -k` ile
-okunabilir. Plymouth teması (`bananaos`) initramfs'e `0200-branding.hook.chroot`
-içindeki `update-initramfs -u -k all` ile girer; bu parametrelerle açılış sırasında
+açılış logosunu kaldırır, `consoleblank=0` metin konsolunun kararmasını engeller. Tüm
+çekirdek günlüğü her zaman `dmesg` / `journalctl -k` ile okunabilir. Plymouth teması
+(`bananaos`) initramfs'e `0200-branding.hook.chroot` içindeki `update-initramfs -u -k all`
+ile girer; bu parametrelerle açılış sırasında
 siyah ekranda komut/yazı akması engellenir. Squashfs sıkıştırması
 `--chroot-squashfs-compression-type zstd` ile ayarlanır (daha hızlı açılış, daha küçük
 görüntü). `--compression xz` yalnızca kaynak arşivini etkiler; squashfs'i değiştirmez.
@@ -349,7 +352,13 @@ ile yeni yerel hesap oluşturulabilir, parola değiştirilebilir ve hesap siline
 `sudo -n` mümkünse onu, değilse `pkexec` ile `bananaos-account-helper` çağırır. Yalnızca
 canlı oturumda değil, kurulu sistemde de çalışır.
 
-GDM'yi elle yeniden başlatmak için `sudo systemctl restart gdm.service` kullanın
+GDM giriş ekranı sade tutulur: `/etc/gdm3/greeter.dconf-defaults` içinde
+`disable-user-list=true` ile kişi listesi/avatar yerine **kullanıcı adı** alanı, ardından
+**parola** alanı gösterilir; özel logo, karşılama metni ve tema yoktur. Giriş ekranının
+boşta kararmaması için aynı dosyada `idle-delay=0`, ekran koruyucu/uyku kapalı; ayrıca
+`/etc/X11/xorg.conf.d/10-bananaos-no-blank.conf` Xorg DPMS'i kapatır. Bu ayarlar GDM
+tarafından `/usr/share/gdm/dconf/90-debian-settings` bağlantısı üzerinden okunur; GDM'yi
+elle yeniden başlatmak için `sudo systemctl restart gdm.service` kullanın
 (`gdm3.service` diye bir birim yoktur; `/lib/systemd/system/gdm.service` ve
 `display-manager.service` takma adı kullanılır).
 
@@ -376,6 +385,16 @@ içinde `branding: bananaos` olmalı. `pkexec` için polkit ajanının (GNOME'da
 emin ol.
 
 **GDM açılmıyor / siyah ekran**
+Önce ekranın gerçekten kapalı mı yoksa boşta kararmış mı olduğuna bakın: fare/klavye
+hareketiyle geri geliyorsa kararma sorunudur. Bu ISO'da GDM greeter için
+`idle-delay=0`, ekran koruyucu/uyku kapalı ve Xorg DPMS kapalıdır; yine olursa:
+
+```bash
+cat /etc/gdm3/greeter.dconf-defaults
+cat /etc/X11/xorg.conf.d/10-bananaos-no-blank.conf
+journalctl -b -u gdm.service --no-pager | tail -n 80
+```
+
 `nvidia` sürücüsü kurulu değilse sorun olmamalı. Gerekirse `nomodeset` ekle.
 
 **Sanal makinede masaüstü kasıyor, ekran ara ara kararıyor**
@@ -387,18 +406,22 @@ Ekle** ile kurun. Ayrıca:
 - VirtualBox: RAM ≥ 4096 MB, ≥ 2 CPU, **VMSVGA** + 128 MB video belleği, 3B hızlandırma açık.
 - ISO varsayılanı Xorg oturumudur (`WaylandEnable=false`); Wayland'ı açmak için
   `/etc/gdm3/daemon.conf` düzenlenir.
-- `idle-delay=0` ve ekran kilidi kapalıdır; VM algılanınca `bananaos-vm-tweaks`
-  animasyonları da kapatır. Elle: `gsettings set org.gnome.desktop.interface enable-animations false`.
+- Masaüstünde `idle-delay=0` ve ekran kilidi kapalıdır; GDM giriş ekranında da kararma,
+  ekran koruyucu ve uyku kapatılmıştır. VM algılanınca `bananaos-vm-tweaks` animasyonları
+  da kapatır. Elle: `gsettings set org.gnome.desktop.interface enable-animations false`.
 - Hâlâ kararıyorsa `journalctl -b -k | grep -iE "drm|vbox|error"` çıktısına bakın.
 
 **GDM'de giriş alanı yok / ekran “takılı” görünüyor**
-İki nedeni olabilir:
+Öncelikle canlı kullanıcının oluştuğunu doğrulayın: `live-build --apt-recommends false` ile
+derlendiği için `live-config`'in **önerdiği** `user-setup` paketi listede açıkça
+bulunmalıdır; yoksa `banana` kullanıcısı oluşmaz ve GDM açılmaz. Giriş ekranı artık kişi
+listesi/avatar göstermez; `disable-user-list=true` sayesinde kullanıcı adı ve parola
+alanları her durumda görünür. Özel logo/kart olmadığı için büyük logo taşması da yoktur.
+GDM'nin sade ayarları okuduğunu doğrulamak için:
 
-1. Canlı kullanıcı hiç oluşmamış olabilir. `live-build` `--apt-recommends false` ile
-   derlendiği için `live-config`'in **önerdiği** `user-setup` paketi listede açıkça
-   bulunmalıdır; yoksa `banana` kullanıcısı oluşmaz ve GDM açılmaz.
-2. GDM logosu çok büyükse giriş alanını ekranın altına iter. Bu depoda 160 px
-   `bananaos-logo-gdm.png` kullanılır.
+```bash
+grep -E "disable-user-list|idle-delay|sleep-inactive|gtk-theme" /etc/gdm3/greeter.dconf-defaults
+```
 
 İlk açılışta GDM doğrudan giriş ekranı yerine `bananaos-setup` oturumunda tam ekran hesap
 oluşturma ekranını açar (`bananaos-first-boot.service` → `bananaos-accounts --first-boot`).

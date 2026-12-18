@@ -239,7 +239,7 @@
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
         </span>
         <h3>Hesaplar ve giriş ekranı</h3>
-        <p>İlk açılışta tam ekran hesap oluşturma ekranı gelir; sonrasında her açılışta GDM giriş ekranıyla karşılaşırsın. Masaüstündeki <b>Hesaplar</b> uygulaması ya da Ayarlar → Kullanıcılar ile yeni yerel hesap açabilir, parola değiştirebilir, hesap silebilirsin.</p>
+        <p>İlk açılışta tam ekran hesap oluşturma ekranı gelir; sonrasında her açılışta sade bir GDM giriş ekranı gelir: kişi listesi, avatar ve süslü tema yok, yalnızca <b>kullanıcı adı</b> ve <b>parola</b> alanları var. Giriş ekranı boşta kararmaz. Masaüstündeki <b>Hesaplar</b> uygulaması ya da Ayarlar → Kullanıcılar ile yeni yerel hesap açabilir, parola değiştirebilir, hesap silebilirsin.</p>
       </article>
 
       <article class="feature" data-reveal>
@@ -389,7 +389,7 @@
           <div><dt>Sürüm</dt><dd>1.0 “Plantain”</dd></div>
           <div><dt>Taban</dt><dd>Debian 12 <i>bookworm</i> · amd64</dd></div>
           <div><dt>Boyut</dt><dd id="iso-size">3.402.448.896 bayt (≈ 3,17 GiB)</dd></div>
-          <div><dt>Canlı kullanıcı</dt><dd><code>banana</code> / <code>live</code> · yedek giriş (ilk açılışta hesap oluşturma ekranı)</dd></div>
+          <div><dt>Canlı kullanıcı</dt><dd><code>banana</code> / <code>live</code> · yedek giriş (giriş ekranında kullanıcı adı + parola)</dd></div>
         </dl>
 
         <div class="sha-box">
@@ -460,7 +460,7 @@
         <span class="step-no">2</span>
         <div>
           <h3>Aç ve dene</h3>
-          <p>Sistem canlı olarak açılır; ilk açılışta tam ekran hesap oluşturma ekranı gelir. Kendi yerel hesabını oluşturduktan sonra GDM giriş ekranı gelir ve hesabınla oturum açarsın. Hiçbir şey kurulmadan masaüstünü keşfedebilirsin.</p>
+          <p>Sistem canlı olarak açılır; ilk açılışta tam ekran hesap oluşturma ekranı gelir. Kendi yerel hesabını oluşturduktan sonra sade GDM giriş ekranı gelir: yalnızca kullanıcı adı ve parola alanları, boşta kararma yok. Hesabınla oturum açıp hiçbir şey kurmadan masaüstünü keşfedebilirsin.</p>
         </div>
       </li>
       <li data-reveal>
@@ -494,7 +494,7 @@
         <h3 class="card-title">Sanal makine notları</h3>
         <ul class="check-list">
           <li>Varsayılan oturum <b>Xorg</b>'dur (<code>WaylandEnable=false</code>). Sanal makinelerde ve NVIDIA'da daha akıcıdır.</li>
-          <li>Ekran kararması ve kilit kapalı gelir (<code>idle-delay=0</code>).</li>
+          <li>Ekran kararması ve kilit kapalı gelir (<code>idle-delay=0</code>); GDM giriş ekranı da boşta kararmaz.</li>
           <li>VM algılanınca <code>bananaos-vm-tweaks</code> animasyonları otomatik kapatır.</li>
           <li>ISO'da <code>dkms</code>, <code>linux-headers-amd64</code> ve <code>virtualbox-guest-additions-iso</code> hazır: <b>Aygıtlar → Konuk Eklentileri CD'sini Ekle</b> ile kurulabilir.</li>
           <li>VMware ve QEMU/SPICE konuk araçları da ISO'da kuruludur.</li>
@@ -527,11 +527,11 @@
       </details>
       <details>
         <summary>Sistem neden hızlı?</summary>
-        <p>Açılış ve günlük kullanım için zram (RAM içinde lz4 sıkıştırmalı takas), earlyoom (bellek darlığında donmayı önleme), preload ve irqbalance etkindir. ISO squashfs <code>zstd</code> ile sıkıştırılır, çekirdek <code>quiet splash nowatchdog loglevel=2 vt.global_cursor_default=0 udev.log_level=3 logo.nologo noautologin</code> parametreleriyle açılır; açılışta metin akması Plymouth temasıyla birlikte gizlenir, bekleme ve güncelleme zamanlayıcıları maskelenir. <code>bananaos-perf</code> ile durumu görebilirsin.</p>
+        <p>Açılış ve günlük kullanım için zram (RAM içinde lz4 sıkıştırmalı takas), earlyoom (bellek darlığında donmayı önleme), preload ve irqbalance etkindir. ISO squashfs <code>zstd</code> ile sıkıştırılır, çekirdek <code>quiet splash nowatchdog loglevel=2 vt.global_cursor_default=0 udev.log_level=3 logo.nologo noautologin consoleblank=0</code> parametreleriyle açılır; açılışta metin akması Plymouth temasıyla birlikte gizlenir, bekleme ve güncelleme zamanlayıcıları maskelenir. <code>bananaos-perf</code> ile durumu görebilirsin.</p>
       </details>
       <details>
         <summary>İlk açılışta ne oluyor? Canlı kullanıcı adı ve şifre ne?</summary>
-        <p>Otomatik giriş kapalıdır. İlk açılışta GDM geçici olarak hesap oluşturma oturumunu açar ve tam ekran bir ekranda kendi yerel hesabını oluşturursun; hesabını oluşturunca giriş ekranı gelir ve her açılışta kendi kullanıcınla giriş yaparsın. Acil durum / yedek giriş: kullanıcı adı <code>banana</code>, şifre <code>live</code>. Canlı oturumda oluşturduğun hesaplar RAM'de tutulur ve yeniden başlatınca kaybolur; kalıcı hesap için BananaOS'u diske kur.</p>
+        <p>Otomatik giriş kapalıdır. İlk açılışta GDM geçici olarak hesap oluşturma oturumunu açar ve tam ekran bir ekranda kendi yerel hesabını oluşturursun; hesabını oluşturunca sade giriş ekranı gelir. Giriş ekranında kişi listesi/avatar yoktur; kullanıcı adını ve parolanı yazarsın, ekran boşta kararmaz. Acil durum / yedek giriş: kullanıcı adı <code>banana</code>, şifre <code>live</code>. Canlı oturumda oluşturduğun hesaplar RAM'de tutulur ve yeniden başlatınca kaybolur; kalıcı hesap için BananaOS'u diske kur.</p>
       </details>
       <details>
         <summary>Sonradan yeni hesap nasıl eklerim?</summary>

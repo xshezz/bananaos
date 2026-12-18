@@ -185,7 +185,9 @@ Kurulumdan sonra pano paylaşımı, pencere yeniden boyutlandırma ve daha akıc
 VMware için `open-vm-tools-desktop`, QEMU/SPICE için `spice-vdagent` ve
 `qemu-guest-agent` ISO'da kuruludur.
 
-**Ekran kararması / kasma:** ISO'da `idle-delay=0` ve kilit kapalıdır. Sanal makine
+**Ekran kararması / kasma:** ISO'da `idle-delay=0` ve kilit kapalıdır; GDM giriş ekranı
+için de kararma/uyku kapatıldı (`/etc/gdm3/greeter.dconf-defaults` +
+`/etc/X11/xorg.conf.d/10-bananaos-no-blank.conf`, çekirdek `consoleblank=0`). Sanal makine
 algılanırsa `bananaos-vm-tweaks` oturum açılışında animasyonları da kapatır. Yine
 kararıyorsa uçbirimde:
 
@@ -211,10 +213,10 @@ sudo systemctl restart gdm.service
 | Gizlilik | `bananaos-privacy`: Tor ile IP maskeleme, `macchanger` ile MAC rastgeleleştirme, ufw, GNOME proxy (şifreli DNS için isteğe bağlı `stubby`) |
 | Arama | GNOME arama + prototipte Hızlı Arama |
 | Akıllı tahta | `bananaos-smartboard`: dokunmatik/akıllı tahta algılama, büyük arayüz, ekran klavyesi (GNOME OSK + Onboard), kalibrasyon, `xournalpp`, dokunmatik sürücüler |
-| Hız | `zram-tools` (lz4, %50 RAM), `earlyoom`, `preload`, `irqbalance`; squashfs `zstd`; `nowatchdog loglevel=2` ve sessiz açılış parametreleri (`vt.global_cursor_default=0`, `udev.log_level=3`, `logo.nologo`); gereksiz servis/timer maskeleri; sysctl/modprobe iyileştirmeleri |
+| Hız | `zram-tools` (lz4, %50 RAM), `earlyoom`, `preload`, `irqbalance`; squashfs `zstd`; `nowatchdog loglevel=2` ve sessiz açılış parametreleri (`vt.global_cursor_default=0`, `udev.log_level=3`, `logo.nologo`, `consoleblank=0`); gereksiz servis/timer maskeleri; sysctl/modprobe iyileştirmeleri |
 | Kurulum | **Calamares** + `calamares-settings-debian`, BananaOS markalaması |
 | Açılış ekranı | Plymouth `bananaos` teması (muz sarısı başlık + animasyon) |
-| Giriş ekranı | GDM: BananaOS logosu, duvar kağıdı, karşılama metni; otomatik giriş kapalı, her açılışta giriş ekranı gelir |
+| Giriş ekranı | GDM: sade **kullanıcı adı + parola** ekranı (kişi listesi/avatar yok), özel logo ve tema yok; otomatik giriş kapalı, her açılışta gelir ve boşta kararmaz |
 | Hesap / giriş | İlk açılışta tam ekran hesap oluşturma (`bananaos-accounts --first-boot`, `bananaos-setup` oturumu), sonrasında her açılışta GDM giriş ekranı. Masaüstünde **Hesaplar** uygulaması (`bananaos-accounts`) ve Ayarlar → Kullanıcılar ile yerel hesap oluşturma, parola değiştirme, silme; yönetici/standart seçimi (`bananaos-account-helper`, `bananaos-first-boot`) |
 | Karşılama | `bananaos-welcome` — GTK3 tabanlı ilk açılış + Hesaplar, kurulum, gizlilik ve güncelleme düğmeleri |
 | Dil | Türkçe varsayılan, `tr_TR.UTF-8`, Europe/Istanbul |
@@ -317,7 +319,10 @@ bananaos-shell-mode --status
 Görev çubuğu `dash-to-panel` + `arcmenu`; Dock `dash-to-dock` ile çalışır. İnce ayar için
 **Uzantı Ayarları** düğmesi veya GNOME Extension Manager kullanılır.
 
-**Hesaplar / giriş ekranı:** Canlı ISO `noautologin` ile açılır; otomatik giriş yoktur.
+**Hesaplar / giriş ekranı:** GDM giriş ekranı sadedir: kişi listesi/avatar, özel logo ve
+karşılama metni yoktur; yalnızca **kullanıcı adı** ve **parola** alanları gösterilir
+(`disable-user-list=true`). Giriş ekranı boşta kararmaz/uyumaz. Canlı ISO `noautologin` ile
+açılır; otomatik giriş yoktur.
 `bananaos-first-boot.service` açılışta GDM'den önce çalışır: canlı oturumda `banana` dışında
 gerçek kullanıcı yoksa GDM geçici olarak `banana` + `bananaos-setup` oturumuyla başlar ve
 tam ekran **hesap oluşturma** ekranı gelir. Hesap oluşturulunca `bananaos-account-helper
@@ -382,8 +387,9 @@ Apt güncelleme zamanlayıcılarını geri açmak isterseniz:
 
 - **Canlı oturum ilk sürümde GDM'de takıldı (düzeltildi):** `--apt-recommends false`
   nedeniyle `user-setup` paketi eksik kaldığı için canlı kullanıcı (`banana`) oluşmuyordu.
-  Paket listesine `user-setup`, `live-tools`, `xwayland` ve `xserver-xorg` eklendi; GDM
-  logosu 160 px'e küçültüldü. Kurulum ekranı (Calamares) ve disk kurulumu hâlâ bir VM'de
+  Paket listesine `user-setup`, `live-tools`, `xwayland` ve `xserver-xorg` eklendi. GDM
+  giriş ekranı sadeleştirildi: kişi listesi, özel logo/tema ve karşılama metni kaldırıldı;
+  boşta kararma/uyku kapatıldı. Kurulum ekranı (Calamares) ve disk kurulumu hâlâ bir VM'de
   doğrulanmayı bekliyor.
 - **Hesaplar ve ilk açılış (VM'de doğrulanmadı):** İlk açılışta GDM geçici olarak
   `banana` kullanıcısıyla `bananaos-setup` oturumuna girer ve tam ekran hesap oluşturma

@@ -135,9 +135,11 @@ SF Pro yerine Inter kullanılır: metrik olarak yakın, açık lisanslı ve Debi
 - Wi-Fi / Bluetooth / Yakın Paylaşım anahtarları, Odak, ekran ve ses kaydırıcıları.
 - Ekran kaydırıcısı duvar kağıdının parlaklığını gerçekten değiştirir (prototipte).
 
-### Kilit ekranı
-- Büyük saat, tarih, yuvarlak avatar, parola alanı.
-- Arka plan: bulanık duvar kağıdı + %42 karartma.
+### Kilit / giriş ekranı
+- Sade koyu cam kart: **Kullanıcı adı** ve **parola** olmak üzere yalnızca iki alan,
+  “Giriş Yap” düğmesi ve hata satırı. Saat, tarih, avatar ve süs öğeleri yok.
+- Boş alanla giriş engellenir; kullanıcı adı + parola girilince masaüstüne dönülür.
+- Arka plan: bulanık duvar kağıdı + %58 karartma.
 
 ## 7. Duvar kağıtları
 
@@ -171,6 +173,7 @@ Duvar kağıtları **SVG** olarak üretilir (ölçeklenebilir, küçük dosya) v
 | Sistem Ayarları | `gnome-control-center` + BananaOS görev çubuğu/Gizlilik girişleri |
 | Terminal | `gnome-terminal` + koyu profil |
 | Karşılama | `bananaos-welcome` (GTK3/PyGObject) |
+| Giriş ekranı | GDM sade giriş: kullanıcı adı + parola (`disable-user-list=true`), boşta kararma kapalı |
 | Kilit ekranı | GDM + GNOME ekran kilidi |
 | Hesaplar | `bananaos-accounts` (GTK3) + `bananaos-account-helper` (root JSON yardımcı) |
 | İlk açılış hesabı | GDM `bananaos-setup` oturumu → `bananaos-accounts --first-boot`, ardından giriş ekranı |

@@ -698,44 +698,58 @@ input[type="range"]::-webkit-slider-thumb {
 #lockscreen {
   position: fixed; inset: 0; z-index: 800;
   display: grid; place-items: center;
-  background: rgba(6, 10, 16, .42);
-  -webkit-backdrop-filter: blur(38px) saturate(140%);
-  backdrop-filter: blur(38px) saturate(140%);
+  padding: 20px;
+  background: rgba(6, 10, 16, .58);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  backdrop-filter: blur(24px) saturate(135%);
   animation: fade .3s ease;
 }
 #lockscreen[hidden] { display: none; }
-.lock-inner { text-align: center; color: #fff; text-shadow: 0 2px 16px rgba(0, 0, 0, .45); }
-.lock-clock { font-family: var(--font-display); font-size: 92px; font-weight: 600; letter-spacing: -3px; line-height: 1; }
-.lock-date { margin-top: 6px; font-size: 17px; opacity: .9; }
-.lock-avatar {
-  margin: 44px auto 10px;
-  width: 84px; height: 84px; border-radius: 50%;
-  display: grid; place-items: center; font-size: 40px;
-  background: linear-gradient(160deg, #ffe066, #f59e0b);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .5);
+.lock-card {
+  width: min(360px, 100%);
+  box-sizing: border-box;
+  padding: 28px 28px 26px;
+  border-radius: 18px;
+  background: rgba(24, 26, 32, .9);
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .12);
+  color: #fff;
+  text-align: left;
 }
-.lock-name { font-size: 14px; font-weight: 500; }
-.lock-field {
-  margin: 14px auto 0;
-  width: 230px;
-  display: flex; align-items: center; gap: 6px;
-  background: rgba(255, 255, 255, .18);
-  border: 1px solid rgba(255, 255, 255, .28);
-  border-radius: 99px;
-  padding: 4px 5px 4px 14px;
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+.lock-brand {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 20px;
+  font-family: var(--font-display);
+  font-size: 15px; font-weight: 600; letter-spacing: -.2px;
 }
-.lock-field input {
-  flex: 1; background: none; border: 0; outline: none; color: #fff;
-  font-size: 12.5px;
+.lock-brand img { width: 34px; height: 34px; display: block; }
+.lock-card h2 { margin: 0; font-family: var(--font-display); font-size: 23px; font-weight: 600; letter-spacing: -.4px; }
+.lock-sub { margin: 7px 0 20px; font-size: 12px; line-height: 1.5; color: rgba(255, 255, 255, .66); }
+.lock-label { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, .74); }
+.lock-input {
+  width: 100%; height: 42px; box-sizing: border-box;
+  margin-bottom: 14px; padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .08);
+  color: #fff; font: inherit; font-size: 13px;
+  outline: none;
+  transition: border-color .15s ease, background .15s ease;
 }
-.lock-field input::placeholder { color: rgba(255, 255, 255, .7); }
-.lock-field button {
-  width: 24px; height: 24px; border-radius: 50%;
-  background: #fff; color: #1d1d1f; font-weight: 700;
+.lock-input:focus { border-color: var(--accent); background: rgba(255, 255, 255, .12); }
+.lock-input::placeholder { color: rgba(255, 255, 255, .4); }
+.lock-error { margin: 0 0 12px; font-size: 11.5px; color: #ff9b9b; }
+.lock-error[hidden] { display: none; }
+.lock-submit {
+  width: 100%; height: 42px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font: inherit; font-size: 13px; font-weight: 700;
+  transition: filter .15s ease, transform .15s ease;
 }
-.lock-hint { margin-top: 12px; font-size: 11px; opacity: .6; }
+.lock-submit:hover { filter: brightness(1.06); }
+.lock-submit:active { transform: translateY(1px); }
 
 /* ==========================================================================
    Uygulama içi ortak bileşenler
@@ -994,7 +1008,6 @@ code { font-family: var(--mono); font-size: 10.5px; background: var(--field); pa
 .dock-item .app-icon > svg { filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .22)); }
 .spot-row .mini-icon > svg { border-radius: 7px; }
 .notif-icon img { width: 28px; height: 28px; display: block; }
-.lock-avatar img { width: 84px; height: 84px; display: block; border-radius: 50%; }
 .settings-nav .side-item { display: flex; align-items: center; gap: 7px; }
 .settings-nav .side-item svg { width: 15px; height: 15px; flex: 0 0 auto; opacity: .75; }
 .feat-item .fi {

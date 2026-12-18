@@ -199,13 +199,19 @@
 
 <!-- LOCK SCREEN -->
 <div id="lockscreen" hidden>
-  <div class="lock-inner">
-    <div class="lock-clock" id="lock-clock">21:34</div>
-    <div class="lock-date" id="lock-date">19 Kasım 2026, Perşembe</div>
-    <div class="lock-avatar"><img src="../branding/logo/bananaos-logo.svg" alt="BananaOS"></div>
-    <div class="lock-name">Banana Kullanıcısı</div>
-    <div class="lock-field"><input type="password" id="lock-pass" placeholder="Parola" autocomplete="off"><button id="lock-go">→</button></div>
-    <p class="lock-hint">Devam etmek için Enter'a bas</p>
+  <div class="lock-card" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <div class="lock-brand">
+      <img src="../branding/logo/bananaos-logo.svg" alt="">
+      <span>BananaOS</span>
+    </div>
+    <h2 id="lock-title">Giriş yap</h2>
+    <p class="lock-sub">Devam etmek için kullanıcı adını ve parolanı gir.</p>
+    <label class="lock-label" for="lock-user">Kullanıcı adı</label>
+    <input class="lock-input" id="lock-user" type="text" value="banana" autocomplete="username" spellcheck="false">
+    <label class="lock-label" for="lock-pass">Parola</label>
+    <input class="lock-input" id="lock-pass" type="password" placeholder="Parola" autocomplete="current-password">
+    <p class="lock-error" id="lock-error" hidden></p>
+    <button class="lock-submit" id="lock-go" type="button">Giriş Yap</button>
   </div>
 </div>
 

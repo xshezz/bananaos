@@ -1,21 +1,38 @@
-# BananaOS GDM (giriş ekranı) markalaması
-# Uygulama: dconf update / gdm yeniden başlatma (bkz. 0200-branding hook)
+# BananaOS — GDM giriş ekranı (sade)
+# Bu dosya /usr/share/gdm/dconf/90-debian-settings bağlantısı üzerinden GDM
+# tarafından okunur. Değişiklikten sonra: sudo systemctl restart gdm.service
+#
+# Amaç: kişi listesi/avatar ve özel tema olmadan, her açılışta çalışan
+# standart bir "kullanıcı adı + parola" giriş ekranı. Giriş ekranı boşta
+# kararmaz; böylece bir süre sonra siyah ekran görünmez.
 
 [org/gnome/login-screen]
-# 512 px logo GDM'de giriş alanını ekran dışına itiyordu; 160 px kullanılır.
-logo='/usr/share/pixmaps/bananaos-logo-gdm.png'
-banner-message-enable=true
-banner-message-text='BananaOS 1.0 — Debian tabanlı, macOS esintili'
-disable-user-list=false
+# Kullanıcı listesi yerine klasik kullanıcı adı alanı gösterilir; ardından
+# parola alanı gelir. Böylece hesaplar görünmese bile giriş yapılabilir.
+disable-user-list=true
+# Özel logo ve uzun karşılama metni yok: varsayılan, sade GDM görünümü.
+banner-message-enable=false
 
+# Giriş ekranını sistemdeki WhiteSur temasından bağımsız tut. WhiteSur-Dark
+# bazı sanal makine/sürücü birleşimlerinde GDM'yi bozabiliyor; Adwaita
+# GDM'nin kendi standart görünümüdür.
 [org/gnome/desktop/interface]
-gtk-theme='WhiteSur-Dark'
-icon-theme='Papirus-Dark'
-color-scheme='prefer-dark'
-font-name='Inter 11'
+gtk-theme='Adwaita'
+icon-theme='Adwaita'
+enable-animations=false
 
-[org/gnome/desktop/background]
-picture-uri='file:///usr/share/backgrounds/bananaos/bananaos-default.png'
-picture-uri-dark='file:///usr/share/backgrounds/bananaos/bananaos-default.png'
-picture-options='zoom'
-primary-color='#07131d'
+# Giriş ekranı boşta kararmasın, kilitlenmesin.
+[org/gnome/desktop/session]
+idle-delay=uint32 0
+
+[org/gnome/desktop/screensaver]
+idle-activation-enabled=false
+lock-enabled=false
+
+# Giriş ekranında ekranı kapatma/uyku/karartma yok.
+[org/gnome/settings-daemon/plugins/power]
+sleep-inactive-ac-type='nothing'
+sleep-inactive-ac-timeout=0
+sleep-inactive-battery-type='nothing'
+sleep-inactive-battery-timeout=0
+idle-dim=false
