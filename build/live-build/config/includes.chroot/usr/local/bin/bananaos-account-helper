@@ -290,23 +290,28 @@ def sync_accounts_service(username, is_admin):
 
 
 def schedule_lightdm_restart():
-    """LightDM'yi kısa bir gecikmeyle yeniden başlat (oturum kapanacağı için)."""
+    """LightDM'yi kısa bir gecikmeyle yeniden başlat (oturum kapanacağı için).
+
+    En az bir yöntem başlatıldıysa True, ikisi de başarısızsa False döner.
+    """
     unit = "bananaos-lightdm-restart-%d" % int(time.time())
     res = safe_command([
         "systemd-run", "--quiet", "--collect", "--on-active=1",
         "--unit=" + unit, "/bin/systemctl", "restart", "lightdm.service",
     ], timeout=30)
-    if res is None or res.returncode != 0:
-        try:
-            subprocess.Popen(
-                ["/bin/sh", "-c", "sleep 1; systemctl restart lightdm.service"],
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                start_new_session=True,
-            )
-        except OSError:
-            pass
+    if res is not None and res.returncode == 0:
+        return True
+    try:
+        subprocess.Popen(
+            ["/bin/sh", "-c", "sleep 1; systemctl restart lightdm.service"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        return True
+    except OSError:
+        return False
 
 
 # ── Komutlar ─────────────────────────────────────────────────
@@ -410,7 +415,13 @@ def cmd_delete(payload):
 
 def cmd_finish_first_boot(_payload):
     # LightDM otomatik girişini kapat (autologin-* satırlarını sil).
-    rewrite_lightdm_autologin()
+    # Bu adım başarısız olursa LightDM yeniden açılışta yine bananaos-setup
+    # oturumuna girer; başarılıymış gibi davranmak yerine hata bildir.
+    if not rewrite_lightdm_autologin():
+        raise HelperError(
+            "LightDM otomatik giriş ayarı güncellenemedi. "
+            "Lütfen tekrar dene; sorun sürerse bilgisayarı yeniden başlat."
+        )
     clean_banana_session_files()
 
     os.makedirs(STATE_DIR, exist_ok=True)
@@ -429,7 +440,11 @@ def cmd_finish_first_boot(_payload):
 
     # Yeni kullanıcı hesap listesinde hemen görünsün; LightDM giriş ekranına dön.
     safe_command(["systemctl", "try-restart", "accounts-daemon.service"], timeout=30)
-    schedule_lightdm_restart()
+    if not schedule_lightdm_restart():
+        raise HelperError(
+            "Hesap hazır ancak giriş ekranı yeniden başlatılamadı. "
+            "Bilgisayarı yeniden başlatırsan giriş ekranı gelir."
+        )
     emit(True)
 
 

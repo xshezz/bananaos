@@ -366,7 +366,10 @@ display-manager.service`) şu kararı verir:
   ve varsa `account-setup-done` silinir. LightDM `bananaos-setup` X oturumunu açar
   (`/usr/share/xsessions/bananaos-setup.desktop` → `bananaos-accounts --first-boot`):
   kapatılamayan tam ekran hesap oluşturma ekranı (ad soyad, kullanıcı adı, parola ×2,
-  hesap türü). **Hesabı Oluştur ve Devam Et** `bananaos-account-helper create` çağırır,
+  hesap türü). Pencere ekran boyutuna göre açılır; logo GdkPixbuf ile 72 piksele
+  ölçeklenir ve form küçük ekranlarda dikey kaydırılabilir (pencere yöneticisi olmayan
+  `bananaos-setup` oturumunda alt alanlara erişim için). **Hesabı Oluştur ve Devam Et**
+  `bananaos-account-helper create` çağırır,
   ardından `finish-first-boot` otomatik giriş satırlarını siler, `banana` oturum
   kayıtlarını temizler (RealName korunur), `/var/lib/bananaos/account-setup-done` ve
   `first-boot-done` işaretlerini yazar, `accounts-daemon.service` servisini tazeler ve

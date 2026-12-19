@@ -29,8 +29,9 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
+gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("Pango", "1.0")
-from gi.repository import Gdk, GLib, GObject, Gtk, Pango  # noqa: E402
+from gi.repository import Gdk, GdkPixbuf, GLib, GObject, Gtk, Pango  # noqa: E402
 
 APP_ID = "org.bananaos.Accounts"
 VERSION = "1.0"
@@ -74,7 +75,7 @@ window.accounts-window {
 }
 .hero-title {
     font-family: Inter, "Cantarell", sans-serif;
-    font-size: 34px;
+    font-size: 26px;
     font-weight: 800;
     color: #ffffff;
 }
@@ -170,7 +171,9 @@ window.accounts-window {
     font-weight: 600;
 }
 scrolledwindow.accounts-scroll,
-scrolledwindow.accounts-scroll viewport {
+scrolledwindow.accounts-scroll viewport,
+scrolledwindow.setup-scroll,
+scrolledwindow.setup-scroll viewport {
     background-color: transparent;
     border: none;
 }
@@ -280,6 +283,25 @@ def run_detached(cmd):
         subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except OSError:
         pass
+
+
+def logo_image(size):
+    """Logoyu istenen piksel boyutunda yükle.
+
+    Gtk.Image.new_from_file() SVG'yi 512×512 doğal boyutunda gösterir;
+    set_pixel_size() yalnızca adlandırılmış ikonlarda etkilidir. Bu yüzden
+    dosyayı GdkPixbuf ile ölçekleyip Gtk.Image'e veriyoruz.
+    """
+    try:
+        pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(LOGO, size, size, True)
+        return Gtk.Image.new_from_pixbuf(pixbuf)
+    except Exception:
+        image = Gtk.Image.new_from_file(LOGO)
+        try:
+            image.set_pixel_size(size)
+        except Exception:
+            pass
+        return image
 
 
 def _privileged_prefix():
@@ -424,6 +446,7 @@ def make_password_entry(placeholder):
     entry.set_visibility(False)
     entry.set_input_purpose(Gtk.InputPurpose.PASSWORD)
     entry.set_placeholder_text(placeholder)
+    entry.set_activates_default(True)
     entry.set_icon_from_icon_name(Gtk.EntryIconPosition.SECONDARY, "view-reveal-symbolic")
     entry.set_icon_tooltip_text(Gtk.EntryIconPosition.SECONDARY, "Parolayı göster / gizle")
 
@@ -710,8 +733,7 @@ class AccountsWindow(Gtk.Window):
         header.get_style_context().add_class("header")
         header.set_border_width(22)
 
-        logo = Gtk.Image.new_from_file(LOGO)
-        logo.set_pixel_size(60)
+        logo = logo_image(52)
         header.pack_start(logo, False, False, 0)
 
         htext = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
@@ -1065,9 +1087,11 @@ class FirstBootWindow(Gtk.Window):
         self._fullname = ""
 
         screen = Gdk.Screen.get_default()
-        sw = screen.get_width() if screen is not None else 1280
-        sh = screen.get_height() if screen is not None else 800
-        self.set_default_size(max(sw, 1024), max(sh, 700))
+        sw = screen.get_width() if screen is not None else 1024
+        sh = screen.get_height() if screen is not None else 768
+        # Ekran ne kadarsa pencere o kadar olsun; içerik sığmazsa aşağıdaki
+        # kaydırma alanı devreye girer. (1024×768'den küçük ekranlarda da açılır.)
+        self.set_default_size(sw, sh)
         self.move(0, 0)
 
         # İlk açılış ekranı kapatılamaz; hesap oluşturulunca LightDM yeniden başlar.
@@ -1077,14 +1101,28 @@ class FirstBootWindow(Gtk.Window):
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.add(outer)
 
-        wrap = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        # İçerik küçük ekranlarda taşarsa dikey kaydırma çubuğu çıksın;
+        # pencere yöneticisi olmayan bananaos-setup oturumunda da formun
+        # alt kısmına (parola, hesap türü, düğme) erişilebilsin.
+        scrolled = Gtk.ScrolledWindow()
+        scrolled.get_style_context().add_class("setup-scroll")
+        scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scrolled.set_shadow_type(Gtk.ShadowType.NONE)
+        scrolled.set_vexpand(True)
+        scrolled.set_hexpand(True)
+        outer.pack_start(scrolled, True, True, 0)
+
+        wrap = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         wrap.set_halign(Gtk.Align.CENTER)
         wrap.set_valign(Gtk.Align.CENTER)
-        wrap.set_size_request(640, -1)
-        outer.pack_start(wrap, True, True, 0)
+        wrap.set_margin_top(16)
+        wrap.set_margin_bottom(16)
+        wrap.set_margin_start(16)
+        wrap.set_margin_end(16)
+        wrap.set_size_request(600, -1)
+        scrolled.add(wrap)
 
-        logo = Gtk.Image.new_from_file(LOGO)
-        logo.set_pixel_size(88)
+        logo = logo_image(72)
         logo.set_halign(Gtk.Align.CENTER)
         wrap.pack_start(logo, False, False, 0)
 
@@ -1110,18 +1148,20 @@ class FirstBootWindow(Gtk.Window):
         wrap.pack_start(chip, False, False, 0)
 
         # ── form kartı ────────────────────────────────────
-        self.card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        self.card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self.card.get_style_context().add_class("card")
         self.card.get_style_context().add_class("setup-card")
-        self.card.set_border_width(22)
+        self.card.set_border_width(16)
 
         self.fullname_entry = Gtk.Entry()
         self.fullname_entry.set_placeholder_text("Örn. Ayşe Yılmaz")
         self.fullname_entry.set_input_purpose(Gtk.InputPurpose.NAME)
+        self.fullname_entry.set_activates_default(True)
         self.card.pack_start(make_field("Ad soyad", self.fullname_entry), False, False, 0)
 
         self.username_entry = Gtk.Entry()
         self.username_entry.set_placeholder_text("örn. ayse_yilmaz")
+        self.username_entry.set_activates_default(True)
         self.card.pack_start(
             make_field(
                 "Kullanıcı adı",
@@ -1171,8 +1211,10 @@ class FirstBootWindow(Gtk.Window):
         self.submit_btn.get_style_context().add_class("pill")
         self.submit_btn.get_style_context().add_class("primary")
         self.submit_btn.get_style_context().add_class("big")
-        self.submit_btn.set_size_request(-1, 44)
+        self.submit_btn.set_size_request(-1, 40)
+        self.submit_btn.set_can_default(True)
         self.submit_btn.connect("clicked", self._on_submit)
+        self.set_default(self.submit_btn)
         self.card.pack_start(self.submit_btn, False, False, 4)
         wrap.pack_start(self.card, False, False, 0)
 
@@ -1197,7 +1239,7 @@ class FirstBootWindow(Gtk.Window):
         # ── bilgi notları ─────────────────────────────────
         self.note_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         self.note_box.get_style_context().add_class("note")
-        self.note_box.set_border_width(14)
+        self.note_box.set_border_width(10)
         if LIVE:
             note1_text = (
                 "Canlı oturum notu: Oluşturduğun hesap, bilgisayarı yeniden başlatana kadar saklanır. "
