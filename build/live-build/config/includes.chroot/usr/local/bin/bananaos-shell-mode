@@ -29,7 +29,10 @@ GtkBaseWindow = Gtk.Window if Gtk is not None else object
 DTP = "dash-to-panel@jderose9.github.com"
 ARC = "arcmenu@arcmenu.com"
 D2D = "dash-to-dock@micxgx.gmail.com"
-APPIND = "appindicatorsupport@rgcjonas.gmail.com"
+# Debian'in gnome-shell-extension-appindicator paketinin kurduğu UUID.
+APPIND = "ubuntu-appindicators@ubuntu.com"
+# Eski sürümlerdeki yanlış UUID; etkin uzantı listesinden temizlenir.
+LEGACY_APPIND = "appindicatorsupport@rgcjonas.gmail.com"
 USERTHEME = "user-theme@gnome-shell-extensions.gcampax.github.com"
 
 DTP_SCHEMA = "org.gnome.shell.extensions.dash-to-panel"
@@ -104,7 +107,7 @@ def enabled_extensions():
 
 
 def apply_mode(mode):
-    exts = [e for e in enabled_extensions() if e not in (DTP, ARC, D2D)]
+    exts = [e for e in enabled_extensions() if e not in (DTP, ARC, D2D, LEGACY_APPIND)]
     if mode == "taskbar":
         exts += [DTP, ARC]
     elif mode == "dock":
@@ -152,7 +155,7 @@ def apply_size(size):
 
 def current_mode():
     exts = enabled_extensions()
-    return "taskbar" if DTP in exts else ("dock" if D2D in exts else "taskbar")
+    return "taskbar" if DTP in exts else "dock"
 
 
 class ShellWindow(GtkBaseWindow):

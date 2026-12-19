@@ -60,15 +60,21 @@ site/
   - `#iso-release` → `https://github.com/xshezz/bananaos/releases/latest`
 - **Telif temizliği:** sitede ve demo'da Apple'a ait simgeler (Finder, Safari, Photos,
   Launchpad renkli kareleri…) kullanılmaz; görünen adlar Gezgin, Uygulamalar, Hızlı Arama
-  ve Yakın Paylaşım'dır. Gerçek sistemde Papirus-Dark ikonları kullanılır.
-- **Hesaplar / giriş:** sitede canlı ilk açılış dahil her açılışta **temalı LightDM giriş
-  ekranı** (duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart; kullanıcı adı listesi —
-  canlıda `banana`, kurulu hesaplar, elle ad için “Diğer…” — parola alanı ve “Vazgeç” /
-  “Oturum aç” düğmeleri; avatar yok; muz sarısı vurgu ve koyu üst çubuk; boşta
-  kararma/uyku kapalı) ve masaüstündeki **Hesaplar** uygulaması anlatılır; zorunlu hesap
-  oluşturma ekranı yoktur. Canlı kullanıcı `banana` / `live` otomatik giriş değil,
-  yedek/acil durum girişidir; canlı oturumda oluşturulan hesaplar RAM'de tutulur ve
-  yeniden başlatınca kaybolur.
+  ve Yakın Paylaşım'dır. Gerçek sistemde Papirus-Dark ikonları kullanılır; WhiteSur
+  GTK/Shell teması GNOME simgesiyle (`-i gnome`) üretilir ve üst çubuk etkinlik simgesi
+  muz logosuyla değiştirilir. Varsayılan kabuk düzeni macOS tarzı **Dock**'tur
+  (`dash-to-dock`); Windows tarzı görev çubuğu `bananaos-shell-mode` ile seçilir.
+- **Hesaplar / giriş:** sitede canlı ISO'nun ilk açılışında **ilk açılışta tam ekran hesap
+  oluşturma** ekranı (`bananaos-setup` oturumu, `bananaos-accounts --first-boot`;
+  `bananaos-account-helper create` + `finish-first-boot`) anlatılır; hesap oluşturulunca
+  otomatik giriş kapanır ve **temalı LightDM giriş ekranı** gelir (duvar kağıdı üzerinde
+  koyu yarı saydam yuvarlak kart; kullanıcı adı listesi — oluşturulan hesaplar, yedek
+  kullanıcı `banana`, elle ad için “Diğer…” — parola alanı ve “Vazgeç” / “Oturum aç”
+  düğmeleri; avatar yok; muz sarısı vurgu ve koyu üst çubuk; boşta kararma/uyku kapalı).
+  Masaüstündeki **Hesaplar** uygulaması da anlatılır. Canlı kullanıcı `banana` / `live`
+  otomatik giriş değil, yedek/acil durum girişidir; canlı oturumda oluşturulan hesaplar
+  RAM'de tutulur ve yeniden başlatınca kaybolur. Metinlerde “her açılışta doğrudan
+  LightDM” ifadesi kullanılmaz (site testi bunu denetler).
 - **Akıllı tahta ve hız:** site metinlerinde `bananaos-smartboard` (dokunmatik algılama,
   ekran klavyesi, kalibrasyon) ve hız katmanı (zram, earlyoom, preload, irqbalance, zstd
   squashfs, servis maskeleri) anlatılır; ilgili ekran görüntüleri prototipten yenilenir.

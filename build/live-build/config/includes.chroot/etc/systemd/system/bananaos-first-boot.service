@@ -1,5 +1,5 @@
 [Unit]
-Description=BananaOS açılış hazırlığı (LightDM otomatik giriş düzenlemesi)
+Description=BananaOS ilk açılış ve giriş hazırlığı (hesap kurulumu / LightDM otomatik giriş düzenlemesi)
 ConditionPathExists=!/var/lib/bananaos/first-boot-done
 After=local-fs.target live-config.service nss-user-lookup.target
 Before=lightdm.service display-manager.service accounts-daemon.service

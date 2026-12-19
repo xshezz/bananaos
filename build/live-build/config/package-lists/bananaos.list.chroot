@@ -91,6 +91,8 @@ gnome-shell-extensions
 libglib2.0-bin
 sassc
 libglib2.0-dev-bin
+# xmllint: WhiteSur install.sh bağımlılık denetimi (0100-themes hook'u)
+libxml2-utils
 fonts-inter
 fonts-jetbrains-mono
 fonts-firacode

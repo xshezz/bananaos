@@ -1,31 +1,136 @@
 #!/bin/sh
 # BananaOS — macOS görünümlü tema katmanı (WhiteSur GTK/Shell)
-# İnternet erişimi gerekir; erişim yoksa zarifçe atlanır ve Adwaita kullanılır.
-# İkon teması: WhiteSur ikonları (Apple görselleri içerdiği için) KURULMAZ;
-# dağıtımla gelen özgür Papirus-Dark (papirus-icon-theme) kullanılır.
-set -e
+# ─────────────────────────────────────────────────────────────
+# WhiteSur GTK + GNOME Shell teması (vinceliuice/WhiteSur-gtk-theme,
+# 2026-09-10 etiketi) derleme sırasında kurulur. İnternet erişimi gerekir;
+# kurulum başarısız olursa derleme DURDURULUR (sessiz Adwaita fallback yok).
+#
+# Apple varlıkları kullanılmaz:
+#   - WhiteSur ikon teması (Apple simgeleri içerir) KURULMAZ; dağıtımla
+#     gelen özgür Papirus-Dark (papirus-icon-theme) kullanılır.
+#   - GNOME Shell için `-i gnome` seçilir (Apple logosu yerine GNOME simgesi
+#     üretilir); ardından dört varyantın üst çubuk simgesi BananaOS muz
+#     logosuyla değiştirilir.
+set -eu
 
 export DEBIAN_FRONTEND=noninteractive
 echo "──── BananaOS: tema kurulumu ────"
 
+# WhiteSur kurulumunun ihtiyaç duyduğu araçlar (paket listesinde kurulu).
+for tool in git sassc glib-compile-resources xmllint; do
+	if ! command -v "$tool" >/dev/null 2>&1; then
+		echo "HATA: tema kurulumu için gerekli araç eksik: $tool"
+		exit 1
+	fi
+done
+
 cd /tmp
-rm -rf WhiteSur-gtk-theme
+rm -rf WhiteSur-gtk-theme /tmp/whitesur-install.log
 
-# ── WhiteSur GTK + GNOME Shell teması ────────────────────────
-if git clone --depth=1 https://github.com/vinceliuice/WhiteSur-gtk-theme.git; then
-	cd WhiteSur-gtk-theme
-	chmod +x install.sh
-
-	# koyu + açık varyant, Monterey tarzı, yuvarlatılmış büyütülmüş pencereler
-	# not: -l (libadwaita) root ile çalıştırılmaz
-	./install.sh -d /usr/share/themes -t all -c light -c dark -m --round --shell -p 30 || \
-		./install.sh -d /usr/share/themes -t all -c light -c dark || \
-		./install.sh -d /usr/share/themes -t all || true
-
-	cd /tmp
-else
-	echo "UYARI: WhiteSur GTK indirilemedi, Adwaita kullanılacak."
+WHITESUR_TAG=2026-09-10
+WHITESUR_REPO=https://github.com/vinceliuice/WhiteSur-gtk-theme.git
+cloned=0
+attempt=1
+while [ "$attempt" -le 3 ]; do
+	if git clone --quiet --depth=1 --branch "$WHITESUR_TAG" "$WHITESUR_REPO" WhiteSur-gtk-theme; then
+		cloned=1
+		break
+	fi
+	rm -rf WhiteSur-gtk-theme
+	echo "UYARI: WhiteSur indirilemedi (deneme $attempt/3)"
+	attempt=$((attempt + 1))
+	sleep 3
+done
+if [ "$cloned" -ne 1 ]; then
+	echo "HATA: WhiteSur GTK indirilemedi; derleme durduruldu."
+	exit 1
 fi
+
+cd /tmp/WhiteSur-gtk-theme
+chmod +x install.sh
+
+# Neden bu komut:
+# - --silent-mode: etkileşimsiz kurulum. İçindeki check_param tüm must_*
+#   değerlerini "must" yapar; bu yüzden -c/--color gibi seçenekler birden
+#   fazla kez VERİLMEZ (aksi halde "Ambiguous '-c' option" hatası verir).
+#   Varsayılan colors=(Light Dark) ve opacities=(normal solid) istenen dört
+#   varyantı zaten üretir: WhiteSur-{Light,Dark}{,-solid}.
+# - SUDO_USER/USER/LOGNAME/HOME: WhiteSur lib-core.sh, MY_USERNAME'i
+#   SUDO_USER'den, MY_HOME'u getent passwd ile hesaplar. Derleme ortamında
+#   bu değişkenler boşken getent passwd "" sıfır dışı dönüp
+#   `set -Eeo pipefail` altında kurulumu sessizce sonlandırıyordu.
+# - -d /usr/share/themes: sistem geneli tema dizini (tüm kullanıcılar).
+# - -m --round: Monterey düzeni + yuvarlatılmış büyütülmüş pencereler.
+# - --shell -b default -i gnome -p 30: GNOME Shell teması; varsayılan
+#   bulanık arka plan (ImageMagick gerektirmez), GNOME simgesi (Apple logosu
+#   değil), %30 panel saydamlığı.
+# - -l (libadwaita) root ile kullanılmaz; gtk-4.0 dosyaları /etc/skel'e
+#   aşağıda ayrıca kopyalanır.
+set +e
+env SUDO_USER=root LOGNAME=root USER=root HOME=/root \
+	./install.sh --silent-mode -d /usr/share/themes -m --round \
+	--shell -b default -i gnome -p 30 > /tmp/whitesur-install.log 2>&1
+rc=$?
+set -e
+
+# Logdaki ANSI renk kodlarını ve satır sonu \r karakterlerini temizle.
+if [ -f /tmp/whitesur-install.log ]; then
+	sed -i 's/\x1b\[[0-9;]*[A-Za-z]//g; s/\r$//' /tmp/whitesur-install.log || true
+fi
+
+if [ "$rc" -ne 0 ]; then
+	echo "HATA: WhiteSur kurulumu başarısız oldu (çıkış kodu $rc). Son 80 satır:"
+	tail -n 80 /tmp/whitesur-install.log || true
+	rm -rf /tmp/WhiteSur-gtk-theme
+	exit 1
+fi
+
+# Kurulumun gerçekten dört varyantı ürettiğini doğrula; eksik dosya varsa
+# sessizce devam etme, derlemeyi durdur.
+THEMES="WhiteSur-Dark WhiteSur-Light WhiteSur-Dark-solid WhiteSur-Light-solid"
+missing=0
+for theme in $THEMES; do
+	for file in gtk-3.0/gtk.css gtk-4.0/gtk.css gnome-shell/gnome-shell.css; do
+		if [ ! -s "/usr/share/themes/$theme/$file" ]; then
+			echo "HATA: beklenen tema dosyası yok: /usr/share/themes/$theme/$file"
+			missing=1
+		fi
+	done
+done
+if [ "$missing" -ne 0 ]; then
+	echo "WhiteSur kurulum logu (son 80 satır):"
+	tail -n 80 /tmp/whitesur-install.log || true
+	rm -rf /tmp/WhiteSur-gtk-theme
+	exit 1
+fi
+echo "WhiteSur tema varyantları doğrulandı: $THEMES"
+grep -E 'Color variants|Opacity variants|Done!' /tmp/whitesur-install.log 2>/dev/null | head -n 6 || true
+
+# install.sh her durumda gnome-theme-switcher uygulamasını kurar; BananaOS'ta
+# tema seçimi dconf ile yapıldığı için bu yardımcı istenmez.
+rm -f /usr/bin/gnome-theme-switcher \
+	/usr/share/applications/org.gnome.GTK4ThemeSwitcher.desktop
+
+# Üst çubuktaki etkinlik simgesi: GNOME logosu yerine muz logosu.
+if [ -s /usr/share/pixmaps/bananaos-logo.svg ]; then
+	for theme in $THEMES; do
+		assets="/usr/share/themes/$theme/gnome-shell/assets"
+		cp -f /usr/share/pixmaps/bananaos-logo.svg "$assets/activities.svg"
+		cp -f /usr/share/pixmaps/bananaos-logo.svg "$assets/activities-white.svg"
+	done
+else
+	echo "HATA: /usr/share/pixmaps/bananaos-logo.svg bulunamadı."
+	rm -rf /tmp/WhiteSur-gtk-theme
+	exit 1
+fi
+
+# ── libadwaita (GTK 4) varsayılanları ────────────────────────
+# Yeni hesaplar (ve canlı banana kullanıcısı, ev dizinini /etc/skel'den
+# aldığı için) WhiteSur-Dark gtk-4.0 dosyalarını ~/.config/gtk-4.0 içinde
+# bulur; libadwaita uygulamaları da macOS görünümünü alır.
+rm -rf /etc/skel/.config/gtk-4.0
+mkdir -p /etc/skel/.config/gtk-4.0
+cp -a /usr/share/themes/WhiteSur-Dark/gtk-4.0/. /etc/skel/.config/gtk-4.0/
 
 # ── İkon teması ──────────────────────────────────────────────
 # WhiteSur-icon-theme kurulmaz: içinde Apple'a ait Finder/Safari/Photos gibi
@@ -68,5 +173,5 @@ EOF
 
 fc-cache -f >/dev/null 2>&1 || true
 
-rm -rf /tmp/WhiteSur-gtk-theme
+rm -rf /tmp/WhiteSur-gtk-theme /tmp/whitesur-install.log
 echo "──── BananaOS: tema katmanı tamam ────"

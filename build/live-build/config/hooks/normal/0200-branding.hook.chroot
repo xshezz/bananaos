@@ -9,12 +9,19 @@ THEME="WhiteSur-Dark"
 ICONS="Papirus-Dark"
 SHELL_THEME="WhiteSur-Dark"
 
-# Tema bulunamazsa güvenli varsayılanlara düş
+# Tema bulunamazsa güvenli varsayılanlara düş (0100-themes hook'u WhiteSur
+# kurulamazsa derlemeyi zaten durdurur; bu yalnızca emniyet ağıdır).
 if [ ! -d /usr/share/themes/WhiteSur-Dark ]; then
 	echo "WhiteSur teması yok → Adwaita"
 	THEME="Adwaita"
 	SHELL_THEME=""
-	sed -i "s#'user-theme@gnome-shell-extensions.gcampax.github.com', ##" "$DCONF" || true
+	# user-theme UUID'sini listeden konumundan bağımsız güvenle kaldır.
+	sed -i \
+		-e "s#'user-theme@gnome-shell-extensions.gcampax.github.com', ##" \
+		-e "s#, 'user-theme@gnome-shell-extensions.gcampax.github.com'##" \
+		-e "s#'user-theme@gnome-shell-extensions.gcampax.github.com'##" \
+		"$DCONF" || true
+	sed -i "/^\[org\/gnome\/shell\/extensions\/user-theme\]/,/^$/ s/^name=.*/name=''/" "$DCONF" || true
 fi
 if [ ! -d /usr/share/icons/Papirus-Dark ]; then
 	echo "Papirus-Dark ikonları yok → Papirus / Adwaita"
