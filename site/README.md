@@ -61,13 +61,13 @@ site/
 - **Telif temizliği:** sitede ve demo'da Apple'a ait simgeler (Finder, Safari, Photos,
   Launchpad renkli kareleri…) kullanılmaz; görünen adlar Gezgin, Uygulamalar, Hızlı Arama
   ve Yakın Paylaşım'dır. Gerçek sistemde Papirus-Dark ikonları kullanılır.
-- **Hesaplar / giriş:** sitede ilk açılışta tam ekran hesap oluşturma ekranı, sonraki
-  açılışlarda **temalı LightDM giriş ekranı** (duvar kağıdı üzerinde koyu yarı saydam
-  yuvarlak kart; yalnızca kullanıcı adı + parola alanları ile “Vazgeç” / “Oturum aç”;
-  kişi listesi ve avatar yok; muz sarısı vurgu ve koyu üst çubuk; boşta kararma/uyku kapalı)
-  ve masaüstündeki **Hesaplar** uygulaması anlatılır. Canlı kullanıcı `banana` / `live`
-  artık otomatik giriş değil, yedek/acil durum girişidir; canlı oturumda oluşturulan
-  hesaplar RAM'de tutulur ve yeniden başlatınca kaybolur.
+- **Hesaplar / giriş:** sitede canlı ilk açılış dahil her açılışta **temalı LightDM giriş
+  ekranı** (duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart; yalnızca kullanıcı adı +
+  parola alanları ile “Vazgeç” / “Oturum aç”; kişi listesi ve avatar yok; muz sarısı vurgu ve
+  koyu üst çubuk; boşta kararma/uyku kapalı) ve masaüstündeki **Hesaplar** uygulaması
+  anlatılır; zorunlu hesap oluşturma ekranı yoktur. Canlı kullanıcı `banana` / `live`
+  otomatik giriş değil, yedek/acil durum girişidir; canlı oturumda oluşturulan hesaplar
+  RAM'de tutulur ve yeniden başlatınca kaybolur.
 - **Akıllı tahta ve hız:** site metinlerinde `bananaos-smartboard` (dokunmatik algılama,
   ekran klavyesi, kalibrasyon) ve hız katmanı (zram, earlyoom, preload, irqbalance, zstd
   squashfs, servis maskeleri) anlatılır; ilgili ekran görüntüleri prototipten yenilenir.

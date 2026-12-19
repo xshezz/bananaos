@@ -289,17 +289,16 @@ VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açı
 | `config/includes.chroot/usr/local/bin/bananaos-privacy` | IP/MAC maskeleme ve güvenlik |
 | `config/includes.chroot/usr/local/bin/bananaos-smartboard` | Akıllı tahta algılama ve dokunmatik mod |
 | `config/includes.chroot/usr/local/bin/bananaos-perf` | Hız/başarım durum özeti (salt okunur) |
-| `config/includes.chroot/usr/local/bin/bananaos-accounts` | Hesaplar uygulaması; `--first-boot` ile tam ekran hesap oluşturma |
-| `config/includes.chroot/usr/local/bin/bananaos-account-helper` | Root yardımcı: `create`, `passwd`, `delete`, `finish-first-boot`, `ping` (JSON stdin/stdout) |
-| `config/includes.chroot/usr/local/bin/bananaos-first-boot` | İlk açılış hazırlığı: `/etc/lightdm/lightdm.conf` içindeki autologin anahtarları (canlı kurulum oturumu / normal giriş, kurulu sistemde Calamares tercihini korur) |
+| `config/includes.chroot/usr/local/bin/bananaos-accounts` | Masaüstü **Hesaplar** uygulaması: yerel hesap oluşturma, parola değiştirme, silme |
+| `config/includes.chroot/usr/local/bin/bananaos-account-helper` | Root yardımcı: `create`, `passwd`, `delete`, `ping` (JSON stdin/stdout) |
+| `config/includes.chroot/usr/local/bin/bananaos-first-boot` | Açılış hazırlığı: `/etc/lightdm/lightdm.conf` içindeki autologin anahtarlarını düzenler (canlıda her zaman kapatır → giriş ekranı; kurulu sistemde Calamares'in gerçek kullanıcı tercihini korur), eski `bananaos-setup` kalıntılarını temizler |
 | `config/includes.chroot/etc/lightdm/lightdm.conf.d/50-bananaos.conf` | LightDM temel ayarları: `greeter-session=lightdm-gtk-greeter`, `user-session=gnome-xorg`, `greeter-hide-users=true`, misafir kapalı, `logind-check-graphical=false`, `xserver-command=X -s 0 -dpms` |
 | `config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf` | Greeter: `BananaOS-Login` teması, duvar kağıdı, `hide-user-image=true`, üst çubuk göstergeleri (host, saat, dil, erişilebilirlik, güç) |
 | `config/includes.chroot/usr/share/themes/BananaOS-Login/gtk-3.0/gtk.css` | Greeter teması: koyu yarı saydam yuvarlak kart, yalnızca kullanıcı adı + parola alanları, “Vazgeç” / “Oturum aç”, muz sarısı üst çubuk |
 | `config/includes.chroot/etc/calamares/modules/displaymanager.conf` | Calamares yalnızca LightDM'yi yapılandırır (`lightdm.conf` içindeki `user-session` / `greeter-session` / `autologin-user` satırlarını günceller; gdm3'e dokunmaz) |
 | `config/includes.chroot/etc/X11/xorg.conf.d/10-bananaos-no-blank.conf` | Xorg DPMS/ekran kararması kapalı (LightDM giriş ekranı dahil) |
-| `config/includes.chroot/etc/systemd/system/bananaos-first-boot.service` + `*.service.d/` | İlk açılış servisi ve LightDM/display-manager/AccountsService sıralama drop-in'leri |
+| `config/includes.chroot/etc/systemd/system/bananaos-first-boot.service` + `*.service.d/` | Açılış hazırlığı servisi ve LightDM/display-manager/AccountsService sıralama drop-in'leri |
 | `config/includes.chroot/etc/gdm3/daemon.conf` + `greeter.dconf-defaults` | gdm3 kurulu ama **etkin değil** (0200 hook'u gdm'yi devre dışı bırakır, `display-manager.service` → LightDM); bu dosyalar kullanılmaz |
-| `config/includes.chroot/usr/share/xsessions/bananaos-setup.desktop` | İlk açılış `bananaos-setup` X oturumu (`bananaos-accounts --first-boot`) |
 | `config/includes.chroot/usr/share/applications/bananaos-accounts.desktop` | Masaüstü **Hesaplar** kısayolu (favorilerde) |
 | `config/includes.chroot/etc/default/zramswap` | zram algoritması ve boyutu |
 | `config/includes.chroot/etc/default/earlyoom` | Bellek darlığı koruması |
@@ -342,29 +341,31 @@ etmesini engeller. Görüntü yöneticisi **LightDM**'dir: `config/package-lists
 çevirir ve `/etc/X11/default-display-manager` dosyasına `/usr/sbin/lightdm` yazar. `gnome-core`
 bağımlılığı olarak gelen `gdm3` paketi kurulu kalır ama çalışmaz. Debian'ın `lightdm`
 paketi `/etc/lightdm/lightdm.conf` dosyasını gönderir (tüm anahtarları yorumludur,
-`[Seat:*]` bölümü dosyanın ortasındadır); `bananaos-first-boot` ve
-`bananaos-account-helper` autologin anahtarlarını bu dosyanın `[Seat:*]` bölümüne yazar,
-dosya yoksa oluşturur. Temel ayarlar `/etc/lightdm/lightdm.conf.d/50-bananaos.conf`
-drop-in'indedir (LightDM önce `.conf.d` dosyalarını, **en son** `/etc/lightdm/lightdm.conf`
-dosyasını okur; bu yüzden ana dosyadaki bir anahtar drop-in'deki aynı anahtarı ezer).
-Açılışta LightDM'den önce çalışan `bananaos-first-boot.service`
-(`bananaos-first-boot`, `Before=lightdm.service display-manager.service`) şu kararı verir:
+`[Seat:*]` bölümü dosyanın ortasındadır); `bananaos-first-boot` autologin anahtarlarını bu
+dosyanın `[Seat:*]` bölümünde düzenler, dosya yoksa oluşturur. Temel ayarlar
+`/etc/lightdm/lightdm.conf.d/50-bananaos.conf` drop-in'indedir (LightDM önce `.conf.d`
+dosyalarını, **en son** `/etc/lightdm/lightdm.conf` dosyasını okur; bu yüzden ana dosyadaki
+bir anahtar drop-in'deki aynı anahtarı ezer). Açılışta LightDM'den önce çalışan
+`bananaos-first-boot.service` (`bananaos-first-boot`, `Before=lightdm.service
+display-manager.service`) şu kararı verir:
 
-- **Canlı oturum (`boot=live`), `banana` dışında gerçek kullanıcı yok ve
-  `account-setup-done` yok:** `/etc/lightdm/lightdm.conf` içine `[Seat:*]` altında geçici
-  olarak `autologin-user=banana`, `autologin-user-timeout=0`,
-  `autologin-session=bananaos-setup` yazılır; `banana` kullanıcısının AccountsService
-  kaydına ve `~/.dmrc` dosyasına da yedek olarak `bananaos-setup` oturumu işlenir. LightDM
-  bu oturumda `/usr/share/xsessions/bananaos-setup.desktop` üzerinden
-  `bananaos-accounts --first-boot` uygulamasını tam ekran açar. Hesap oluşturulunca
-  `bananaos-account-helper finish-first-boot` otomatik giriş satırlarını siler, geçici
-  oturum kayıtlarını temizler, `account-setup-done` + `first-boot-done` yazıp
-  `accounts-daemon.service` ve `lightdm.service` servislerini yeniden başlatır; giriş ekranı
-  gelir.
-- **Hesap kurulumu tamamlanmış canlı oturum, canlıda gerçek kullanıcı var ya da kurulu
-  sistem:** otomatik giriş kapatılır (kurulu sistemde Calamares'te `banana` dışındaki bir
-  kullanıcı için seçilmiş `autologin-user=<kullanıcı>` korunur; `autologin-user-timeout` /
-  `autologin-session` satırları temizlenir) ve normal LightDM giriş ekranı gösterilir.
+- **Canlı oturum (`boot=live`):** `/etc/lightdm/lightdm.conf` içindeki etkin
+  `autologin-user`, `autologin-user-timeout` ve `autologin-session` satırları silinir.
+  Zorunlu ilk açılış hesap oluşturma ekranı / `bananaos-setup` oturumu yoktur; canlı ilk
+  açılış dahil her açılışta doğrudan LightDM giriş ekranı gelir. Canlı oturuma giriş
+  ekranında `banana` / `live` ile girilir; yeni hesaplar masaüstündeki **Hesaplar**
+  uygulamasından oluşturulur.
+- **Kurulu sistem (`boot=live` yok):** Calamares'te `banana` dışındaki gerçek bir kullanıcı
+  için seçilmiş `autologin-user=<kullanıcı>` korunur (`autologin-user-timeout` /
+  `autologin-session` satırları temizlenir). Etkin bir otomatik giriş yoksa ana dosyadaki
+  otomatik giriş satırları temizlenir ve normal LightDM giriş ekranı gösterilir.
+- **Eski sürüm kalıntıları:** `/var/lib/AccountsService/users/banana` içindeki `XSession`,
+  `Session`, `SessionType` anahtarları, `~/.dmrc` içindeki `Session=bananaos-setup` satırı
+  (dosya silinir) ve `/run/bananaos/account-setup-pending` işareti kaldırılır.
+
+Her iki durumda da `bananaos-first-boot` `/var/lib/bananaos/first-boot-done` işaretini
+yazar. Canlı oturumda `/var/lib/bananaos` RAM üzerindeki overlay'de olduğu için işaret her
+açılışta yoktur; servis canlıda her açılışta çalışır ve otomatik girişi yine temizler.
 
 **Kurulu sistemde Calamares (`displaymanager` modülü):** Calamares'in Debian'daki
 `DMlightdm` uygulaması `/etc/lightdm/lightdm.conf` içine `sed` ile `user-session=gnome` ve
@@ -495,11 +496,12 @@ readlink -f /usr/share/xgreeters/lightdm-gtk-greeter.desktop
 ile LightDM'yi seçin. `lightdm-gtk-greeter` paketi kurulu değilse giriş ekranı açılmaz:
 `dpkg -l lightdm lightdm-gtk-greeter`.
 
-İlk açılışta LightDM doğrudan giriş ekranı yerine `bananaos-setup` oturumunda tam ekran
-hesap oluşturma ekranını açar (`bananaos-first-boot.service` →
-`bananaos-accounts --first-boot`). Hesap oluşturulduktan sonra otomatik giriş kapanır ve
-sonraki açılışlarda LightDM giriş ekranı gelir. Kurulu sistemde Calamares'in oluşturduğu
-kullanıcı geçerlidir.
+Zorunlu bir ilk açılış hesap oluşturma ekranı yoktur: canlı ilk açılış dahil her açılışta
+doğrudan LightDM giriş ekranı gelir (kullanıcı adı + parola). Eski bir ISO'dan kalma
+`bananaos-setup` oturumu açılıyorsa `bananaos-first-boot.service`'in çalıştığını doğrula
+(`systemctl status bananaos-first-boot.service`); betik `/etc/lightdm/lightdm.conf` içindeki
+otomatik giriş satırlarını temizler ve eski oturum kayıtlarını kaldırır. Kurulu sistemde
+Calamares'in oluşturduğu kullanıcı geçerlidir.
 
 Canlı kullanıcı: **`banana` / `live`** (yalnızca canlı oturumda, acil durum / yedek giriş;
 giriş ekranında kullanıcı adı alanına `banana`, parola alanına `live` yazılır). Canlı

@@ -3,7 +3,7 @@
 """
 BananaOS Hoş Geldiniz
 ─────────────────────
-İlk açılışta çalışan küçük bir GTK3 uygulaması: sürüm bilgisi,
+Oturum açılışında çalışan küçük bir GTK3 uygulaması: sürüm bilgisi,
 hızlı başlangıç düğmeleri ve kısayol ipuçları.
 
 Kullanım:

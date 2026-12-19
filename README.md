@@ -9,8 +9,8 @@ BananaOS; Debian'ın sağlamlığını, macOS'un sakin ve tanıdık masaüstü d
 üstte yarı saydam menü çubuğu, macOS tarzı pencereler, solda trafik ışıkları, muz sarısı
 bir kimlik — ve istersen Windows tarzı, özelleştirilebilir bir alt görev çubuğu.
 Ayrıca GitHub Releases tabanlı güncelleme bildirimi, IP/MAC maskeleme merkezi,
-**akıllı tahta (dokunmatik) modu**, ilk açılışta tam ekran hesap oluşturma, her açılışta
-temalı LightDM giriş ekranı ve yerel hesap yönetimi (`bananaos-accounts`), açılışı hızlandıran
+**akıllı tahta (dokunmatik) modu**, her açılışta temalı LightDM giriş ekranı ve masaüstünden
+yerel hesap yönetimi (`bananaos-accounts`), açılışı hızlandıran
 zram/earlyoom/preload katmanı içerir. Apple'a ait logo, simge, yazı tipi veya duvar kağıdı kullanılmaz.
 
 <p align="center">
@@ -141,7 +141,7 @@ Hazır derlenmiş ISO (Actions run `50396301221`, `main` @ `fa21c6e`):
 |---|---|
 | Dosya | `dist/bananaos-amd64.hybrid.iso` (3.402.448.896 bayt ≈ 3,17 GiB; artefakt zip'i ≈ 3,38 GB) |
 | SHA-256 | `f8a9fac3854657189b499fc5e709064196b5c6b087677f440615412a2c6aba0c` |
-| Canlı kullanıcı | `banana` / `live` (yedek/acil durum girişi; ilk açılışta tam ekran hesap oluşturma ekranı gelir) |
+| Canlı kullanıcı | `banana` / `live` (LightDM giriş ekranında kullanıcı adı + parola; yedek/acil durum girişi) |
 
 ### USB'ye yazma
 
@@ -220,8 +220,8 @@ sudo systemctl restart lightdm.service
 | Kurulum | **Calamares** + `calamares-settings-debian`, BananaOS markalaması |
 | Açılış ekranı | Plymouth `bananaos` teması (muz sarısı başlık + animasyon) |
 | Giriş ekranı | **LightDM + lightdm-gtk-greeter** (`BananaOS-Login` teması): duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart, içinde yalnızca **kullanıcı adı + parola** alanları ve “Vazgeç” / “Oturum aç” düğmeleri (kişi listesi ve avatar yok). Üstte koyu yarı saydam çubuk: solda muz sarısı `bananaos`, ortada saat, sağda dil / erişilebilirlik / güç. Muz sarısı vurgu; otomatik giriş kapalı, her açılışta gelir ve boşta kararmaz |
-| Hesap / giriş | İlk açılışta tam ekran hesap oluşturma (`bananaos-accounts --first-boot`, `bananaos-setup` oturumu), sonrasında her açılışta LightDM giriş ekranı. Masaüstünde **Hesaplar** uygulaması (`bananaos-accounts`) ve Ayarlar → Kullanıcılar ile yerel hesap oluşturma, parola değiştirme, silme; yönetici/standart seçimi (`bananaos-account-helper`, `bananaos-first-boot`) |
-| Karşılama | `bananaos-welcome` — GTK3 tabanlı ilk açılış + Hesaplar, kurulum, gizlilik ve güncelleme düğmeleri |
+| Hesap / giriş | Canlı ilk açılış dahil her açılışta LightDM giriş ekranı (kullanıcı adı + parola; zorunlu hesap oluşturma ekranı yok). Masaüstünde **Hesaplar** uygulaması (`bananaos-accounts`) ve Ayarlar → Kullanıcılar ile yerel hesap oluşturma, parola değiştirme, silme; yönetici/standart seçimi (`bananaos-account-helper`, `bananaos-first-boot`) |
+| Karşılama | `bananaos-welcome` — GTK3 tabanlı karşılama penceresi; Hesaplar, kurulum, gizlilik ve güncelleme düğmeleri |
 | Dil | Türkçe varsayılan, `tr_TR.UTF-8`, Europe/Istanbul |
 | Yazı tipleri | Inter (arayüz), JetBrains Mono (kod), Noto Color Emoji |
 | Vurgu rengi | Muz sarısı `#F0B429` / `#FFD60A` |
@@ -287,7 +287,7 @@ BananaOS/
 │               ├── etc/gdm3/        # gdm3 kurulu ama etkin değil (kullanılmaz)
 │               ├── etc/systemd/system/  # bananaos-first-boot.service + lightdm/AccountsService drop-in'leri
 │               ├── usr/local/bin/   # welcome, accounts, account-helper, first-boot, updater, privacy, shell-mode, smartboard, perf
-│               └── usr/share/       # ikonlar, duvar kağıtları, .desktop, xsessions/bananaos-setup.desktop, themes/BananaOS-Login
+│               └── usr/share/       # ikonlar, duvar kağıtları, .desktop, themes/BananaOS-Login
 ├── docs/
 │   ├── BUILD.md             # derleme kılavuzu
 │   ├── DESIGN.md            # tasarım sistemi
@@ -335,20 +335,22 @@ kararmaz/uyumaz (`xserver-command=X -s 0 -dpms`). Temel ayarlar
 `/etc/lightdm/lightdm-gtk-greeter.conf` ve
 `/usr/share/themes/BananaOS-Login/gtk-3.0/gtk.css` dosyalarındadır. `gdm3` paketi
 `gnome-core` bağımlılığı olarak kurulu kalır ama etkin değildir.
-`bananaos-first-boot.service` açılışta LightDM'den önce çalışır: canlı oturumda `banana`
-dışında gerçek kullanıcı yoksa `/etc/lightdm/lightdm.conf` içine geçici olarak
-`autologin-user=banana` + `autologin-session=bananaos-setup` yazılır ve tam ekran **hesap
-oluşturma** ekranı gelir. Hesap oluşturulunca `bananaos-account-helper finish-first-boot`
-otomatik giriş satırlarını siler, geçici oturum kayıtlarını temizler ve LightDM'yi yeniden
-başlatıp giriş ekranına geçer. Sonraki açılışlarda ve kurulu sistemde doğrudan LightDM
-giriş ekranı gelir (Calamares'te seçilen otomatik giriş korunur). Masaüstünde **Hesaplar**
+`bananaos-first-boot.service` açılışta LightDM'den önce çalışır ve
+`/etc/lightdm/lightdm.conf` içindeki otomatik giriş anahtarlarını düzenler: **canlı
+oturumda** `autologin-user`, `autologin-user-timeout` ve `autologin-session` satırları her
+zaman silinir; böylece canlı ilk açılış dahil her açılışta doğrudan LightDM giriş ekranı
+gelir (zorunlu hesap oluşturma ekranı / `bananaos-setup` oturumu yoktur). **Kurulu
+sistemde** Calamares'te gerçek bir kullanıcı için seçilmiş otomatik giriş
+(`autologin-user=<kullanıcı>`) korunur; etkin bir tercih yoksa otomatik giriş kapatılır ve
+normal giriş ekranı gelir. Eski sürümlerden kalan `bananaos-setup` oturum kayıtları
+(AccountsService, `~/.dmrc`, bekleyen kurulum işareti) temizlenir. Canlı oturumun
+yedek/acil girişi giriş ekranında **`banana` / `live`** ile yapılır. Masaüstünde **Hesaplar**
 uygulaması (`bananaos-accounts`) ya da **Ayarlar → Kullanıcılar** ile yeni yerel hesap
 açabilir, parola değiştirebilir, hesap silebilirsin:
 
 ```bash
 bananaos-accounts                         # Hesaplar penceresi (sudo -n ya da pkexec ile yetki)
-bananaos-accounts --first-boot            # ilk açılış tam ekran kurulumu (LightDM otomatik girişi çağırır)
-sudo bananaos-account-helper ping         # yardımcı komutlar: create | passwd | delete | finish-first-boot | ping (JSON stdin'den)
+sudo bananaos-account-helper ping         # yardımcı komutlar: create | passwd | delete | ping (JSON stdin'den)
 ```
 
 Yardımcı JSON'u stdin'den okur, tek satır JSON döndürür. Yerel hesap oluşturma
@@ -409,14 +411,13 @@ Apt güncelleme zamanlayıcılarını geri açmak isterseniz:
   kaldığı için canlı kullanıcı (`banana`) oluşmuyordu; paket listesine `user-setup`,
   `live-tools`, `xwayland` ve `xserver-xorg` eklendi. Kurulum ekranı (Calamares) ve disk
   kurulumu hâlâ bir VM'de doğrulanmayı bekliyor.
-- **Hesaplar ve ilk açılış (VM'de doğrulanmadı):** İlk açılışta LightDM geçici olarak
-  `banana` kullanıcısıyla `bananaos-setup` oturumuna girer ve tam ekran hesap oluşturma
-  ekranını açar; hesap oluşturulunca otomatik giriş kapanır ve giriş ekranı gelir. Bu akış
-  ve `bananaos-accounts` arayüzü yeni ISO'da henüz bir sanal makinede denenmedi. Canlı
+- **Hesaplar ve giriş ekranı (VM'de doğrulanmadı):** Canlı ilk açılış dahil her açılışta
+  doğrudan LightDM giriş ekranı gelir (kullanıcı adı + parola); zorunlu hesap oluşturma
+  ekranı yoktur. Yedek/acil durum girişi: `banana` / `live`. Yeni yerel hesaplar
+  masaüstündeki **Hesaplar** uygulamasından (`bananaos-accounts`) oluşturulur. Bu akış ve
+  `bananaos-accounts` arayüzü yeni ISO'da henüz bir sanal makinede denenmedi. Canlı
   oturumda oluşturulan hesaplar RAM üzerindeki overlay'de tutulur, yeniden başlatınca
   kaybolur; kalıcı hesap için BananaOS'u diske kurun (Calamares kullanıcıyı diske yazar).
-  Acil durum / yedek giriş: `banana` / `live` (giriş ekranında kullanıcı adı + parola;
-  canlı oturumda `banana` kullanıcısı korunur).
 - **Masaüstü Xorg oturumu açar:** LightDM `user-session=gnome-xorg` ile GNOME 43'ün X11
   oturumunu başlatır. Sanal makinede ve NVIDIA sürücülerinde belirgin biçimde daha akıcı
   olduğu için bu tercih yapıldı. LightDM yalnızca `/usr/share/xsessions` altındaki X11
@@ -464,7 +465,7 @@ Apt güncelleme zamanlayıcılarını geri açmak isterseniz:
 - [x] Telif temizliği: özgün SVG ikon seti + Papirus-Dark; WhiteSur ikonları kaldırıldı
 - [x] Akıllı tahta modu: dokunmatik algılama, ekran klavyesi, kalibrasyon (`bananaos-smartboard`)
 - [x] Hız katmanı: zram, earlyoom, preload, irqbalance, zstd squashfs, servis maskeleri
-- [x] Hesaplar: ilk açılışta tam ekran hesap oluşturma, her açılışta LightDM giriş ekranı, yerel hesap yönetimi (`bananaos-accounts`, `bananaos-account-helper`)
+- [x] Hesaplar: her açılışta LightDM giriş ekranı (canlı yedek giriş `banana` / `live`), yerel hesap yönetimi (`bananaos-accounts`, `bananaos-account-helper`)
 - [ ] Secure Boot imzalama
 - [ ] BananaOS Mağaza arka ucu (apt + Flatpak API)
 - [ ] Dinamik duvar kağıtları (saate göre gece/şafak)

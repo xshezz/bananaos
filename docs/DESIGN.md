@@ -173,10 +173,10 @@ Duvar kağıtları **SVG** olarak üretilir (ölçeklenebilir, küçük dosya) v
 | Sistem Ayarları | `gnome-control-center` + BananaOS görev çubuğu/Gizlilik girişleri |
 | Terminal | `gnome-terminal` + koyu profil |
 | Karşılama | `bananaos-welcome` (GTK3/PyGObject) |
-| Giriş ekranı | **LightDM + lightdm-gtk-greeter**, `BananaOS-Login` teması: duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart, yalnızca kullanıcı adı + parola (“Vazgeç” / “Oturum aç”), avatar/kişi listesi yok; koyu yarı saydam üst çubukta muz sarısı `bananaos`, saat, dil / erişilebilirlik / güç. Boşta kararma kapalı (`xserver-command=X -s 0 -dpms`). gdm3 kurulu ama devre dışı |
+| Giriş ekranı | **LightDM + lightdm-gtk-greeter**, `BananaOS-Login` teması: duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart, yalnızca kullanıcı adı + parola (“Vazgeç” / “Oturum aç”), avatar/kişi listesi yok; koyu yarı saydam üst çubukta muz sarısı `bananaos`, saat, dil / erişilebilirlik / güç. Boşta kararma kapalı (`xserver-command=X -s 0 -dpms`). gdm3 kurulu ama devre dışı. Canlı ilk açılış dahil her açılışta gelir |
 | Kilit ekranı | GNOME ekran kilidi (masaüstü oturumu içinde; LightDM yalnızca açılıştaki giriş ekranıdır) |
 | Hesaplar | `bananaos-accounts` (GTK3) + `bananaos-account-helper` (root JSON yardımcı) |
-| İlk açılış hesabı | LightDM `bananaos-setup` oturumu → `bananaos-accounts --first-boot`, ardından LightDM giriş ekranı |
+| Giriş akışı | Her açılışta doğrudan LightDM giriş ekranı (zorunlu hesap oluşturma yok); canlı yedek giriş `banana` / `live`; yeni hesaplar masaüstündeki Hesaplar uygulamasından |
 | Açılış ekranı | Plymouth `bananaos` teması |
 
 ## 9. Akıllı tahta modu
@@ -198,24 +198,24 @@ kesintisiz görünürlüktür:
 Normal masaüstünde animasyonlar açık kalır; akıllı tahta modu yalnızca algılanan
 donanımda veya `bananaos-smartboard --enable` ile etkinleşir.
 
-## 10. Hesaplar ve ilk açılış
+## 10. Hesaplar ve giriş
 
-`bananaos-accounts` (GTK3/PyGObject) iki kipte çalışır ve gerçek sistemde prototipteki koyu
-cam dilini sürdürür (zemin `#12141A`, başlık gradyanı `#2C2210 → #12141A`, vurgu `#F0B429`).
+`bananaos-accounts` (GTK3/PyGObject) masaüstünde **Hesaplar** uygulaması olarak çalışır ve
+gerçek sistemde prototipteki koyu cam dilini sürdürür (zemin `#12141A`, başlık gradyanı
+`#2C2210 → #12141A`, vurgu `#F0B429`).
 
-### İlk açılış — tam ekran hesap oluşturma (`--first-boot`)
+### Giriş akışı
 
-- LightDM'nin otomatik girdiği `bananaos-setup` X oturumunda açılır; pencere dekorasyonsuz
-  ve tam ekrandır (`fit_screen`), `Esc` ve pencere kapatma engellidir.
-- Ortada 640 px genişliğinde kart: muz logosu (88 px), **“BananaOS'a Hoş Geldiniz”** başlığı,
-  “İlk açılış · Hesap oluşturma” rozeti; formda Ad soyad, Kullanıcı adı, Parola ×2 (göster/gizle
-  simgesi), Yönetici (önerilen) / Standart radyo düğmeleri ve birincil **“Hesabı Oluştur ve
-  Devam Et”** düğmesi.
-- Altında muz sarısı çerçeveli bilgi notu: canlı oturumda hesabın yeniden başlatana kadar
-  saklandığı, kalıcı hesap için diske kurulum ve acil durum girişi (`banana` / `live`).
-- Başarıda form pasifleşir; “Hesabın hazır, … Giriş ekranında kullanıcı adı olarak
-  ‘kullanıcı’ yazıp parolanı gir.” mesajı ve dönen ilerleme simgesiyle LightDM giriş
-  ekranına geçiş bildirilir.
+- Açılışta doğrudan LightDM + lightdm-gtk-greeter gelir: koyu yuvarlak kartta yalnızca
+  kullanıcı adı ve parola alanları, muz sarısı “Oturum aç” düğmesi; üstte BananaOS temalı
+  koyu yarı saydam çubuk (solda `bananaos`, ortada saat, sağda dil / erişilebilirlik / güç).
+  Zorunlu ilk açılış hesap oluşturma ekranı yoktur.
+- Canlı oturumda yedek/acil durum girişi `banana` / `live` ile yapılır; canlı oturumda
+  oluşturulan hesaplar RAM üzerindeki overlay'de tutulur ve yeniden başlatınca kaybolur.
+- Kurulu sistemde Calamares'in oluşturduğu kullanıcı ve (seçildiyse) otomatik giriş tercihi
+  geçerlidir; canlıda `bananaos-first-boot` otomatik girişi her zaman kapatır.
+- Yeni yerel hesaplar masaüstündeki **Hesaplar** uygulaması ya da **Ayarlar → Kullanıcılar**
+  ile oluşturulur, parolası değiştirilir veya silinir.
 
 ### Masaüstü — Hesaplar (`bananaos-accounts`)
 
