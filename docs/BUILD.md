@@ -292,9 +292,9 @@ VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açı
 | `config/includes.chroot/usr/local/bin/bananaos-accounts` | Masaüstü **Hesaplar** uygulaması: yerel hesap oluşturma, parola değiştirme, silme |
 | `config/includes.chroot/usr/local/bin/bananaos-account-helper` | Root yardımcı: `create`, `passwd`, `delete`, `ping` (JSON stdin/stdout) |
 | `config/includes.chroot/usr/local/bin/bananaos-first-boot` | Açılış hazırlığı: `/etc/lightdm/lightdm.conf` içindeki autologin anahtarlarını düzenler (canlıda her zaman kapatır → giriş ekranı; kurulu sistemde Calamares'in gerçek kullanıcı tercihini korur), eski `bananaos-setup` kalıntılarını temizler |
-| `config/includes.chroot/etc/lightdm/lightdm.conf.d/50-bananaos.conf` | LightDM temel ayarları: `greeter-session=lightdm-gtk-greeter`, `user-session=gnome-xorg`, `greeter-hide-users=true`, misafir kapalı, `logind-check-graphical=false`, `xserver-command=X -s 0 -dpms` |
+| `config/includes.chroot/etc/lightdm/lightdm.conf.d/50-bananaos.conf` | LightDM temel ayarları: `greeter-session=lightdm-gtk-greeter`, `user-session=gnome-xorg`, `greeter-hide-users=false`, `greeter-show-manual-login=true`, misafir/uzak giriş kapalı, `logind-check-graphical=false`, `xserver-command=X -s 0 -dpms` |
 | `config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf` | Greeter: `BananaOS-Login` teması, duvar kağıdı, `hide-user-image=true`, üst çubuk göstergeleri (host, saat, dil, erişilebilirlik, güç) |
-| `config/includes.chroot/usr/share/themes/BananaOS-Login/gtk-3.0/gtk.css` | Greeter teması: koyu yarı saydam yuvarlak kart, yalnızca kullanıcı adı + parola alanları, “Vazgeç” / “Oturum aç”, muz sarısı üst çubuk |
+| `config/includes.chroot/usr/share/themes/BananaOS-Login/gtk-3.0/gtk.css` | Greeter teması: koyu yarı saydam yuvarlak kart, kullanıcı adı listesi + parola alanı, “Vazgeç” / “Oturum aç”, muz sarısı üst çubuk |
 | `config/includes.chroot/etc/calamares/modules/displaymanager.conf` | Calamares yalnızca LightDM'yi yapılandırır (`lightdm.conf` içindeki `user-session` / `greeter-session` / `autologin-user` satırlarını günceller; gdm3'e dokunmaz) |
 | `config/includes.chroot/etc/X11/xorg.conf.d/10-bananaos-no-blank.conf` | Xorg DPMS/ekran kararması kapalı (LightDM giriş ekranı dahil) |
 | `config/includes.chroot/etc/systemd/system/bananaos-first-boot.service` + `*.service.d/` | Açılış hazırlığı servisi ve LightDM/display-manager/AccountsService sıralama drop-in'leri |
@@ -386,11 +386,14 @@ canlı oturumda değil, kurulu sistemde de çalışır.
 
 LightDM giriş ekranı `lightdm-gtk-greeter` ile gelir ve `BananaOS-Login` temasını kullanır:
 
-- **Kart:** `50-bananaos.conf` drop-in'indeki `greeter-hide-users=true`,
-  `greeter-show-manual-login=false`, `greeter-show-remote-login=false` ayarları sayesinde
-  kişi listesi ve oturum seçici yoktur; `/etc/lightdm/lightdm-gtk-greeter.conf` içindeki
-  `hide-user-image=true`, `round-user-image=false` ile avatar gizlenir. Kartta yalnızca iki
-  alan vardır: **kullanıcı adı** ve **parola**; düğmeler “Vazgeç” / “Oturum aç”. Görünüm:
+- **Kart:** `50-bananaos.conf` drop-in'indeki `greeter-hide-users=false`,
+  `greeter-show-manual-login=true`, `greeter-show-remote-login=false` ayarları Debian'ın
+  standart kullanıcı listesi yolunu açar: kartta **kullanıcı adı** açılır listesi (canlı
+  kullanıcı `banana`, kurulu sistemdeki hesaplar ve elle ad yazmak için “Diğer…”) ile
+  **parola** alanı ve “Vazgeç” / “Oturum aç” düğmeleri her zaman görünür.
+  `/etc/lightdm/lightdm-gtk-greeter.conf` içindeki `hide-user-image=true` avatarı
+  gizler. (Önceki `greeter-hide-users=true` + `greeter-show-manual-login=false` ayarı bir
+  ISO'da giriş ekranında oturum açma alanları görünmediği için bırakıldı.) Görünüm:
   duvar kağıdının (`/usr/share/backgrounds/bananaos/bananaos-default.png`) ortasında koyu
   yarı saydam yuvarlak kart (`rgba(8,19,31,0.86)`, 22 px köşe), yarı saydam alanlar, odakta
   muz sarısı çerçeve, muz sarısı “Oturum aç” düğmesi. Hata şeridi kırmızı tonludur.
@@ -400,11 +403,13 @@ LightDM giriş ekranı `lightdm-gtk-greeter` ile gelir ve `BananaOS-Login` temas
   koruyucu ve DPMS kapalı), `/etc/X11/xorg.conf.d/10-bananaos-no-blank.conf` ve çekirdek
   `consoleblank=0`. Greeter'ın `screensaver-timeout` ayarı yalnızca kilit ekranı ipucuyla
   kullanılır; normal giriş ekranı kendiliğinden kararmaz.
-- **Oturum:** `default-session=gnome-xorg` + `user-session=gnome-xorg`; giriş GNOME 43'ün
-  X11 oturumunu açar.
+- **Oturum:** `user-session=gnome-xorg`; giriş GNOME 43'ün X11 oturumunu açar.
 - **Tema dosyası:** `/usr/share/themes/BananaOS-Login/gtk-3.0/gtk.css` Adwaita dark
-  contained CSS'ini içe aktarır ve üst çubuk / kart / alanlar / düğmeler / güç penceresi
-  için BananaOS stillerini uygular.
+  contained CSS'ini içe aktarır ve üst çubuk / kart / kullanıcı adı listesi / alanlar /
+  düğmeler / güç penceresi için BananaOS stillerini uygular.
+- **gdm3 maskesi:** `0200-branding` hook'u `gdm.service` ve `gdm3.service` servislerini
+  devre dışı bırakıp maskeler ve `display-manager.service` bağlantısını
+  `/lib/systemd/system/lightdm.service`'e yeniden yazar.
 
 LightDM'yi elle yeniden başlatmak için `sudo systemctl restart lightdm.service` kullanın
 (açık oturum kapanır). Gdm3'ün kalıntı dosyaları (`/etc/gdm3/...`) kurulu ama devre dışı
@@ -477,9 +482,10 @@ Ekle** ile kurun. Ayrıca:
 **Giriş ekranında kullanıcı adı/parola alanı yok ya da ekran “takılı” görünüyor**
 Öncelikle canlı kullanıcının oluştuğunu doğrulayın: `live-build --apt-recommends false` ile
 derlendiği için `live-config`'in **önerdiği** `user-setup` paketi listede açıkça
-bulunmalıdır; yoksa `banana` kullanıcısı oluşmaz ve giriş yapılamaz. Giriş ekranı kişi
-listesi/avatar göstermez (`greeter-hide-users=true`, `hide-user-image=true`); kullanıcı adı
-ve parola alanları her durumda kartta görünür. LightDM'nin ayarları okuduğunu doğrulamak ve
+bulunmalıdır; yoksa `banana` kullanıcısı oluşmaz ve giriş yapılamaz. Giriş ekranı
+`greeter-hide-users=false` ile avatar olmadan (`hide-user-image=true`) kullanıcı adı
+listesi + parola alanı gösterir; liste boş görünse bile “Diğer…” seçilince kullanıcı adı
+elle yazılır. Alanlar yine görünmüyorsa LightDM'nin ayarları okuduğunu doğrulamak ve
 görüntü yöneticisinin gerçekten LightDM olduğunu görmek için:
 
 ```bash

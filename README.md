@@ -219,7 +219,7 @@ sudo systemctl restart lightdm.service
 | Hız | `zram-tools` (lz4, %50 RAM), `earlyoom`, `preload`, `irqbalance`; squashfs `zstd`; `nowatchdog loglevel=2` ve sessiz açılış parametreleri (`vt.global_cursor_default=0`, `udev.log_level=3`, `logo.nologo`, `consoleblank=0`); gereksiz servis/timer maskeleri; sysctl/modprobe iyileştirmeleri |
 | Kurulum | **Calamares** + `calamares-settings-debian`, BananaOS markalaması |
 | Açılış ekranı | Plymouth `bananaos` teması (muz sarısı başlık + animasyon) |
-| Giriş ekranı | **LightDM + lightdm-gtk-greeter** (`BananaOS-Login` teması): duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart, içinde yalnızca **kullanıcı adı + parola** alanları ve “Vazgeç” / “Oturum aç” düğmeleri (kişi listesi ve avatar yok). Üstte koyu yarı saydam çubuk: solda muz sarısı `bananaos`, ortada saat, sağda dil / erişilebilirlik / güç. Muz sarısı vurgu; otomatik giriş kapalı, her açılışta gelir ve boşta kararmaz |
+| Giriş ekranı | **LightDM + lightdm-gtk-greeter** (`BananaOS-Login` teması): duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart; içinde **kullanıcı adı listesi** (canlıda `banana`, kurulu sistemdeki hesaplar ve elle ad yazmak için “Diğer…”) ile **parola** alanı ve “Vazgeç” / “Oturum aç” düğmeleri (avatar yok). Üstte koyu yarı saydam çubuk: solda muz sarısı `bananaos`, ortada saat, sağda dil / erişilebilirlik / güç. Muz sarısı vurgu; otomatik giriş kapalı, her açılışta gelir ve boşta kararmaz |
 | Hesap / giriş | Canlı ilk açılış dahil her açılışta LightDM giriş ekranı (kullanıcı adı + parola; zorunlu hesap oluşturma ekranı yok). Masaüstünde **Hesaplar** uygulaması (`bananaos-accounts`) ve Ayarlar → Kullanıcılar ile yerel hesap oluşturma, parola değiştirme, silme; yönetici/standart seçimi (`bananaos-account-helper`, `bananaos-first-boot`) |
 | Karşılama | `bananaos-welcome` — GTK3 tabanlı karşılama penceresi; Hesaplar, kurulum, gizlilik ve güncelleme düğmeleri |
 | Dil | Türkçe varsayılan, `tr_TR.UTF-8`, Europe/Istanbul |
@@ -326,15 +326,19 @@ Görev çubuğu `dash-to-panel` + `arcmenu`; Dock `dash-to-dock` ile çalışır
 
 **Hesaplar / giriş ekranı:** Giriş ekranı **LightDM + lightdm-gtk-greeter**'dır ve
 `BananaOS-Login` temasıyla gelir: duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart,
-içinde yalnızca **kullanıcı adı** ve **parola** alanları ile “Vazgeç” / “Oturum aç”
-düğmeleri vardır (kişi listesi/avatar yok: `greeter-hide-users=true`,
-`hide-user-image=true`). Üstteki koyu yarı saydam çubukta solda muz sarısı `bananaos`,
-ortada saat, sağda dil / erişilebilirlik / güç göstergeleri bulunur. Giriş ekranı boşta
-kararmaz/uyumaz (`xserver-command=X -s 0 -dpms`). Temel ayarlar
-`/etc/lightdm/lightdm.conf.d/50-bananaos.conf`, görünüm
+içinde **kullanıcı adı listesi** (canlıda `banana`, kurulu sistemdeki hesaplar ve elle ad
+yazmak için “Diğer…”) ile **parola** alanı ve “Vazgeç” / “Oturum aç” düğmeleri vardır
+(avatar yok: `hide-user-image=true`). Kullanıcı listesi Debian'ın standart
+`greeter-hide-users=false` + `greeter-show-manual-login=true` yoluyla açılır; böylece
+kullanıcı adı ve parola alanları her koşulda kartta görünür. Üstteki koyu yarı saydam
+çubukta solda muz sarısı `bananaos`, ortada saat, sağda dil / erişilebilirlik / güç
+göstergeleri bulunur. Giriş ekranı boşta kararmaz/uyumaz (`xserver-command=X -s 0 -dpms`).
+Temel ayarlar `/etc/lightdm/lightdm.conf.d/50-bananaos.conf`, görünüm
 `/etc/lightdm/lightdm-gtk-greeter.conf` ve
 `/usr/share/themes/BananaOS-Login/gtk-3.0/gtk.css` dosyalarındadır. `gdm3` paketi
-`gnome-core` bağımlılığı olarak kurulu kalır ama etkin değildir.
+`gnome-core` bağımlılığı olarak kurulu kalır ama `0200-branding` hook'u
+`gdm.service` / `gdm3.service` servislerini maskeleyip devre dışı bırakır;
+`display-manager.service` LightDM'ye yönlendirilir.
 `bananaos-first-boot.service` açılışta LightDM'den önce çalışır ve
 `/etc/lightdm/lightdm.conf` içindeki otomatik giriş anahtarlarını düzenler: **canlı
 oturumda** `autologin-user`, `autologin-user-timeout` ve `autologin-session` satırları her
@@ -404,9 +408,14 @@ Apt güncelleme zamanlayıcılarını geri açmak isterseniz:
   greeter'ı 3B hızlandırmasız sanal makinelerde siyah ekranda kalabildiği ve sade
   kullanıcı adı + parola kartı sunmadığı için giriş ekranı **LightDM +
   lightdm-gtk-greeter**'a geçirildi. `gdm3` paketi kurulu kalır ama `0200-branding`
-  hook'u onu devre dışı bırakır ve `display-manager.service` LightDM'ye yönlendirilir.
-  Yeni giriş ekranı bu depoda yalnızca dosya/sözdizimi düzeyinde doğrulandı; gerçek
-  görünüm ve oturum açma akışı bir sanal makinede denenmeyi bekliyor. Daha önce
+  hook'u onu devre dışı bırakır, `gdm.service` / `gdm3.service` servislerini maskeler ve
+  `display-manager.service` LightDM'ye yönlendirilir. Önceki ISO'da
+  `greeter-hide-users=true` (elle kullanıcı adı yolu) ile giriş ekranında oturum açma
+  alanları görünmüyordu; bu yüzden kullanıcı listesi açık standart yola
+  (`greeter-hide-users=false`, `greeter-show-manual-login=true`, avatar için
+  `hide-user-image=true`) geçildi. Yeni giriş ekranı bu depoda yalnızca dosya/sözdizimi
+  düzeyinde doğrulandı; gerçek görünüm ve oturum açma akışı bir sanal makinede
+  denenmeyi bekliyor. Daha önce
   düzeltilen canlı oturum sorunu: `--apt-recommends false` nedeniyle `user-setup` eksik
   kaldığı için canlı kullanıcı (`banana`) oluşmuyordu; paket listesine `user-setup`,
   `live-tools`, `xwayland` ve `xserver-xorg` eklendi. Kurulum ekranı (Calamares) ve disk

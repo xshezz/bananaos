@@ -173,7 +173,7 @@ Duvar kağıtları **SVG** olarak üretilir (ölçeklenebilir, küçük dosya) v
 | Sistem Ayarları | `gnome-control-center` + BananaOS görev çubuğu/Gizlilik girişleri |
 | Terminal | `gnome-terminal` + koyu profil |
 | Karşılama | `bananaos-welcome` (GTK3/PyGObject) |
-| Giriş ekranı | **LightDM + lightdm-gtk-greeter**, `BananaOS-Login` teması: duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart, yalnızca kullanıcı adı + parola (“Vazgeç” / “Oturum aç”), avatar/kişi listesi yok; koyu yarı saydam üst çubukta muz sarısı `bananaos`, saat, dil / erişilebilirlik / güç. Boşta kararma kapalı (`xserver-command=X -s 0 -dpms`). gdm3 kurulu ama devre dışı. Canlı ilk açılış dahil her açılışta gelir |
+| Giriş ekranı | **LightDM + lightdm-gtk-greeter**, `BananaOS-Login` teması: duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart; kullanıcı adı listesi (canlıda `banana`, kurulu hesaplar, elle ad için “Diğer…”), parola alanı, “Vazgeç” / “Oturum aç” düğmeleri (avatar yok); koyu yarı saydam üst çubukta muz sarısı `bananaos`, saat, dil / erişilebilirlik / güç. Boşta kararma kapalı (`xserver-command=X -s 0 -dpms`). gdm3 kurulu ama devre dışı ve maskeli. Canlı ilk açılış dahil her açılışta gelir |
 | Kilit ekranı | GNOME ekran kilidi (masaüstü oturumu içinde; LightDM yalnızca açılıştaki giriş ekranıdır) |
 | Hesaplar | `bananaos-accounts` (GTK3) + `bananaos-account-helper` (root JSON yardımcı) |
 | Giriş akışı | Her açılışta doğrudan LightDM giriş ekranı (zorunlu hesap oluşturma yok); canlı yedek giriş `banana` / `live`; yeni hesaplar masaüstündeki Hesaplar uygulamasından |
@@ -206,10 +206,11 @@ gerçek sistemde prototipteki koyu cam dilini sürdürür (zemin `#12141A`, baş
 
 ### Giriş akışı
 
-- Açılışta doğrudan LightDM + lightdm-gtk-greeter gelir: koyu yuvarlak kartta yalnızca
-  kullanıcı adı ve parola alanları, muz sarısı “Oturum aç” düğmesi; üstte BananaOS temalı
-  koyu yarı saydam çubuk (solda `bananaos`, ortada saat, sağda dil / erişilebilirlik / güç).
-  Zorunlu ilk açılış hesap oluşturma ekranı yoktur.
+- Açılışta doğrudan LightDM + lightdm-gtk-greeter gelir: koyu yuvarlak kartta
+  kullanıcı adı listesi (canlıda `banana`, kurulu hesaplar, elle ad için “Diğer…”),
+  parola alanı ve muz sarısı “Oturum aç” düğmesi; üstte BananaOS temalı koyu yarı saydam
+  çubuk (solda `bananaos`, ortada saat, sağda dil / erişilebilirlik / güç). Zorunlu ilk
+  açılış hesap oluşturma ekranı yoktur.
 - Canlı oturumda yedek/acil durum girişi `banana` / `live` ile yapılır; canlı oturumda
   oluşturulan hesaplar RAM üzerindeki overlay'de tutulur ve yeniden başlatınca kaybolur.
 - Kurulu sistemde Calamares'in oluşturduğu kullanıcı ve (seçildiyse) otomatik giriş tercihi

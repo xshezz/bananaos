@@ -76,8 +76,9 @@ update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
 
 # ── görüntü yöneticisi: LightDM ─────────────────────────────
 # gnome-core, gdm3'ü bağımlılık olarak getirir; gdm3 kurulu kalır ama
-# ETKİN DEĞİLDİR. Açılışta LightDM + lightdm-gtk-greeter çalışır
-# (X11 tabanlı, sanal makinelerde güvenilir; sade kullanıcı adı + parola).
+# ETKİN DEĞİLDİR ve MASKELİDİR (yanlışlıkla yeniden başlatılamaz).
+# Açılışta LightDM + lightdm-gtk-greeter çalışır (X11 tabanlı, sanal
+# makinelerde güvenilir; kullanıcı adı listesi + parola alanı).
 if [ -x /usr/sbin/lightdm ]; then
 	getent group lightdm >/dev/null 2>&1 || groupadd --system lightdm
 	getent passwd lightdm >/dev/null 2>&1 || \
@@ -86,9 +87,14 @@ if [ -x /usr/sbin/lightdm ]; then
 	install -d -o lightdm -g lightdm -m 0711 /var/lib/lightdm
 	systemctl disable gdm.service >/dev/null 2>&1 || true
 	systemctl disable gdm3.service >/dev/null 2>&1 || true
-	rm -f /etc/systemd/system/graphical.target.wants/gdm.service
+	systemctl mask gdm.service >/dev/null 2>&1 || true
+	systemctl mask gdm3.service >/dev/null 2>&1 || true
+	rm -f /etc/systemd/system/graphical.target.wants/gdm.service \
+		/etc/systemd/system/graphical.target.wants/gdm3.service
 	systemctl enable lightdm.service >/dev/null 2>&1 || true
-	ln -sf /lib/systemd/system/lightdm.service /etc/systemd/system/display-manager.service
+	# display-manager.service her zaman LightDM'yi göstersin.
+	rm -f /etc/systemd/system/display-manager.service
+	ln -sfn /lib/systemd/system/lightdm.service /etc/systemd/system/display-manager.service
 	echo "/usr/sbin/lightdm" > /etc/X11/default-display-manager
 	chmod 0644 /etc/X11/default-display-manager
 	echo "shared/default-x-display-manager select lightdm" | debconf-set-selections || true

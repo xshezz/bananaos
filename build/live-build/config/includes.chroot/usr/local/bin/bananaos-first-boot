@@ -81,6 +81,20 @@ clean_legacy_setup_session() {
 	rm -f "$LEGACY_PENDING_MARKER"
 }
 
+# Canlı kullanıcının giriş ekranındaki listede görünen adı kullanıcı adıyla
+# aynı olsun (banana); aksi halde kartta "Live user" gibi genel bir ad çıkar.
+# AccountsService kaydı yoksa dokunulmaz (accounts-daemon kendisi oluşturur).
+ensure_live_display_name() {
+	[ -f "$AS_USER_DIR/banana" ] || return 0
+	if grep -q '^[[:space:]]*RealName=' "$AS_USER_DIR/banana"; then
+		return 0
+	fi
+	if grep -q '^\[User\]' "$AS_USER_DIR/banana"; then
+		sed -i '/^\[User\]/a RealName=banana' "$AS_USER_DIR/banana" 2>/dev/null || true
+	fi
+	return 0
+}
+
 # Normal açılış: otomatik giriş kapalı, LightDM giriş ekranı gelir.
 # Canlı oturumda otomatik giriş her zaman kapatılır. Kurulu sistemde Calamares'te
 # gerçek bir kullanıcı için otomatik giriş seçildiyse o tercih korunur; `banana`
@@ -113,6 +127,9 @@ update-desktop-database /usr/share/applications 2>/dev/null || true
 gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
 
 configure_normal_login
+if is_live; then
+	ensure_live_display_name
+fi
 
 touch "$STATE_DIR/first-boot-done"
 

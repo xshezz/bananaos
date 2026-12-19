@@ -5,8 +5,8 @@
  *   - Üst çubuk: koyu yarı saydam şerit, muz sarısı "bananaos" yazısı,
  *     ortada saat, sağda dil / erişilebilirlik / güç.
  *   - Giriş kartı: duvar kağıdının ortasında koyu yarı saydam, yuvarlak
- *     köşeli kart; içinde iki alan (kullanıcı adı + parola) ve
- *     "Vazgeç" / "Oturum aç" düğmeleri.
+ *     köşeli kart; içinde kullanıcı adı listesi (banana, kurulu hesap/lar,
+ *     "Diğer..."), parola alanı ve "Vazgeç" / "Oturum aç" düğmeleri.
  *   - Güç penceresi: aynı koyu kart dili.
  * Renkler: gece laciverti #07131d, muz sarısı #f0b429, sıcak beyaz #f6f3ea.
  */
@@ -162,6 +162,31 @@ menu separator {
 	color: rgba(247, 244, 236, 0.45);
 	background-color: rgba(255, 255, 255, 0.04);
 	border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ── Kullanıcı adı listesi (açılır kutu) ───────────────────── */
+#login_window #user_combobox button {
+	background-color: rgba(255, 255, 255, 0.07);
+	background-image: none;
+	color: #f7f4ec;
+	border: 1px solid rgba(255, 255, 255, 0.15);
+	border-radius: 12px;
+	padding: 10px 14px;
+	min-height: 24px;
+	box-shadow: none;
+	text-shadow: none;
+}
+
+#login_window #user_combobox button:hover,
+#login_window #user_combobox button:focus {
+	background-color: rgba(255, 255, 255, 0.11);
+	border-color: #f0b429;
+}
+
+#login_window #user_combobox arrow {
+	color: #f0b429;
+	background-color: transparent;
+	border: none;
 }
 
 #prompt_entry selection {
