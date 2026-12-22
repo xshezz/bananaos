@@ -14,10 +14,10 @@ clock-show-weekday=true
 clock-show-seconds=false
 
 [org/gnome/desktop/background]
-picture-uri='file:///usr/share/backgrounds/bananaos/bananaos-default.png'
-picture-uri-dark='file:///usr/share/backgrounds/bananaos/bananaos-default.png'
+picture-uri='file:///usr/share/backgrounds/bananaos/arkaplan.png'
+picture-uri-dark='file:///usr/share/backgrounds/bananaos/arkaplan.png'
 picture-options='zoom'
-primary-color='#07131d'
+primary-color='#000000'
 secondary-color='#f0b429'
 color-shading-type='solid'
 
@@ -27,9 +27,9 @@ color-shading-type='solid'
 idle-delay=uint32 0
 
 [org/gnome/desktop/screensaver]
-picture-uri='file:///usr/share/backgrounds/bananaos/bananaos-default.png'
+picture-uri='file:///usr/share/backgrounds/bananaos/arkaplan.png'
 picture-options='zoom'
-primary-color='#07131d'
+primary-color='#000000'
 lock-enabled=false
 lock-delay=uint32 0
 
@@ -48,10 +48,11 @@ close=['<Super>q', '<Alt>F4']
 
 [org/gnome/shell]
 favorites=['org.gnome.Nautilus.desktop','firefox-esr.desktop','org.gnome.Terminal.desktop','org.gnome.TextEditor.desktop','org.gnome.Settings.desktop','bananaos-accounts.desktop','bananaos-shell-mode.desktop','bananaos-privacy.desktop','bananaos-updater.desktop','bananaos-welcome.desktop','bananaos-install.desktop']
-# Varsayılan: macOS tarzı Dock (Dash to Dock) + sistem tepsisi + kullanıcı teması.
-# Windows tarzı görev çubuğu (Dash to Panel + ArcMenu) istenirse
-# "BananaOS Kabuk Düzeni" (bananaos-shell-mode) uygulamasından seçilir.
-enabled-extensions=['dash-to-dock@micxgx.gmail.com', 'ubuntu-appindicators@ubuntu.com', 'user-theme@gnome-shell-extensions.gcampax.github.com']
+# Varsayılan: Windows tarzı görev çubuğu (Dash to Panel + ArcMenu) + sistem
+# tepsisi + kullanıcı teması. ArcMenu başlat menüsü düğmesi muz simgesiyle
+# gelir. macOS tarzı Dock (Dash to Dock) istenirse "BananaOS Kabuk Düzeni"
+# (bananaos-shell-mode) uygulamasından seçilir.
+enabled-extensions=['dash-to-panel@jderose9.github.com', 'arcmenu@arcmenu.com', 'ubuntu-appindicators@ubuntu.com', 'user-theme@gnome-shell-extensions.gcampax.github.com']
 welcome-dialog-last-shown-version='99.0'
 disable-user-extensions=false
 command-history=['gnome-control-center']
@@ -84,7 +85,6 @@ show-icons-emblems=false
 [org/gnome/shell/extensions/dash-to-panel]
 panel-position='BOTTOM'
 panel-size=46
-show-apps-button=true
 show-activities-button=false
 show-favorites=true
 show-running-apps=true
@@ -94,9 +94,16 @@ dot-style-unfocused='DOTS'
 trans-bg=true
 stockgs-keep-top-panel=false
 stockgs-keep-dash=false
+# Başlat menüsü ArcMenu düğmesidir; Dash to Panel'in kendi "Uygulamaları
+# göster" düğmesi gizlenir (yan yana iki başlat düğmesi olmasın).
+panel-element-positions='{"0": [{"element": "showAppsButton", "visible": false, "position": "stackedTL"}, {"element": "activitiesButton", "visible": false, "position": "stackedTL"}, {"element": "leftBox", "visible": true, "position": "stackedTL"}, {"element": "taskbar", "visible": true, "position": "stackedTL"}, {"element": "centerBox", "visible": true, "position": "stackedBR"}, {"element": "rightBox", "visible": true, "position": "stackedBR"}, {"element": "dateMenu", "visible": true, "position": "stackedBR"}, {"element": "systemMenu", "visible": true, "position": "stackedBR"}, {"element": "desktopButton", "visible": true, "position": "stackedBR"}]}'
 
 [org/gnome/shell/extensions/arcmenu]
 menu-layout='Windows'
+menu-button-icon='Custom_Icon'
+custom-menu-button-icon='/usr/share/pixmaps/bananaos-start.png'
+custom-menu-button-icon-size=30.0
+menu-button-appearance='Icon'
 
 [org/gnome/mutter]
 edge-tiling=true

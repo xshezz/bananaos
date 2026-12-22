@@ -1,40 +1,34 @@
 #!/bin/sh
-# BananaOS ilk açılış hazırlığı
+# BananaOS açılış hazırlığı
 # ─────────────────────────────────────────────────────────────
-# Görüntü yöneticisi LightDM'dir (lightdm-gtk-greeter). Temel ayarlar
+# Görüntü yöneticisi LightDM'dir. Temel ayarlar
 # /etc/lightdm/lightdm.conf.d/50-bananaos.conf içindedir. Otomatik giriş
 # anahtarları (autologin-user, autologin-user-timeout, autologin-session)
 # ise yalnızca /etc/lightdm/lightdm.conf içinde [Seat:*] altında tutulur;
 # LightDM bu ana dosyayı en son okur.
 #
-# Canlı oturumda gerçek bir kullanıcı yoksa LightDM geçici olarak
-# banana kullanıcısı + bananaos-setup oturumuyla otomatik girer; böylece
-# ilk açılışta tam ekran hesap oluşturma ekranı gelir. Hesap oluşturulunca
-# bananaos-account-helper (finish-first-boot) otomatik girişi kapatır ve
-# LightDM'yi yeniden başlatıp giriş ekranına geçer. Giriş ekranında kullanıcı
-# listesi + parola alanı görünür; yedek/acil giriş banana / live ile yapılır.
+# Canlı oturumda (boot=live) her açılışta banana kullanıcısı gnome-xorg
+# oturumuyla otomatik girer: giriş ekranı veya hesap kurulum ekranı yoktur,
+# doğrudan GNOME masaüstü açılır. live-config'in kendi otomatik girişini
+# yazmaması için önyükleme parametrelerinde noautologin vardır.
 #
-# Kurulu sistemde (boot=live yok) veya gerçek kullanıcı zaten varsa normal
-# LightDM giriş ekranı hazırlanır; Calamares'te seçilen otomatik giriş
-# (autologin-user=<kullanıcı>) korunur.
+# Kurulu sistemde (boot=live yok) Calamares'te gerçek bir kullanıcı için
+# seçilen otomatik giriş (autologin-user=<kullanıcı>) korunur; etkin bir
+# otomatik giriş yoksa kapatılır ve LightDM giriş ekranı gösterilir.
 set -eu
 
 LIGHTDM_CONF=/etc/lightdm/lightdm.conf
 STATE_DIR=/var/lib/bananaos
 RUN_DIR=/run/bananaos
 AS_USER_DIR=/var/lib/AccountsService/users
-SETUP_SESSION=bananaos-setup
-SETUP_MARKER="$STATE_DIR/account-setup-done"
-PENDING_MARKER="$RUN_DIR/account-setup-pending"
+LIVE_USER=banana
+LIVE_SESSION=gnome-xorg
+LEGACY_SETUP_SESSION=bananaos-setup
 
 log() { echo "[BananaOS] $*"; }
 
 is_live() {
 	grep -qw 'boot=live' /proc/cmdline 2>/dev/null
-}
-
-has_real_user() {
-	getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 && $1 != "banana" && $1 != "nobody" { found = 1 } END { exit !found }'
 }
 
 # /etc/lightdm/lightdm.conf içindeki etkin (yorum olmayan) anahtarın değeri.
@@ -70,90 +64,71 @@ set_lightdm_keys() {
 # Otomatik girişi kapat: ana dosyada etkin autologin satırı kalmasın.
 clear_lightdm_autologin() {
 	[ -f "$LIGHTDM_CONF" ] || return 0
-	ensure_lightdm_conf
 	sed -i -E '/^[[:space:]]*(autologin-user|autologin-user-timeout|autologin-session)[[:space:]]*=/d' "$LIGHTDM_CONF"
-	chmod 0644 "$LIGHTDM_CONF"
+	chmod 0644 "$LIGHTDM_CONF" 2>/dev/null || true
 }
 
-# banana kullanıcısının geçici kurulum oturumu kayıtlarını temizle.
-clean_banana_session() {
-	if [ -f "$AS_USER_DIR/banana" ]; then
-		sed -i -E '/^[[:space:]]*(XSession|Session|SessionType)[[:space:]]*=/d' "$AS_USER_DIR/banana"
-	fi
-	if [ -f /home/banana/.dmrc ] && grep -q "^Session=$SETUP_SESSION" /home/banana/.dmrc 2>/dev/null; then
-		rm -f /home/banana/.dmrc
-	fi
-}
-
-# Canlı kullanıcının giriş ekranındaki listede görünen adı kullanıcı adıyla
-# aynı olsun (banana); aksi halde kartta "Live user" gibi genel bir ad çıkar.
-# AccountsService kaydı yoksa dokunulmaz (accounts-daemon kendisi oluşturur).
-ensure_live_display_name() {
-	[ -f "$AS_USER_DIR/banana" ] || return 0
-	if grep -q '^[[:space:]]*RealName=' "$AS_USER_DIR/banana"; then
-		return 0
-	fi
-	if grep -q '^\[User\]' "$AS_USER_DIR/banana"; then
-		sed -i '/^\[User\]/a RealName=banana' "$AS_USER_DIR/banana" 2>/dev/null || true
-	fi
-	return 0
-}
-
-# İlk açılış: LightDM geçici olarak banana kullanıcısıyla hesap kurulumu
-# oturumuna otomatik girer.
-configure_setup_session() {
-	set_lightdm_keys "autologin-user=banana" "autologin-user-timeout=0" "autologin-session=$SETUP_SESSION"
-
-	# Yedek kayıtlar: LightDM oturumu autologin-session'dan alır; yine de
-	# AccountsService ve ~/.dmrc içinde banana için kurulum oturumu tutulur.
+# Canlı kullanıcının AccountsService kaydı: oturum gnome-xorg, görünen ad banana.
+set_live_accounts_session() {
 	mkdir -p "$AS_USER_DIR"
-	if [ ! -f "$AS_USER_DIR/banana" ] || ! grep -q '^\[User\]' "$AS_USER_DIR/banana"; then
-		printf '[User]\n' > "$AS_USER_DIR/banana"
+	if [ ! -f "$AS_USER_DIR/$LIVE_USER" ] || ! grep -q '^\[User\]' "$AS_USER_DIR/$LIVE_USER"; then
+		printf '[User]\n' > "$AS_USER_DIR/$LIVE_USER"
 	fi
-	sed -i -E '/^[[:space:]]*(XSession|Session|SessionType)[[:space:]]*=/d' "$AS_USER_DIR/banana"
-	sed -i "/^\[User\]/a XSession=$SETUP_SESSION" "$AS_USER_DIR/banana"
-	sed -i "/^\[User\]/a Session=$SETUP_SESSION" "$AS_USER_DIR/banana"
-	sed -i "/^\[User\]/a SessionType=x11" "$AS_USER_DIR/banana"
-	ensure_live_display_name
-	chown root:root "$AS_USER_DIR/banana" 2>/dev/null || true
-	chmod 0644 "$AS_USER_DIR/banana" 2>/dev/null || true
-
-	if id banana >/dev/null 2>&1; then
-		install -d -o banana -g banana -m 0755 /home/banana
-		printf '[Desktop]\nSession=%s\n' "$SETUP_SESSION" > /home/banana/.dmrc
-		chown banana:banana /home/banana/.dmrc
-		chmod 0644 /home/banana/.dmrc
-	else
-		log "UYARI: banana kullanıcısı yok; oturum bilgisi yalnızca AccountsService'e yazıldı"
+	sed -i -E '/^[[:space:]]*(XSession|Session|SessionType)[[:space:]]*=/d' "$AS_USER_DIR/$LIVE_USER"
+	sed -i "/^\[User\]/a XSession=$LIVE_SESSION" "$AS_USER_DIR/$LIVE_USER"
+	sed -i "/^\[User\]/a Session=$LIVE_SESSION" "$AS_USER_DIR/$LIVE_USER"
+	sed -i "/^\[User\]/a SessionType=x11" "$AS_USER_DIR/$LIVE_USER"
+	if ! grep -q '^[[:space:]]*RealName=' "$AS_USER_DIR/$LIVE_USER"; then
+		printf 'RealName=%s\n' "$LIVE_USER" >> "$AS_USER_DIR/$LIVE_USER"
 	fi
-
-	touch "$PENDING_MARKER"
-	rm -f "$SETUP_MARKER"
-	log "ilk açılış hesap kurulumu hazır (LightDM oturumu: $SETUP_SESSION)"
+	chown root:root "$AS_USER_DIR/$LIVE_USER" 2>/dev/null || true
+	chmod 0644 "$AS_USER_DIR/$LIVE_USER" 2>/dev/null || true
 }
 
-# Normal açılış: otomatik giriş kapalı, LightDM giriş ekranı gelir.
-# Canlı oturumda otomatik giriş her zaman kapatılır. Kurulu sistemde Calamares'te
-# gerçek bir kullanıcı için otomatik giriş seçildiyse o tercih korunur; `banana`
-# için (eski canlı kurulum kalıntısı) yine kapatılır.
-configure_normal_login() {
+# Eski hesap kurulum akışından kalan oturum kayıtlarını temizle.
+clean_legacy_setup_session() {
+	if [ -f "$AS_USER_DIR/$LIVE_USER" ] && \
+		grep -q -E "^[[:space:]]*(XSession|Session)=$LEGACY_SETUP_SESSION[[:space:]]*$" "$AS_USER_DIR/$LIVE_USER"; then
+		sed -i -E '/^[[:space:]]*(XSession|Session|SessionType)[[:space:]]*=/d' "$AS_USER_DIR/$LIVE_USER"
+	fi
+	if [ -f "/home/$LIVE_USER/.dmrc" ] && grep -q "^Session=$LEGACY_SETUP_SESSION" "/home/$LIVE_USER/.dmrc" 2>/dev/null; then
+		rm -f "/home/$LIVE_USER/.dmrc"
+	fi
+	rm -f "$STATE_DIR/account-setup-done" "$RUN_DIR/account-setup-pending"
+}
+
+# Canlı oturum: LightDM her açılışta banana + gnome-xorg ile otomatik girer.
+configure_live_autologin() {
+	set_lightdm_keys "autologin-user=$LIVE_USER" "autologin-user-timeout=0" "autologin-session=$LIVE_SESSION"
+	set_live_accounts_session
+	if id "$LIVE_USER" >/dev/null 2>&1; then
+		install -d -o "$LIVE_USER" -g "$LIVE_USER" -m 0755 "/home/$LIVE_USER"
+		printf '[Desktop]\nSession=%s\n' "$LIVE_SESSION" > "/home/$LIVE_USER/.dmrc"
+		chown "$LIVE_USER:$LIVE_USER" "/home/$LIVE_USER/.dmrc"
+		chmod 0644 "/home/$LIVE_USER/.dmrc"
+	else
+		log "UYARI: $LIVE_USER kullanıcısı yok; otomatik giriş yine de yazıldı"
+	fi
+	clean_legacy_setup_session
+	log "canlı oturum otomatik girişi hazır: $LIVE_USER → $LIVE_SESSION"
+}
+
+# Kurulu sistem: Calamares'te gerçek bir kullanıcı için seçilen otomatik giriş
+# korunur; yoksa otomatik giriş kapatılır ve LightDM giriş ekranı gelir.
+configure_installed_login() {
 	ensure_lightdm_conf
 	auto_user=$(lightdm_get autologin-user || true)
-	if ! is_live && [ -n "$auto_user" ] && [ "$auto_user" != "banana" ]; then
-		# Yalnızca autologin-user kalsın; geçici oturum/zaman aşımı satırları temizlenir.
+	if [ -n "$auto_user" ] && [ "$auto_user" != "$LIVE_USER" ]; then
 		set_lightdm_keys "autologin-user=$auto_user"
 		log "kurulu sistemdeki otomatik giriş korundu ($auto_user)"
 	else
 		clear_lightdm_autologin
+		log "kurulu sistem giriş ekranı hazır"
 	fi
-	clean_banana_session
-	ensure_live_display_name
-	rm -f "$PENDING_MARKER"
-	touch "$SETUP_MARKER"
-	log "normal LightDM giriş ekranı hazır (kullanıcı adı + parola)"
+	clean_legacy_setup_session
 }
 
-echo "[BananaOS] ilk açılış hazırlığı"
+echo "[BananaOS] açılış hazırlığı"
 
 mkdir -p "$STATE_DIR" "$RUN_DIR" "$AS_USER_DIR"
 
@@ -166,15 +141,10 @@ fi
 update-desktop-database /usr/share/applications 2>/dev/null || true
 gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
 
-if is_live && ! has_real_user; then
-	if [ -f "$SETUP_MARKER" ]; then
-		# Kurulum daha önce tamamlanmış (kalıcı canlı oturum); normal girişe dön.
-		configure_normal_login
-	else
-		configure_setup_session || configure_normal_login
-	fi
+if is_live; then
+	configure_live_autologin
 else
-	configure_normal_login
+	configure_installed_login
 fi
 
 touch "$STATE_DIR/first-boot-done"

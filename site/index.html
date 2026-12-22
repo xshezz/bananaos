@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BananaOS — Debian tabanlı, macOS esintili işletim sistemi</title>
-<meta name="description" content="BananaOS: Debian 12 ve GNOME 43 tabanlı, macOS esintili, Türkçe, ücretsiz ve açık kaynak işletim sistemi. Varsayılan Dock veya görev çubuğu, ilk açılışta hesap oluşturma, güncelleme bildirimleri, gizlilik merkezi, akıllı tahta modu ve hız katmanıyla gelir.">
+<meta name="description" content="BananaOS: Debian 12 ve GNOME 43 tabanlı, macOS esintili, Türkçe, ücretsiz ve açık kaynak işletim sistemi. Canlı ISO doğrudan masaüstüne açılır; muz simgeli görev çubuğu, siyah BANANAOS duvar kağıdı, güncelleme bildirimleri, gizlilik merkezi, akıllı tahta modu ve hız katmanıyla gelir.">
 <meta name="theme-color" content="#f2f6fb">
 <meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
@@ -199,15 +199,15 @@
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 8h18"/><circle cx="6" cy="6" r=".6" fill="currentColor"/><circle cx="8" cy="6" r=".6" fill="currentColor"/></svg>
         </span>
         <h3>macOS esintili masaüstü</h3>
-        <p>Üstte ince menü çubuğu, yuvarlak köşeli pencereler, solda trafik ışığı düğmeleri ve yarı saydam yüzeyler. WhiteSur GTK/Shell teması ve özgür Papirus-Dark ikonlarıyla gelir; GNOME Shell kısmı <code>-i gnome</code> ile üretilir ve üst çubuktaki etkinlik simgesi muz logosuyla değiştirilir. Apple'a ait hiçbir varlık kullanılmaz.</p>
+        <p>Üstte ince menü çubuğu, yuvarlak köşeli pencereler, solda trafik ışığı düğmeleri ve yarı saydam yüzeyler. WhiteSur GTK/Shell teması ve özgür Papirus-Dark ikonlarıyla gelir; GNOME Shell kısmı <code>-i gnome</code> ile üretilir ve üst çubuktaki etkinlik simgesi muz logosuyla değiştirilir. Varsayılan duvar kağıdı siyah <code>BANANAOS</code> görselidir (<code>arkaplan.png</code>). Apple'a ait hiçbir varlık kullanılmaz.</p>
       </article>
 
       <article class="feature" data-reveal>
         <span class="f-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="15" width="18" height="5" rx="2"/><path d="M7 15V9m5 6V6m5 9v-3"/></svg>
         </span>
-        <h3>Dock veya görev çubuğu</h3>
-        <p>Varsayılan olarak macOS tarzı <b>Dock</b> (<i>Dash to Dock</i>) alt ortada gelir. Tek komutla (<code>bananaos-shell-mode</code>) Windows tarzı, özelleştirilebilir alt görev çubuğuna (<i>dash-to-panel</i> + <i>ArcMenu</i> başlat menüsü) geçebilir, panel boyunu ve konumunu değiştirebilirsin.</p>
+        <h3>Muz simgeli görev çubuğu veya Dock</h3>
+        <p>Varsayılan olarak Windows tarzı, özelleştirilebilir alt <b>görev çubuğu</b> (<i>dash-to-panel</i> + <i>ArcMenu</i>) gelir; başlat menüsü tuşu muz simgesidir (<code>bananaos-start.png</code>). Tek komutla (<code>bananaos-shell-mode</code>) macOS tarzı <b>Dock</b>'a (<i>Dash to Dock</i>) geçebilir, panel boyunu ve konumunu değiştirebilirsin.</p>
       </article>
 
       <article class="feature" data-reveal>
@@ -238,8 +238,8 @@
         <span class="f-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
         </span>
-        <h3>Hesaplar ve giriş ekranı</h3>
-        <p>Canlı ISO ilk açıldığında <b>ilk açılışta tam ekran hesap oluşturma</b> ekranı (<code>bananaos-setup</code> oturumu, <code>bananaos-accounts --first-boot</code>) gelir: ad soyad, kullanıcı adı, parola (iki kez) ve hesap türü (Yönetici / Standart). Hesap oluşturulunca otomatik giriş kapanır ve <b>temalı LightDM giriş ekranı</b> açılır: duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart; içinde <b>kullanıcı adı listesi</b> (oluşturulan hesaplar, canlı yedek kullanıcı <code>banana</code> ve elle ad yazmak için “Diğer…”) ile <b>parola</b> alanı ve “Vazgeç” / “Oturum aç” düğmeleri bulunur (avatar yok). Üstteki koyu çubukta muz sarısı <code>bananaos</code>, saat ve dil / erişilebilirlik / güç göstergeleri bulunur. Giriş ekranı boşta kararmaz. Masaüstündeki <b>Hesaplar</b> uygulaması ya da Ayarlar → Kullanıcılar ile yeni yerel hesap açabilir, parola değiştirebilir, hesap silebilirsin; canlı oturumun acil durum / yedek girişi <code>banana</code> / <code>live</code>'dır.</p>
+        <h3>Hesaplar ve giriş</h3>
+        <p>Canlı ISO açılışta giriş veya kurulum ekranı göstermeden doğrudan <code>banana</code> kullanıcısıyla GNOME masaüstüne açılır (<code>bananaos-first-boot</code> → <code>autologin-user=banana</code>, <code>autologin-session=gnome-xorg</code>). Sistem diske kurulduğunda Calamares'in gerçek kullanıcısı ve otomatik giriş tercihi korunur; yoksa <b>temalı LightDM giriş ekranı</b> gelir: duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart; içinde <b>kullanıcı adı listesi</b> (oluşturulan hesaplar ve elle ad yazmak için “Diğer…”) ile <b>parola</b> alanı ve “Vazgeç” / “Oturum aç” düğmeleri bulunur (avatar yok). Üstteki koyu çubukta muz sarısı <code>bananaos</code>, saat ve dil / erişilebilirlik / güç göstergeleri bulunur; giriş ekranı boşta kararmaz. Masaüstündeki <b>Hesaplar</b> uygulaması ya da Ayarlar → Kullanıcılar ile yeni yerel hesap açabilir, parola değiştirebilir, hesap silebilirsin; canlı yedek kullanıcı <code>banana</code> / <code>live</code>'dır.</p>
       </article>
 
       <article class="feature" data-reveal>
@@ -389,7 +389,7 @@
           <div><dt>Sürüm</dt><dd>1.0 “Plantain”</dd></div>
           <div><dt>Taban</dt><dd>Debian 12 <i>bookworm</i> · amd64</dd></div>
           <div><dt>Boyut</dt><dd id="iso-size">3.402.448.896 bayt (≈ 3,17 GiB)</dd></div>
-          <div><dt>Canlı kullanıcı</dt><dd><code>banana</code> / <code>live</code> · yedek giriş (ilk açılışta hesap oluşturma ekranından sonra giriş ekranında kullanıcı adı + parola)</dd></div>
+          <div><dt>Canlı kullanıcı</dt><dd><code>banana</code> / <code>live</code> · canlı ISO doğrudan bu kullanıcıyla GNOME masaüstüne açılır; giriş veya kurulum ekranı yok</dd></div>
         </dl>
 
         <div class="sha-box">
@@ -460,7 +460,7 @@
         <span class="step-no">2</span>
         <div>
           <h3>Aç ve dene</h3>
-          <p>Sistem canlı olarak açılır. İlk açılışta, canlı kullanıcı dışında bir hesap yoksa <b>ilk açılışta tam ekran hesap oluşturma</b> ekranı (<code>bananaos-setup</code>) gelir; hesabı oluşturup devam ettiğinde temalı LightDM giriş ekranı açılır: koyu yarı saydam kartta kullanıcı adı listesi (oluşturulan hesaplar, yedek kullanıcı <code>banana</code>, elle ad için “Diğer…”), parola alanı ve muz sarısı “Oturum aç” düğmesi; boşta kararma yok. Canlı oturumun yedek girişi kullanıcı adı <code>banana</code>, parola <code>live</code>'dır. Hesap oluşturulduktan sonra hiçbir şey kurmadan masaüstünü keşfedebilir, yeni hesapları Hesaplar uygulamasından yönetebilirsin.</p>
+          <p>Sistem canlı olarak açılır ve giriş ya da kurulum ekranı göstermeden doğrudan <code>banana</code> kullanıcısıyla GNOME masaüstüne gelir: siyah <code>BANANAOS</code> duvar kağıdı, muz simgeli görev çubuğu ve başlat menüsü. Canlı yedek kullanıcı adı <code>banana</code>, parola <code>live</code>'dır. Hiçbir şey kurmadan masaüstünü keşfedebilir, yeni hesapları Hesaplar uygulamasından yönetebilirsin; canlı oturumda oluşturduğun hesaplar RAM'de tutulur ve yeniden başlatınca kaybolur.</p>
         </div>
       </li>
       <li data-reveal>
@@ -493,8 +493,8 @@
       <div class="card" data-reveal>
         <h3 class="card-title">Sanal makine notları</h3>
         <ul class="check-list">
-          <li>Giriş ekranı <b>LightDM</b> (X11), masaüstü GNOME 43'ün <b>Xorg</b> oturumudur (<code>user-session=gnome-xorg</code>). Sanal makinelerde ve NVIDIA'da daha akıcıdır; gdm3 kurulu olsa da devre dışıdır.</li>
-          <li>Ekran kararması ve kilit kapalı gelir (<code>idle-delay=0</code>); LightDM giriş ekranı da boşta kararmaz (<code>xserver-command=X -s 0 -dpms</code>).</li>
+          <li>Canlı ISO doğrudan <code>banana</code> kullanıcısıyla GNOME 43'ün <b>Xorg</b> oturumuna (<code>autologin-session=gnome-xorg</code>) açılır; giriş ekranı yalnızca kurulu sistemde görünür (<b>LightDM</b>, X11, <code>user-session=gnome-xorg</code>). Sanal makinelerde ve NVIDIA'da daha akıcıdır; gdm3 kurulu olsa da devre dışıdır.</li>
+          <li>Ekran kararması ve kilit kapalı gelir (<code>idle-delay=0</code>); kurulu sistemdeki LightDM giriş ekranı da boşta kararmaz (<code>xserver-command=X -s 0 -dpms</code>).</li>
           <li>VM algılanınca <code>bananaos-vm-tweaks</code> animasyonları otomatik kapatır.</li>
           <li>ISO'da <code>dkms</code>, <code>linux-headers-amd64</code> ve <code>virtualbox-guest-additions-iso</code> hazır: <b>Aygıtlar → Konuk Eklentileri CD'sini Ekle</b> ile kurulabilir.</li>
           <li>VMware ve QEMU/SPICE konuk araçları da ISO'da kuruludur.</li>
@@ -530,8 +530,8 @@
         <p>Açılış ve günlük kullanım için zram (RAM içinde lz4 sıkıştırmalı takas), earlyoom (bellek darlığında donmayı önleme), preload ve irqbalance etkindir. ISO squashfs <code>zstd</code> ile sıkıştırılır, çekirdek <code>quiet splash nowatchdog loglevel=2 vt.global_cursor_default=0 udev.log_level=3 logo.nologo noautologin consoleblank=0</code> parametreleriyle açılır; açılışta metin akması Plymouth temasıyla birlikte gizlenir, bekleme ve güncelleme zamanlayıcıları maskelenir. <code>bananaos-perf</code> ile durumu görebilirsin.</p>
       </details>
       <details>
-        <summary>İlk açılışta ne oluyor? Canlı kullanıcı adı ve şifre ne?</summary>
-        <p>Canlı ISO ilk açıldığında, gerçek bir kullanıcı yoksa <b>ilk açılışta tam ekran hesap oluşturma</b> ekranı gelir (<code>bananaos-setup</code> oturumu, <code>bananaos-accounts --first-boot</code>). Ekran kapatılamaz; ad soyad, kullanıcı adı, parola (iki kez) ve hesap türü (Yönetici / Standart) istenir. Hesabı oluşturduğunda <code>finish-first-boot</code> otomatik girişi kapatır ve temalı LightDM giriş ekranı açılır: duvar kağıdı üzerindeki koyu yarı saydam kartta kullanıcı adı listesi (oluşturulan hesaplar, yedek kullanıcı <code>banana</code> ve elle ad için “Diğer…”), parola alanı bulunur; avatar yoktur, ekran boşta kararmaz. Sonraki açılışlarda doğrudan giriş ekranı gelir. Canlı oturumun acil durum / yedek girişi: kullanıcı adı <code>banana</code>, şifre <code>live</code>. Canlı oturumda oluşturduğun hesaplar RAM'de tutulur ve yeniden başlatınca kaybolur; kalıcı hesap için BananaOS'u diske kur.</p>
+        <summary>Açılışta ne oluyor? Canlı kullanıcı adı ve şifre ne?</summary>
+        <p>Canlı ISO açılışta <b>giriş ekranı veya hesap oluşturma ekranı göstermez</b>; <code>bananaos-first-boot</code> <code>autologin-user=banana</code> ve <code>autologin-session=gnome-xorg</code> ayarlarını yazar ve doğrudan GNOME masaüstü açılır. Masaüstü siyah <code>BANANAOS</code> duvar kağıdı (<code>arkaplan.png</code>) ve muz simgeli başlat menüsü tuşuyla gelir. Canlı yedek kullanıcı: kullanıcı adı <code>banana</code>, parola <code>live</code>. Canlı oturumda oluşturduğun hesaplar RAM'de tutulur ve yeniden başlatınca kaybolur; kalıcı hesap için BananaOS'u diske kur. Kurulu sistemde Calamares'in gerçek kullanıcısı ve otomatik giriş tercihi korunur; yoksa temalı LightDM giriş ekranı gelir.</p>
       </details>
       <details>
         <summary>Sonradan yeni hesap nasıl eklerim?</summary>

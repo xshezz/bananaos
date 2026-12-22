@@ -3,16 +3,18 @@
 """
 BananaOS Kabuk Düzeni
 ──────────────────────
-Alt çubuğu Dock (macOS tarzı) ya da görev çubuğu (Windows tarzı) olarak
-seçer. Görev çubuğu Dash to Panel + ArcMenu ile, Dock ise Dash to Dock
-ile çalışır.
+Alt çubuğu görev çubuğu (Windows tarzı, varsayılan) ya da Dock (macOS tarzı)
+olarak seçer. Görev çubuğu Dash to Panel + ArcMenu ile, Dock ise Dash to Dock
+ile çalışır. Görev çubuğunun başlat menüsü düğmesi ArcMenu'nün muz simgesidir.
 
 Kullanım:
     bananaos-shell-mode
     bananaos-shell-mode --mode taskbar --size 48
+    bananaos-shell-mode --mode dock --size 52
     bananaos-shell-mode --status
 """
 
+import json
 import subprocess
 import sys
 
@@ -39,7 +41,22 @@ DTP_SCHEMA = "org.gnome.shell.extensions.dash-to-panel"
 ARC_SCHEMA = "org.gnome.shell.extensions.arcmenu"
 D2D_SCHEMA = "org.gnome.shell.extensions.dash-to-dock"
 SHELL_SCHEMA = "org.gnome.shell"
+START_ICON = "/usr/share/pixmaps/bananaos-start.png"
 _KEYS_CACHE = {}
+
+# Dash to Panel varsayılan öğe konumları; tek farkla: kendi "Uygulamaları
+# göster" düğmesi gizli. Başlat düğmesi ArcMenu tarafından sağlanır.
+DTP_ELEMENT_POSITIONS = [
+    {"element": "showAppsButton", "visible": False, "position": "stackedTL"},
+    {"element": "activitiesButton", "visible": False, "position": "stackedTL"},
+    {"element": "leftBox", "visible": True, "position": "stackedTL"},
+    {"element": "taskbar", "visible": True, "position": "stackedTL"},
+    {"element": "centerBox", "visible": True, "position": "stackedBR"},
+    {"element": "rightBox", "visible": True, "position": "stackedBR"},
+    {"element": "dateMenu", "visible": True, "position": "stackedBR"},
+    {"element": "systemMenu", "visible": True, "position": "stackedBR"},
+    {"element": "desktopButton", "visible": True, "position": "stackedBR"},
+]
 
 CSS = b"""
 window.banana { background: #16161c; color: #f2f2f4; }
@@ -121,7 +138,6 @@ def apply_mode(mode):
 
     if mode == "taskbar":
         set_if_key(DTP_SCHEMA, "panel-position", "'BOTTOM'")
-        set_if_key(DTP_SCHEMA, "show-apps-button", "true")
         set_if_key(DTP_SCHEMA, "show-activities-button", "false")
         set_if_key(DTP_SCHEMA, "show-favorites", "true")
         set_if_key(DTP_SCHEMA, "show-running-apps", "true")
@@ -131,8 +147,13 @@ def apply_mode(mode):
         set_if_key(DTP_SCHEMA, "trans-bg", "true")
         set_if_key(DTP_SCHEMA, "stockgs-keep-top-panel", "false")
         set_if_key(DTP_SCHEMA, "stockgs-keep-dash", "false")
+        positions = json.dumps({"0": DTP_ELEMENT_POSITIONS}, separators=(",", ":"))
+        set_if_key(DTP_SCHEMA, "panel-element-positions", "'%s'" % positions)
         set_if_key(ARC_SCHEMA, "menu-layout", "'Windows'")
-        set_if_key(ARC_SCHEMA, "menu-button-icon", "'ArcMenu'")
+        set_if_key(ARC_SCHEMA, "menu-button-icon", "'Custom_Icon'")
+        set_if_key(ARC_SCHEMA, "custom-menu-button-icon", "'%s'" % START_ICON)
+        set_if_key(ARC_SCHEMA, "custom-menu-button-icon-size", "30.0")
+        set_if_key(ARC_SCHEMA, "menu-button-appearance", "'Icon'")
         gs_set("org.gnome.desktop.wm.preferences", "button-layout", "'close,minimize,maximize:'")
     else:
         set_if_key(D2D_SCHEMA, "dock-position", "'BOTTOM'")

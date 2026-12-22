@@ -93,7 +93,7 @@ ISO, canlı masaüstüyle birlikte **Calamares** kurulum sihirbazını içerir:
 
 Canlı oturumda kurulumu başlatmak için:
 
-1. Masaüstündeki **Sistem Kur** simgesine (Dock sık kullanılanları) tıkla.
+1. Masaüstündeki **Sistem Kur** simgesine (görev çubuğu sık kullanılanları) tıkla.
 2. Ya da **Hoş Geldiniz → Sistemi Kur**.
 3. Ya da terminalde `pkexec calamares`.
 
@@ -105,42 +105,51 @@ BananaOS yalnızca marka görsellerini, renkleri ve ürün metinlerini değişti
 > üzerinde Calamares'in açılması bu depoda test edilmedi; ilk denemeyi bir sanal makinede
 > (boş disk) yapman önerilir.
 
-## Dock, görev çubuğu ve kabuk düzeni
+## Görev çubuğu, Dock ve kabuk düzeni
 
 Alt çubuk iki düzenden birine ayarlanabilir:
 
 | Düzen | Uzantılar | Varsayılan |
 |---|---|---|
-| **Dock** (macOS tarzı) | `dash-to-dock` | ✅ |
-| **Görev çubuğu** (Windows tarzı) | `dash-to-panel` + `arcmenu` | — |
+| **Görev çubuğu** (Windows tarzı) | `dash-to-panel` + `arcmenu` | ✅ |
+| **Dock** (macOS tarzı) | `dash-to-dock` | — |
+
+Varsayılan görev çubuğunun başlat menüsü düğmesi ArcMenu'nün özel muz simgesidir
+(`/usr/share/pixmaps/bananaos-start.png`, 30 px); Dash to Panel'in kendi “Uygulamaları
+göster” düğmesi `panel-element-positions` ayarıyla gizlenir.
 
 Geçiş ve ince ayar `bananaos-shell-mode` aracıyla yapılır (GTK arayüzü ve komut satırı):
 
 ```bash
-bananaos-shell-mode --mode dock                # macOS tarzı Dock (varsayılan)
-bananaos-shell-mode --mode taskbar --size 48   # Windows tarzı alt panel
+bananaos-shell-mode --mode taskbar --size 48   # Windows tarzı alt panel (varsayılan)
+bananaos-shell-mode --mode dock                # macOS tarzı Dock
 bananaos-shell-mode --status                   # mevcut mod ve eklentiler
 ```
 
 `00-bananaos` dconf varsayılanı etkin uzantıları şöyle ayarlar:
-`dash-to-dock@micxgx.gmail.com`, `ubuntu-appindicators@ubuntu.com` (Debian'ın
-`gnome-shell-extension-appindicator` paketinin sistem tepsisi UUID'si) ve
-`user-theme@gnome-shell-extensions.gcampax.github.com`. `bananaos-shell-mode` mod
-değiştirirken eski/yanlış `appindicatorsupport@rgcjonas.gmail.com` UUID'sini listeden
-temizler; mod algılanamazsa varsayılan olarak `dock` döner.
+`dash-to-panel@jderose9.github.com`, `arcmenu@arcmenu.com`,
+`ubuntu-appindicators@ubuntu.com` (Debian'ın `gnome-shell-extension-appindicator`
+paketinin sistem tepsisi UUID'si) ve `user-theme@gnome-shell-extensions.gcampax.github.com`.
+ArcMenu ayarları: `menu-layout='Windows'`, `menu-button-icon='Custom_Icon'`,
+`custom-menu-button-icon='/usr/share/pixmaps/bananaos-start.png'`,
+`custom-menu-button-icon-size=30.0`, `menu-button-appearance='Icon'`. `bananaos-shell-mode`
+mod değiştirirken aynı ArcMenu ve Dash to Panel ayarlarını yazar; eski/yanlış
+`appindicatorsupport@rgcjonas.gmail.com` UUID'sini listeden temizler; mod algılanamazsa
+varsayılan olarak `dock` döner.
 
 İlgili dosyalar:
 
 | Dosya | İşlev |
 |---|---|
 | `usr/local/bin/bananaos-shell-mode` | Dock/görev çubuğu geçişi, panel boyutu |
-| `etc/dconf/db/local.d/00-bananaos` | `enabled-extensions` (varsayılan Dock), `dash-to-dock`, `dash-to-panel`, `arcmenu` varsayılanları |
+| `etc/dconf/db/local.d/00-bananaos` | `enabled-extensions` (varsayılan görev çubuğu), `dash-to-dock`, `dash-to-panel`, `arcmenu` varsayılanları |
+| `usr/share/pixmaps/bananaos-start.png` | Görev çubuğu başlat menüsü muz simgesi |
 | `usr/share/applications/bananaos-shell-mode.desktop` | Uygulama menüsü girişi |
 | `config/hooks/normal/0400-extensions.hook.chroot` | `dash-to-panel` + `arcmenu`'yü derleme sırasında `extensions.gnome.org`'dan kurar |
 
 Bu iki uzantı Debian 12 deposunda **yoktur**; hook, GNOME 43 ile uyumlu sürümü indirip
 `/usr/share/gnome-shell/extensions/` altına açar. Ağ erişimi yoksa hook uyarı verip
-derlemeyi sürdürür (o durumda yalnızca varsayılan `dash-to-dock` Dock'u kullanılabilir).
+derlemeyi sürdürür (o durumda `bananaos-shell-mode --mode dock` ile Dock'a geçilebilir).
 `user-theme` uzantısı ayrı paket değildir; `gnome-shell-extensions` paketiyle birlikte gelir.
 
 Panelin birebir görünümü `dash-to-panel`/`arcmenu` sürümüne bağlıdır; GNOME **Uzantı
@@ -288,20 +297,21 @@ VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açı
 | `config/hooks/normal/0300-cleanup.hook.chroot` | Boyut temizliği |
 | `config/hooks/normal/0400-extensions.hook.chroot` | `dash-to-panel` + `arcmenu` uzantıları |
 | `config/hooks/normal/0500-performance.hook.chroot` | zram/earlyoom/preload/irqbalance + servis maskeleri |
-| `config/includes.chroot/etc/dconf/db/local.d/00-bananaos` | Masaüstü, Dock (varsayılan) ve görev çubuğu varsayılanları |
+| `config/includes.chroot/etc/dconf/db/local.d/00-bananaos` | Masaüstü, duvar kağıdı (`arkaplan.png`), görev çubuğu (varsayılan: Dash to Panel + ArcMenu muz simgesi) ve Dock varsayılanları |
 | `config/includes.chroot/etc/calamares/branding/bananaos/` | Kurulum ekranı markalaması |
 | `config/includes.chroot/usr/share/applications/bananaos-install.desktop` | Kurulum kısayolu |
-| `config/includes.chroot/usr/local/bin/bananaos-shell-mode` | Dock ↔ görev çubuğu geçişi |
+| `config/includes.chroot/usr/local/bin/bananaos-shell-mode` | Dock ↔ görev çubuğu geçişi (ArcMenu muz simgesi ve DTP başlat düğmesi gizleme dahil) |
+| `config/includes.chroot/usr/share/pixmaps/bananaos-start.png` | Görev çubuğu başlat menüsü muz simgesi (512×512) |
+| `config/includes.chroot/usr/share/backgrounds/bananaos/arkaplan.png` | Varsayılan duvar kağıdı (siyah `BANANAOS`) |
 | `config/includes.chroot/usr/local/bin/bananaos-updater` | GitHub Releases güncelleme denetimi |
 | `config/includes.chroot/usr/local/bin/bananaos-privacy` | IP/MAC maskeleme ve güvenlik |
 | `config/includes.chroot/usr/local/bin/bananaos-smartboard` | Akıllı tahta algılama ve dokunmatik mod |
 | `config/includes.chroot/usr/local/bin/bananaos-perf` | Hız/başarım durum özeti (salt okunur) |
-| `config/includes.chroot/usr/local/bin/bananaos-accounts` | Masaüstü **Hesaplar** uygulaması (yerel hesap oluşturma, parola değiştirme, silme) ve `--first-boot` ile **ilk açılışta tam ekran hesap oluşturma** ekranı (ad soyad, kullanıcı adı, parola ×2, hesap türü; kapatılamaz) |
-| `config/includes.chroot/usr/local/bin/bananaos-account-helper` | Root yardımcı: `create`, `passwd`, `delete`, `finish-first-boot`, `ping` (JSON stdin/stdout) |
-| `config/includes.chroot/usr/share/xsessions/bananaos-setup.desktop` | İlk açılış hesap oluşturma X oturumu (`Exec=/usr/local/bin/bananaos-accounts --first-boot`, `NoDisplay=true`) |
-| `config/includes.chroot/usr/local/bin/bananaos-first-boot` | İlk açılış / giriş hazırlığı: canlıda gerçek kullanıcı yoksa ve kurulum yapılmadıysa `/etc/lightdm/lightdm.conf` içinde `banana` + `bananaos-setup` otomatik girişini hazırlar (tam ekran hesap oluşturma); normal açılışta autologin anahtarlarını temizler, kurulu sistemde Calamares'in gerçek kullanıcı tercihini korur, `banana` oturum kayıtlarını temizler |
+| `config/includes.chroot/usr/local/bin/bananaos-accounts` | Masaüstü **Hesaplar** uygulaması (yerel hesap oluşturma, parola değiştirme, silme); hesap işlemleri `bananaos-account-helper` üzerinden yürür |
+| `config/includes.chroot/usr/local/bin/bananaos-account-helper` | Root yardımcı: `create`, `passwd`, `delete`, `ping` (JSON stdin/stdout) |
+| `config/includes.chroot/usr/local/bin/bananaos-first-boot` | Açılış hazırlığı: canlıda (`boot=live`) `/etc/lightdm/lightdm.conf` içine `banana` + `gnome-xorg` otomatik girişini yazar, AccountsService ve `.dmrc` oturum kayıtlarını `gnome-xorg` yapar; kurulu sistemde Calamares'in gerçek kullanıcı için `autologin-user=<kullanıcı>` tercihini korur (yoksa otomatik girişi kapatır), eski `bananaos-setup` kayıtlarını temizler |
 | `config/includes.chroot/etc/lightdm/lightdm.conf.d/50-bananaos.conf` | LightDM temel ayarları: `greeter-session=lightdm-gtk-greeter`, `user-session=gnome-xorg`, `greeter-hide-users=false`, `greeter-show-manual-login=true`, misafir/uzak giriş kapalı, `logind-check-graphical=false`, `xserver-command=X -s 0 -dpms` |
-| `config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf` | Greeter: `BananaOS-Login` teması, duvar kağıdı, `hide-user-image=true`, üst çubuk göstergeleri (host, saat, dil, erişilebilirlik, güç) |
+| `config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf` | Greeter: `BananaOS-Login` teması, duvar kağıdı `arkaplan.png`, `hide-user-image=true`, üst çubuk göstergeleri (host, saat, dil, erişilebilirlik, güç) |
 | `config/includes.chroot/usr/share/themes/BananaOS-Login/gtk-3.0/gtk.css` | Greeter teması: koyu yarı saydam yuvarlak kart, kullanıcı adı listesi + parola alanı, “Vazgeç” / “Oturum aç”, muz sarısı üst çubuk |
 | `config/includes.chroot/etc/calamares/modules/displaymanager.conf` | Calamares yalnızca LightDM'yi yapılandırır (`lightdm.conf` içindeki `user-session` / `greeter-session` / `autologin-user` satırlarını günceller; gdm3'e dokunmaz) |
 | `config/includes.chroot/etc/X11/xorg.conf.d/10-bananaos-no-blank.conf` | Xorg DPMS/ekran kararması kapalı (LightDM giriş ekranı dahil) |
@@ -355,45 +365,32 @@ dosyanın `[Seat:*]` bölümünde düzenler, dosya yoksa oluşturur. Temel ayarl
 dosyalarını, **en son** `/etc/lightdm/lightdm.conf` dosyasını okur; bu yüzden ana dosyadaki
 bir anahtar drop-in'deki aynı anahtarı ezer). Açılışta LightDM'den önce çalışan
 `bananaos-first-boot.service` (`bananaos-first-boot`, `Before=lightdm.service
-display-manager.service`) şu kararı verir:
+display-manager.service`) şunları yapar:
 
-- **Canlı ilk açılış (`boot=live`, gerçek kullanıcı yok, `account-setup-done` yok):**
-  `configure_setup_session` çalışır. `/etc/lightdm/lightdm.conf` `[Seat:*]` bölümüne
-  `autologin-user=banana`, `autologin-user-timeout=0`, `autologin-session=bananaos-setup`
-  yazılır. `/var/lib/AccountsService/users/banana` içine `RealName=banana` ile birlikte
-  `XSession=bananaos-setup`, `Session=bananaos-setup`, `SessionType=x11`; `/home/banana/.dmrc`
-  içine `Session=bananaos-setup` yazılır; `/run/bananaos/account-setup-pending` oluşturulur
-  ve varsa `account-setup-done` silinir. LightDM `bananaos-setup` X oturumunu açar
-  (`/usr/share/xsessions/bananaos-setup.desktop` → `bananaos-accounts --first-boot`):
-  kapatılamayan tam ekran hesap oluşturma ekranı (ad soyad, kullanıcı adı, parola ×2,
-  hesap türü). Pencere ekran boyutuna göre açılır; logo GdkPixbuf ile 72 piksele
-  ölçeklenir ve form küçük ekranlarda dikey kaydırılabilir (pencere yöneticisi olmayan
-  `bananaos-setup` oturumunda alt alanlara erişim için). **Hesabı Oluştur ve Devam Et**
-  `bananaos-account-helper create` çağırır,
-  ardından `finish-first-boot` otomatik giriş satırlarını siler, `banana` oturum
-  kayıtlarını temizler (RealName korunur), `/var/lib/bananaos/account-setup-done` ve
-  `first-boot-done` işaretlerini yazar, `accounts-daemon.service` servisini tazeler ve
-  `systemd-run --on-active=1 /bin/systemctl restart lightdm.service` ile LightDM'yi
-  yeniden başlatır; giriş ekranı yeni hesapla gelir.
-- **Canlı sonraki açılışlar / gerçek kullanıcı zaten var:** etkin `autologin-user`,
-  `autologin-user-timeout` ve `autologin-session` satırları silinir; `banana` oturum
-  kayıtları ve bekleyen kurulum işareti temizlenir, `account-setup-done` yazılır. LightDM
-  giriş ekranı gelir; canlı oturuma `banana` / `live` (veya oluşturulmuş bir hesapla)
-  girilir. Yeni hesaplar masaüstündeki **Hesaplar** uygulamasından oluşturulur.
-- **Kurulu sistem (`boot=live` yok):** Calamares'te `banana` dışındaki gerçek bir kullanıcı
-  için seçilmiş `autologin-user=<kullanıcı>` korunur (`autologin-user-timeout` /
-  `autologin-session` satırları temizlenir). Etkin bir otomatik giriş yoksa ana dosyadaki
-  otomatik giriş satırları temizlenir ve normal LightDM giriş ekranı gösterilir.
-- **Oturum kaydı temizliği:** `/var/lib/AccountsService/users/banana` içindeki `XSession`,
-  `Session`, `SessionType` anahtarları, `~/.dmrc` içindeki `Session=bananaos-setup` satırı
-  (dosya silinir) ve `/run/bananaos/account-setup-pending` işareti kaldırılır; `RealName`
-  korunur.
+- **Canlı oturum (`boot=live`):** `configure_live_autologin` çalışır. `/etc/lightdm/lightdm.conf`
+  `[Seat:*]` bölümüne `autologin-user=banana`, `autologin-user-timeout=0`,
+  `autologin-session=gnome-xorg` yazılır. `/var/lib/AccountsService/users/banana` içine
+  `XSession=gnome-xorg`, `Session=gnome-xorg`, `SessionType=x11` (ve yoksa `RealName=banana`);
+  `/home/banana/.dmrc` içine `[Desktop]` + `Session=gnome-xorg` yazılır. LightDM doğrudan
+  `banana` kullanıcısıyla GNOME masaüstünü açar; **giriş ekranı veya hesap oluşturma/kurulum
+  ekranı yoktur**. Masaüstü `arkaplan.png` duvar kağıdı ve muz simgeli görev çubuğuyla gelir.
+  Bu ayarlar her canlı açılışta yeniden uygulanır.
+- **Kurulu sistem (`boot=live` yok):** `/etc/lightdm/lightdm.conf` içinde `banana` dışındaki
+  gerçek bir kullanıcı için seçilmiş `autologin-user=<kullanıcı>` varsa korunur; yalnızca bu
+  anahtar kalır (`autologin-user-timeout` / `autologin-session` satırları silinir). Etkin bir
+  otomatik giriş yoksa ana dosyadaki otomatik giriş satırları temizlenir ve normal LightDM
+  giriş ekranı gösterilir.
+- **Eski kurulum oturumu temizliği:** `/var/lib/AccountsService/users/banana` içindeki
+  `XSession` / `Session` değeri `bananaos-setup` ise oturum anahtarları silinir,
+  `~/.dmrc` içindeki `Session=bananaos-setup` satırı (dosya) ve
+  `/run/bananaos/account-setup-pending` ile `/var/lib/bananaos/account-setup-done`
+  işaretleri kaldırılır.
 
 Canlıda `bananaos-first-boot` `/var/lib/bananaos/first-boot-done` işaretini yazar; canlı
 oturumda `/var/lib/bananaos` RAM üzerindeki overlay'de olduğu için işaret kalıcı değildir,
-servis her açılışta yeniden çalışır. `finish-first-boot` hesap oluşturulduktan sonra
-`account-setup-done` işaretini de yazdığı için kalıcı canlı oturumda (veya gerçek kullanıcı
-varsa) kurulum ekranı bir daha açılmaz.
+servis her açılışta yeniden çalışır. Eski `bananaos-setup` oturumu
+(`/usr/share/xsessions/bananaos-setup.desktop`) ve `bananaos-accounts --first-boot` /
+`finish-first-boot` akışı kaldırılmıştır.
 
 **Kurulu sistemde Calamares (`displaymanager` modülü):** Calamares'in Debian'daki
 `DMlightdm` uygulaması `/etc/lightdm/lightdm.conf` içine `sed` ile `user-session=gnome` ve
@@ -408,23 +405,26 @@ başlatır. Calamares kurulumda otomatik giriş seçilmedikçe `autologin-user` 
 kurulu sistem de her açılışta giriş ekranını gösterir.
 
 Masaüstünde **Hesaplar** uygulaması (`bananaos-accounts`) ya da **Ayarlar → Kullanıcılar**
-ile yeni yerel hesap oluşturulabilir, parola değiştirilebilir ve hesap silinebilir. Aynı
-uygulama `--first-boot` kipiyle ilk açılışta tam ekran hesap oluşturma ekranını gösterir;
-hesap oluşturma `bananaos-account-helper create`, kurulumu bitirme `finish-first-boot` ile
-yapılır. Uygulama `sudo -n` mümkünse onu, değilse `pkexec` ile `bananaos-account-helper`
-çağırır. Yalnızca canlı oturumda değil, kurulu sistemde de çalışır.
+ile yeni yerel hesap oluşturulabilir, parola değiştirilebilir ve hesap silinebilir.
+`bananaos-accounts` yalnızca bu masaüstü penceresini açar; hesap işlemleri
+`bananaos-account-helper` (`create`, `passwd`, `delete`, `ping`) üzerinden yürür. Uygulama
+`sudo -n` mümkünse onu, değilse `pkexec` ile `bananaos-account-helper` çağırır. Yalnızca
+canlı oturumda değil, kurulu sistemde de çalışır. Canlı oturumda oluşturulan hesaplar RAM
+üzerindeki overlay'de tutulur; yeniden başlatınca kaybolur. Canlı yedek kullanıcı
+`banana` / `live` olarak kalır.
 
-LightDM giriş ekranı `lightdm-gtk-greeter` ile gelir ve `BananaOS-Login` temasını kullanır:
+LightDM giriş ekranı yalnızca kurulu sistemde görünür (canlı ISO doğrudan `banana`
+masaüstüne açılır); `lightdm-gtk-greeter` ile gelir ve `BananaOS-Login` temasını kullanır:
 
 - **Kart:** `50-bananaos.conf` drop-in'indeki `greeter-hide-users=false`,
   `greeter-show-manual-login=true`, `greeter-show-remote-login=false` ayarları Debian'ın
   standart kullanıcı listesi yolunu açar: kartta **kullanıcı adı** açılır listesi
-  (oluşturulan hesaplar, canlı yedek kullanıcı `banana` ve elle ad yazmak için “Diğer…”)
+  (oluşturulan hesaplar ve elle ad yazmak için “Diğer…”)
   ile **parola** alanı ve “Vazgeç” / “Oturum aç” düğmeleri her zaman görünür.
   `/etc/lightdm/lightdm-gtk-greeter.conf` içindeki `hide-user-image=true` avatarı
   gizler. (Önceki `greeter-hide-users=true` + `greeter-show-manual-login=false` ayarı bir
   ISO'da giriş ekranında oturum açma alanları görünmediği için bırakıldı.) Görünüm:
-  duvar kağıdının (`/usr/share/backgrounds/bananaos/bananaos-default.png`) ortasında koyu
+  duvar kağıdının (`/usr/share/backgrounds/bananaos/arkaplan.png`) ortasında koyu
   yarı saydam yuvarlak kart (`rgba(8,19,31,0.86)`, 22 px köşe), yarı saydam alanlar, odakta
   muz sarısı çerçeve, muz sarısı “Oturum aç” düğmesi. Hata şeridi kırmızı tonludur.
 - **Üst çubuk:** koyu yarı saydam şerit; solda muz sarısı kalın `bananaos` (makine adı),
@@ -501,21 +501,24 @@ En sık nedeni konuk eklentilerinin (Guest Additions) kurulu olmaması: GNOME ya
 Ekle** ile kurun. Ayrıca:
 
 - VirtualBox: RAM ≥ 4096 MB, ≥ 2 CPU, **VMSVGA** + 128 MB video belleği, 3B hızlandırma açık.
-- Giriş ekranı LightDM (X11) + masaüstü Xorg oturumudur (`user-session=gnome-xorg`).
+- Canlı ISO doğrudan `banana` kullanıcısıyla GNOME Xorg oturumuna (`autologin-session=gnome-xorg`)
+  girer; kurulu sistemde giriş ekranı LightDM (X11) + Xorg oturumudur (`user-session=gnome-xorg`).
   LightDM yalnızca `/usr/share/xsessions` altındaki X11 oturumlarını başlatır;
   `gnome.desktop` da `gnome-xorg.desktop` gibi `Exec=/usr/bin/gnome-session` çalıştırır, bu
   yüzden `user-session=gnome` yapmak Wayland'a geçirmez. Wayland oturumu için LightDM yerine
   GDM'nin yeniden etkinleştirilmesi gerekir (`gdm3` paketi kurulu, `0200-branding` hook'u
   devre dışı bırakır).
-- Masaüstünde `idle-delay=0` ve ekran kilidi kapalıdır; LightDM giriş ekranında da kararma,
-  ekran koruyucu ve uyku kapatılmıştır. VM algılanınca `bananaos-vm-tweaks` animasyonları
-  da kapatır. Elle: `gsettings set org.gnome.desktop.interface enable-animations false`.
+- Masaüstünde `idle-delay=0` ve ekran kilidi kapalıdır; kurulu sistemdeki LightDM giriş
+  ekranında da kararma, ekran koruyucu ve uyku kapatılmıştır. VM algılanınca
+  `bananaos-vm-tweaks` animasyonları da kapatır. Elle:
+  `gsettings set org.gnome.desktop.interface enable-animations false`.
 - Hâlâ kararıyorsa `journalctl -b -k | grep -iE "drm|vbox|error"` çıktısına bakın.
 
-**Giriş ekranında kullanıcı adı/parola alanı yok ya da ekran “takılı” görünüyor**
-Öncelikle canlı kullanıcının oluştuğunu doğrulayın: `live-build --apt-recommends false` ile
+**Kurulu sistemde giriş ekranında kullanıcı adı/parola alanı yok ya da ekran “takılı” görünüyor**
+Canlı ISO giriş ekranı göstermez (doğrudan `banana` masaüstüne açılır); bu bölüm kurulu
+sistem içindir. Öncelikle canlı kullanıcının oluştuğunu doğrulayın: `live-build --apt-recommends false` ile
 derlendiği için `live-config`'in **önerdiği** `user-setup` paketi listede açıkça
-bulunmalıdır; yoksa `banana` kullanıcısı oluşmaz ve giriş yapılamaz. Giriş ekranı
+bulunmalıdır; yoksa `banana` kullanıcısı oluşmaz ve oturum açılamaz. Giriş ekranı
 `greeter-hide-users=false` ile avatar olmadan (`hide-user-image=true`) kullanıcı adı
 listesi + parola alanı gösterir; liste boş görünse bile “Diğer…” seçilince kullanıcı adı
 elle yazılır. Alanlar yine görünmüyorsa LightDM'nin ayarları okuduğunu doğrulamak ve
@@ -535,39 +538,34 @@ readlink -f /usr/share/xgreeters/lightdm-gtk-greeter.desktop
 ile LightDM'yi seçin. `lightdm-gtk-greeter` paketi kurulu değilse giriş ekranı açılmaz:
 `dpkg -l lightdm lightdm-gtk-greeter`.
 
-**İlk açılışta tam ekran hesap oluşturma ekranı gelmiyorsa:** Canlı ISO'nun ilk açılışında
-gerçek kullanıcı yoksa LightDM `bananaos-setup` oturumuyla otomatik girmelidir
-(`/etc/lightdm/lightdm.conf` içinde `autologin-user=banana`, `autologin-user-timeout=0`,
-`autologin-session=bananaos-setup`). Kontrol:
+**Canlı ISO giriş ekranında kalıyor / doğrudan masaüstüne açılmıyorsa:** Canlı ISO'da
+(`boot=live`) `bananaos-first-boot.service` açılışta `/etc/lightdm/lightdm.conf` içine
+`autologin-user=banana`, `autologin-user-timeout=0`, `autologin-session=gnome-xorg`
+yazmalıdır. Kontrol:
 
 ```bash
 systemctl status bananaos-first-boot.service --no-pager
 cat /etc/lightdm/lightdm.conf
-ls -l /usr/share/xsessions/bananaos-setup.desktop
 cat /var/lib/AccountsService/users/banana
+cat /home/banana/.dmrc
 ls -l /var/lib/bananaos /run/bananaos
 journalctl -b -u bananaos-first-boot.service lightdm.service --no-pager | tail -n 80
 ```
 
 `bananaos-first-boot.service` çalışmıyorsa veya `first-boot-done` yanlışlıkla varsa
-`/var/lib/bananaos/first-boot-done` dosyasını silip yeniden başlatın. Hesap oluşturma
-ekranı tamamlandıktan sonra `bananaos-account-helper finish-first-boot` otomatik giriş
-satırlarını siler, `account-setup-done` + `first-boot-done` yazar ve LightDM'yi yeniden
-başlatır. Kurulu sistemde Calamares'in oluşturduğu kullanıcı geçerlidir.
-
-Canlı kullanıcı: **`banana` / `live`** (yalnızca canlı oturumda, acil durum / yedek giriş;
-giriş ekranında kullanıcı adı alanına `banana`, parola alanına `live` yazılır). Canlı
-oturumda oluşturulan yerel hesaplar RAM üzerindeki overlay'de tutulur; yeniden başlatınca
-kaybolur. Kalıcı hesaplar için BananaOS'u diske kur. Sorun giderme:
+`/var/lib/bananaos/first-boot-done` dosyasını silip yeniden başlatın. `banana` kullanıcısı
+oluşmamışsa `live-config`'in önerdiği `user-setup` paketinin listede olduğunu doğrulayın.
+Kurulu sistemde Calamares'in oluşturduğu kullanıcı ve otomatik giriş tercihi geçerlidir.
+Canlı kullanıcı **`banana` / `live`** olarak kalır (canlı ISO giriş ekranı göstermez).
+Canlı oturumda oluşturulan yerel hesaplar RAM üzerindeki overlay'de tutulur; yeniden
+başlatınca kaybolur. Kalıcı hesaplar için BananaOS'u diske kur. Sorun giderme:
 
 ```bash
 cat /proc/cmdline | tr ' ' '\n' | grep -E 'noautologin|boot=live'
 systemctl status bananaos-first-boot.service lightdm.service
 cat /etc/lightdm/lightdm.conf
 cat /etc/lightdm/lightdm.conf.d/50-bananaos.conf
-cat /etc/lightdm/lightdm-gtk-greeter.conf
 cat /var/lib/AccountsService/users/banana
-ls -l /var/lib/bananaos /run/bananaos
 journalctl -b -u bananaos-first-boot.service -u lightdm.service --no-pager | tail -n 60
 ```
 
@@ -579,12 +577,18 @@ journalctl -b -u bananaos-first-boot.service -u lightdm.service --no-pager | tai
 `/etc/default/grub` içinde `quiet splash` olduğundan emin ol.
 
 **Dock / görev çubuğu yok ya da üst panel iki kez görünüyor**
-Varsayılan düzen Dock'tur (`dash-to-dock` + `ubuntu-appindicators@ubuntu.com` + `user-theme`).
-`dash-to-panel` ve `dash-to-dock` aynı anda etkinse çakışır; `bananaos-shell-mode --status`
-ile etkin uzantıları kontrol et, `--mode dock` veya `--mode taskbar` ile teke indir. Eski
+Varsayılan düzen Windows tarzı görev çubuğudur (`dash-to-panel` + `arcmenu` +
+`ubuntu-appindicators@ubuntu.com` + `user-theme`). `dash-to-panel` ve `dash-to-dock` aynı
+anda etkinse çakışır; `bananaos-shell-mode --status` ile etkin uzantıları kontrol et,
+`--mode dock` veya `--mode taskbar` ile teke indir. Eski
 `appindicatorsupport@rgcjonas.gmail.com` UUID'si listede kalırsa `bananaos-shell-mode`
 herhangi bir mod değişiminde onu temizler. `arcmenu` eksikse görev çubuğu modunda başlat
-menüsü görünmez: `gnome-extensions enable arcmenu@arcmenu.com`. Dock görünmüyorsa
+menüsü görünmez: `gnome-extensions enable arcmenu@arcmenu.com`. Başlat düğmesi muz simgesi
+görünmüyorsa `/usr/share/pixmaps/bananaos-start.png` dosyasının varlığını ve
+`gsettings get org.gnome.shell.extensions.arcmenu menu-button-icon` çıktısının
+`'Custom_Icon'` olduğunu doğrula; iki başlat düğmesi görünüyorsa Dash to Panel'in
+`panel-element-positions` ayarında `showAppsButton` gizli olmalıdır (`bananaos-shell-mode
+--mode taskbar` bunu yeniden yazar). Dock görünmüyorsa
 `gnome-extensions enable dash-to-dock@micxgx.gmail.com` ve `dconf update` sonrası oturumu
 kapatıp aç.
 

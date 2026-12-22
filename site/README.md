@@ -62,19 +62,21 @@ site/
   Launchpad renkli kareleri…) kullanılmaz; görünen adlar Gezgin, Uygulamalar, Hızlı Arama
   ve Yakın Paylaşım'dır. Gerçek sistemde Papirus-Dark ikonları kullanılır; WhiteSur
   GTK/Shell teması GNOME simgesiyle (`-i gnome`) üretilir ve üst çubuk etkinlik simgesi
-  muz logosuyla değiştirilir. Varsayılan kabuk düzeni macOS tarzı **Dock**'tur
-  (`dash-to-dock`); Windows tarzı görev çubuğu `bananaos-shell-mode` ile seçilir.
-- **Hesaplar / giriş:** sitede canlı ISO'nun ilk açılışında **ilk açılışta tam ekran hesap
-  oluşturma** ekranı (`bananaos-setup` oturumu, `bananaos-accounts --first-boot`;
-  `bananaos-account-helper create` + `finish-first-boot`) anlatılır; hesap oluşturulunca
-  otomatik giriş kapanır ve **temalı LightDM giriş ekranı** gelir (duvar kağıdı üzerinde
-  koyu yarı saydam yuvarlak kart; kullanıcı adı listesi — oluşturulan hesaplar, yedek
-  kullanıcı `banana`, elle ad için “Diğer…” — parola alanı ve “Vazgeç” / “Oturum aç”
-  düğmeleri; avatar yok; muz sarısı vurgu ve koyu üst çubuk; boşta kararma/uyku kapalı).
-  Masaüstündeki **Hesaplar** uygulaması da anlatılır. Canlı kullanıcı `banana` / `live`
-  otomatik giriş değil, yedek/acil durum girişidir; canlı oturumda oluşturulan hesaplar
-  RAM'de tutulur ve yeniden başlatınca kaybolur. Metinlerde “her açılışta doğrudan
-  LightDM” ifadesi kullanılmaz (site testi bunu denetler).
+  muz logosuyla değiştirilir. Varsayılan kabuk düzeni Windows tarzı **görev çubuğudur**
+  (`dash-to-panel` + `arcmenu`; başlat menüsü tuşu muz simgesi `bananaos-start.png`);
+  macOS tarzı Dock (`dash-to-dock`) `bananaos-shell-mode` ile seçilir. Varsayılan duvar
+  kağıdı `arkaplan.png`'dir (siyah `BANANAOS`).
+- **Hesaplar / giriş:** sitede canlı ISO'nun açılışta giriş veya kurulum ekranı göstermeden
+  doğrudan `banana` kullanıcısıyla GNOME masaüstüne açıldığı anlatılır
+  (`bananaos-first-boot` → `autologin-user=banana`, `autologin-session=gnome-xorg`).
+  **Kurulu sistemde** Calamares'in gerçek kullanıcısı ve otomatik giriş tercihi korunur;
+  yoksa **temalı LightDM giriş ekranı** gelir (duvar kağıdı üzerinde koyu yarı saydam
+  yuvarlak kart; kullanıcı adı listesi — oluşturulan hesaplar, elle ad için “Diğer…” —
+  parola alanı ve “Vazgeç” / “Oturum aç” düğmeleri; avatar yok; muz sarısı vurgu ve koyu
+  üst çubuk; boşta kararma/uyku kapalı). Masaüstündeki **Hesaplar** uygulaması da
+  anlatılır. Canlı yedek kullanıcı `banana` / `live`; canlı oturumda oluşturulan hesaplar
+  RAM'de tutulur ve yeniden başlatınca kaybolur. `bananaos-setup` / ilk açılış hesap
+  oluşturma ekranı anlatılmaz (site testi eski ifadeleri yasaklar).
 - **Akıllı tahta ve hız:** site metinlerinde `bananaos-smartboard` (dokunmatik algılama,
   ekran klavyesi, kalibrasyon) ve hız katmanı (zram, earlyoom, preload, irqbalance, zstd
   squashfs, servis maskeleri) anlatılır; ilgili ekran görüntüleri prototipten yenilenir.
