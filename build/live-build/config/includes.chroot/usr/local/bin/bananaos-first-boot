@@ -4,20 +4,26 @@
 # Görüntü yöneticisi LightDM'dir. Temel ayarlar
 # /etc/lightdm/lightdm.conf.d/50-bananaos.conf içindedir. Otomatik giriş
 # anahtarları (autologin-user, autologin-user-timeout, autologin-session)
-# ise yalnızca /etc/lightdm/lightdm.conf içinde [Seat:*] altında tutulur;
-# LightDM bu ana dosyayı en son okur.
+# hem /etc/lightdm/lightdm.conf içinde [Seat:*] altında hem de canlıya özel
+# /etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf drop-in'inde
+# tutulur. LightDM ana dosyayı en son okur; iki dosya da aynı değerleri
+# taşıdığı için çakışma olmaz ve biri okunamasa bile otomatik giriş çalışır.
 #
 # Canlı oturumda (boot=live) her açılışta banana kullanıcısı gnome-xorg
 # oturumuyla otomatik girer: giriş ekranı veya hesap kurulum ekranı yoktur,
-# doğrudan GNOME masaüstü açılır. live-config'in kendi otomatik girişini
-# yazmaması için önyükleme parametrelerinde noautologin vardır.
+# doğrudan GNOME masaüstü açılır. Derleme zamanında 0200-branding hook'u bu
+# ayarları ISO'ya statik olarak yazar; bu betik açılışta iki dosyayı da
+# tazeler. live-config'in kendi otomatik girişini yazmaması için önyükleme
+# parametrelerinde noautologin vardır.
 #
-# Kurulu sistemde (boot=live yok) Calamares'te gerçek bir kullanıcı için
-# seçilen otomatik giriş (autologin-user=<kullanıcı>) korunur; etkin bir
-# otomatik giriş yoksa kapatılır ve LightDM giriş ekranı gösterilir.
+# Kurulu sistemde (boot=live yok) canlıya özel drop-in silinir. Calamares'te
+# gerçek bir kullanıcı için seçilen otomatik giriş (autologin-user=<kullanıcı>)
+# korunur; etkin bir otomatik giriş yoksa kapatılır ve LightDM giriş ekranı
+# gösterilir.
 set -eu
 
 LIGHTDM_CONF=/etc/lightdm/lightdm.conf
+LIVE_AUTOLOGIN_CONF=/etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf
 STATE_DIR=/var/lib/bananaos
 RUN_DIR=/run/bananaos
 AS_USER_DIR=/var/lib/AccountsService/users
@@ -97,9 +103,23 @@ clean_legacy_setup_session() {
 	rm -f "$STATE_DIR/account-setup-done" "$RUN_DIR/account-setup-pending"
 }
 
+# Canlıya özel drop-in: ana dosyadan bağımsız ikinci güvence.
+write_live_autologin_dropin() {
+	mkdir -p "$(dirname "$LIVE_AUTOLOGIN_CONF")"
+	cat > "$LIVE_AUTOLOGIN_CONF" <<EOF
+# BananaOS — canlı oturum otomatik girişi (bananaos-first-boot)
+[Seat:*]
+autologin-user=$LIVE_USER
+autologin-user-timeout=0
+autologin-session=$LIVE_SESSION
+EOF
+	chmod 0644 "$LIVE_AUTOLOGIN_CONF" 2>/dev/null || true
+}
+
 # Canlı oturum: LightDM her açılışta banana + gnome-xorg ile otomatik girer.
 configure_live_autologin() {
 	set_lightdm_keys "autologin-user=$LIVE_USER" "autologin-user-timeout=0" "autologin-session=$LIVE_SESSION"
+	write_live_autologin_dropin
 	set_live_accounts_session
 	if id "$LIVE_USER" >/dev/null 2>&1; then
 		install -d -o "$LIVE_USER" -g "$LIVE_USER" -m 0755 "/home/$LIVE_USER"
@@ -116,6 +136,7 @@ configure_live_autologin() {
 # Kurulu sistem: Calamares'te gerçek bir kullanıcı için seçilen otomatik giriş
 # korunur; yoksa otomatik giriş kapatılır ve LightDM giriş ekranı gelir.
 configure_installed_login() {
+	rm -f "$LIVE_AUTOLOGIN_CONF"
 	ensure_lightdm_conf
 	auto_user=$(lightdm_get autologin-user || true)
 	if [ -n "$auto_user" ] && [ "$auto_user" != "$LIVE_USER" ]; then

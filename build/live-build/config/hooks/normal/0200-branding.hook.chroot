@@ -105,7 +105,31 @@ if [ -x /usr/sbin/lightdm ]; then
 	echo "/usr/sbin/lightdm" > /etc/X11/default-display-manager
 	chmod 0644 /etc/X11/default-display-manager
 	echo "shared/default-x-display-manager select lightdm" | debconf-set-selections || true
-	echo "görüntü yöneticisi: lightdm etkin (gdm devre dışı)"
+	# Canlı oturum otomatik girişi: /etc/lightdm/lightdm.conf Debian
+	# şablonundaki yorumlu autologin satırlarını [Seat:*] bölümünde aç ve
+	# banana + gnome-xorg değerlerini statik olarak yaz. LightDM ana dosyayı
+	# drop-in'lerden sonra okuduğu için asıl güvence budur; ayrıca
+	# 90-bananaos-live-autologin.conf drop-in'i ikinci kopyayı taşır.
+	# (Şablondaki "# autologin-user = ..." biçimli boşluklu açıklama
+	# satırlarına dokunulmaz; Calamares kurulumda yalnızca "autologin-user="
+	# içeren satırı değiştirdiğinden satırlar yerinde açılmalıdır.)
+	if [ -f /etc/lightdm/lightdm.conf ]; then
+		sed -i -E '/^\[Seat:\*\]/,/^\[/{
+			s/^#?autologin-user=.*/autologin-user=banana/
+			s/^#?autologin-user-timeout=.*/autologin-user-timeout=0/
+			s/^#?autologin-session=.*/autologin-session=gnome-xorg/
+		}' /etc/lightdm/lightdm.conf
+		chmod 0644 /etc/lightdm/lightdm.conf
+		if ! grep -q '^autologin-user=banana$' /etc/lightdm/lightdm.conf; then
+			echo "UYARI: /etc/lightdm/lightdm.conf otomatik giriş satırı açılamadı."
+		fi
+	else
+		echo "UYARI: /etc/lightdm/lightdm.conf yok; canlı otomatik giriş yalnızca drop-in ile yapılacak."
+	fi
+	if [ -f /etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf ]; then
+		chmod 0644 /etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf
+	fi
+	echo "görüntü yöneticisi: lightdm etkin (gdm devre dışı, canlı otomatik giriş: banana)"
 else
 	echo "UYARI: /usr/sbin/lightdm yok; LightDM etkinleştirilemedi."
 fi
