@@ -68,8 +68,10 @@ site/
   kağıdı `arkaplan.png`'dir (siyah `BANANAOS`).
 - **Hesaplar / giriş:** sitede canlı ISO'nun açılışta giriş veya kurulum ekranı göstermeden
   doğrudan `banana` kullanıcısıyla GNOME masaüstüne açıldığı anlatılır
-  (`bananaos-first-boot` → `autologin-user=banana`, `autologin-session=gnome-xorg`).
-  **Kurulu sistemde** Calamares'in gerçek kullanıcısı ve otomatik giriş tercihi korunur;
+  (`0200-branding` + `bananaos-first-boot` → `/etc/lightdm/lightdm.conf` ve
+  `90-bananaos-live-autologin.conf`: `autologin-user=banana`, `autologin-user-timeout=0`,
+  `autologin-session=gnome-xorg`). **Kurulu sistemde** `bananaos-first-boot` canlı drop-in'ini
+  siler; Calamares'in gerçek kullanıcısı ve otomatik giriş tercihi korunur;
   yoksa **temalı LightDM giriş ekranı** gelir (duvar kağıdı üzerinde koyu yarı saydam
   yuvarlak kart; kullanıcı adı listesi — oluşturulan hesaplar, elle ad için “Diğer…” —
   parola alanı ve “Vazgeç” / “Oturum aç” düğmeleri; avatar yok; muz sarısı vurgu ve koyu

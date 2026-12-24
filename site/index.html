@@ -239,7 +239,7 @@
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
         </span>
         <h3>Hesaplar ve giriş</h3>
-        <p>Canlı ISO açılışta giriş veya kurulum ekranı göstermeden doğrudan <code>banana</code> kullanıcısıyla GNOME masaüstüne açılır (<code>bananaos-first-boot</code> → <code>autologin-user=banana</code>, <code>autologin-session=gnome-xorg</code>). Sistem diske kurulduğunda Calamares'in gerçek kullanıcısı ve otomatik giriş tercihi korunur; yoksa <b>temalı LightDM giriş ekranı</b> gelir: duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart; içinde <b>kullanıcı adı listesi</b> (oluşturulan hesaplar ve elle ad yazmak için “Diğer…”) ile <b>parola</b> alanı ve “Vazgeç” / “Oturum aç” düğmeleri bulunur (avatar yok). Üstteki koyu çubukta muz sarısı <code>bananaos</code>, saat ve dil / erişilebilirlik / güç göstergeleri bulunur; giriş ekranı boşta kararmaz. Masaüstündeki <b>Hesaplar</b> uygulaması ya da Ayarlar → Kullanıcılar ile yeni yerel hesap açabilir, parola değiştirebilir, hesap silebilirsin; canlı yedek kullanıcı <code>banana</code> / <code>live</code>'dır.</p>
+        <p>Canlı ISO açılışta giriş veya kurulum ekranı göstermeden doğrudan <code>banana</code> kullanıcısıyla GNOME masaüstüne açılır (<code>0200-branding</code> + <code>bananaos-first-boot</code> → <code>/etc/lightdm/lightdm.conf</code> ve <code>90-bananaos-live-autologin.conf</code>: <code>autologin-user=banana</code>, <code>autologin-user-timeout=0</code>, <code>autologin-session=gnome-xorg</code>). Sistem diske kurulduğunda Calamares'in gerçek kullanıcısı ve otomatik giriş tercihi korunur; yoksa <b>temalı LightDM giriş ekranı</b> gelir: duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart; içinde <b>kullanıcı adı listesi</b> (oluşturulan hesaplar ve elle ad yazmak için “Diğer…”) ile <b>parola</b> alanı ve “Vazgeç” / “Oturum aç” düğmeleri bulunur (avatar yok). Üstteki koyu çubukta muz sarısı <code>bananaos</code>, saat ve dil / erişilebilirlik / güç göstergeleri bulunur; giriş ekranı boşta kararmaz. Masaüstündeki <b>Hesaplar</b> uygulaması ya da Ayarlar → Kullanıcılar ile yeni yerel hesap açabilir, parola değiştirebilir, hesap silebilirsin; canlı yedek kullanıcı <code>banana</code> / <code>live</code>'dır.</p>
       </article>
 
       <article class="feature" data-reveal>
@@ -394,18 +394,18 @@
 
         <div class="sha-box">
           <span class="sha-label">SHA-256</span>
-          <code id="iso-sha">5eaab3414a0c5d76ac1b79a4e26577076c1a752b58671cfd67f0465cbd9063da</code>
+          <code id="iso-sha">11dc8846ee1139aecede4a7783b23454bb0a963f794117bb323ebdd276409f2c</code>
           <button class="copy-btn" id="copy-sha" type="button" aria-label="SHA-256 değerini kopyala" title="Kopyala">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
           </button>
         </div>
 
         <div class="iso-actions">
-          <a class="btn btn-primary" id="iso-release" href="https://github.com/xshezz/bananaos/actions/runs/51085467760" target="_blank" rel="noopener">
+          <a class="btn btn-primary" id="iso-release" href="https://github.com/xshezz/bananaos/actions/runs/51595483962" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
             GitHub Actions'tan İndir
           </a>
-          <a class="btn btn-ghost" id="iso-actions-link" href="https://github.com/xshezz/bananaos/actions/runs/51085467760" target="_blank" rel="noopener">Derleme #51085467760</a>
+          <a class="btn btn-ghost" id="iso-actions-link" href="https://github.com/xshezz/bananaos/actions/runs/51595483962" target="_blank" rel="noopener">Derleme #51595483962</a>
         </div>
         <p class="fine">
           ISO, GitHub Actions üzerinde derlenir. <code>bananaos-iso</code> artifact'ı indirildiğinde bir zip içinde gelir.
@@ -531,7 +531,7 @@
       </details>
       <details>
         <summary>Açılışta ne oluyor? Canlı kullanıcı adı ve şifre ne?</summary>
-        <p>Canlı ISO açılışta <b>giriş ekranı veya hesap oluşturma ekranı göstermez</b>; <code>bananaos-first-boot</code> <code>autologin-user=banana</code> ve <code>autologin-session=gnome-xorg</code> ayarlarını yazar ve doğrudan GNOME masaüstü açılır. Masaüstü siyah <code>BANANAOS</code> duvar kağıdı (<code>arkaplan.png</code>) ve muz simgeli başlat menüsü tuşuyla gelir. Canlı yedek kullanıcı: kullanıcı adı <code>banana</code>, parola <code>live</code>. Canlı oturumda oluşturduğun hesaplar RAM'de tutulur ve yeniden başlatınca kaybolur; kalıcı hesap için BananaOS'u diske kur. Kurulu sistemde Calamares'in gerçek kullanıcısı ve otomatik giriş tercihi korunur; yoksa temalı LightDM giriş ekranı gelir.</p>
+        <p>Canlı ISO açılışta <b>giriş ekranı veya hesap oluşturma ekranı göstermez</b>; otomatik giriş ayarları (<code>autologin-user=banana</code>, <code>autologin-user-timeout=0</code>, <code>autologin-session=gnome-xorg</code>) derleme zamanında <code>/etc/lightdm/lightdm.conf</code> ve <code>90-bananaos-live-autologin.conf</code> dosyalarına statik olarak yazılır, <code>bananaos-first-boot</code> açılışta bunları tazeler ve doğrudan GNOME masaüstü açılır. Masaüstü siyah <code>BANANAOS</code> duvar kağıdı (<code>arkaplan.png</code>) ve muz simgeli başlat menüsü tuşuyla gelir. Canlı yedek kullanıcı: kullanıcı adı <code>banana</code>, parola <code>live</code>. Canlı oturumda oluşturduğun hesaplar RAM'de tutulur ve yeniden başlatınca kaybolur; kalıcı hesap için BananaOS'u diske kur. Kurulu sistemde Calamares'in gerçek kullanıcısı ve otomatik giriş tercihi korunur; yoksa temalı LightDM giriş ekranı gelir.</p>
       </details>
       <details>
         <summary>Sonradan yeni hesap nasıl eklerim?</summary>

@@ -137,12 +137,12 @@ sudo bash build/live-build/build.sh
 2. **Actions → BananaOS ISO → Run workflow**.
 3. Bitince `bananaos-iso` artifact'ını indir. `v1.0` gibi bir tag atarsan otomatik Release oluşur.
 
-Hazır derlenmiş ISO (Actions run `51085467760`, `main` @ `1766918`):
+Hazır derlenmiş ISO (Actions run `51595483962`, `main` @ `a54ea14`):
 
 | | |
 |---|---|
-| Dosya | `dist/bananaos-amd64.hybrid.iso` (3.402.448.896 bayt ≈ 3,17 GiB; artefakt zip'i 3.383.157.833 bayt ≈ 3,38 GB) |
-| SHA-256 | `5eaab3414a0c5d76ac1b79a4e26577076c1a752b58671cfd67f0465cbd9063da` |
+| Dosya | `dist/bananaos-amd64.hybrid.iso` (3.402.448.896 bayt ≈ 3,17 GiB; artefakt zip'i 3.383.155.016 bayt ≈ 3,38 GB) |
+| SHA-256 | `11dc8846ee1139aecede4a7783b23454bb0a963f794117bb323ebdd276409f2c` |
 | Canlı kullanıcı | `banana` / `live` (canlı ISO doğrudan `banana` masaüstüne açılır; giriş ekranı veya kurulum ekranı yok) |
 
 ### USB'ye yazma
@@ -159,7 +159,10 @@ Ayrıntılar: [`docs/BUILD.md`](docs/BUILD.md)
 ### Sanal makinede deneme (VirtualBox / VMware / QEMU)
 
 BananaOS canlı ISO'su açılışta **LightDM giriş ekranı göstermeden** `banana` kullanıcısıyla
-**GNOME 43 Xorg oturumu**na (`gnome-xorg`) doğrudan girer. Giriş ekranı yalnızca kurulu
+**GNOME 43 Xorg oturumu**na (`gnome-xorg`) doğrudan girer. Otomatik giriş ayarları derleme
+zamanında `/etc/lightdm/lightdm.conf` ve
+`/etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf` dosyalarına statik olarak
+yazılır, açılışta `bananaos-first-boot` tarafından tazelenir. Giriş ekranı yalnızca kurulu
 sistemde kullanılır; temel ayarlar `/etc/lightdm/lightdm.conf.d/50-bananaos.conf` içindedir.
 Sanal makinelerde GDM/GNOME Shell greeter (Wayland + VMSVGA) yazılım çizimine düşüp siyah
 ekran verebildiği için X11 tabanlı LightDM tercih edildi.
@@ -284,7 +287,7 @@ BananaOS/
 │               ├── etc/default/     # zramswap, earlyoom
 │               ├── etc/sysctl.d/    # hız için çekirdek ayarları
 │               ├── etc/xdg/autostart/  # bananaos-updater, bananaos-smartboard
-│               ├── etc/lightdm/     # lightdm.conf.d/50-bananaos.conf + lightdm-gtk-greeter.conf
+│               ├── etc/lightdm/     # lightdm.conf.d/50-bananaos.conf, 90-bananaos-live-autologin.conf + lightdm-gtk-greeter.conf
 │               ├── etc/calamares/modules/displaymanager.conf  # yalnız LightDM
 │               ├── etc/gdm3/        # gdm3 kurulu ama etkin değil (kullanılmaz)
 │               ├── etc/systemd/system/  # bananaos-first-boot.service + lightdm/AccountsService drop-in'leri
@@ -341,19 +344,22 @@ Debian paketinin UUID'si olan `ubuntu-appindicators@ubuntu.com` ile gelir; kulla
 `user-theme@gnome-shell-extensions.gcampax.github.com` etkindir. İnce ayar için **Uzantı
 Ayarları** düğmesi veya GNOME Extension Manager kullanılır.
 
-**Canlı açılış (giriş ekranı yok):** `bananaos-first-boot.service` açılışta LightDM'den önce
-çalışır ve `/etc/lightdm/lightdm.conf` içindeki otomatik giriş anahtarlarını düzenler. Canlı
-oturumda (`boot=live`) her açılışta `/etc/lightdm/lightdm.conf` `[Seat:*]` altına
-`autologin-user=banana`, `autologin-user-timeout=0`, `autologin-session=gnome-xorg` yazılır;
+**Canlı açılış (giriş ekranı yok):** Canlı otomatik giriş ayarları ISO'ya derleme zamanında
+statik olarak yazılır: `0200-branding` hook'u `/etc/lightdm/lightdm.conf` dosyasının `[Seat:*]`
+bölümündeki `autologin-user=banana`, `autologin-user-timeout=0`, `autologin-session=gnome-xorg`
+satırlarını etkinleştirir; `/etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf`
+drop-in'i aynı anahtarları ikinci güvence olarak taşır. Açılışta LightDM'den önce çalışan
+`bananaos-first-boot.service` canlıda (`boot=live`) bu iki dosyayı da yeniden yazar ve
 AccountsService kaydına `Session=gnome-xorg`, `XSession=gnome-xorg`, `SessionType=x11`,
-`RealName=banana`, `/home/banana/.dmrc` içine `Session=gnome-xorg` konur. LightDM doğrudan
+`RealName=banana`, `/home/banana/.dmrc` içine `Session=gnome-xorg` koyar. LightDM doğrudan
 `banana` kullanıcısıyla GNOME masaüstünü açar; **giriş ekranı veya hesap oluşturma/kurulum
 ekranı yoktur**. Eski `bananaos-setup` / `account-setup-*` kayıtları temizlenir. Masaüstü
 duvar kağıdı `arkaplan.png`, görev çubuğu başlat menüsü muz simgesiyle gelir.
 
 **Kurulu sistem ve LightDM giriş ekranı:** Kurulu sistemde (`boot=live` yok)
-`bananaos-first-boot`, Calamares'te `banana` dışındaki gerçek bir kullanıcı için seçilmiş
-`autologin-user=<kullanıcı>` satırını korur (yalnızca bu anahtar kalır). Etkin bir otomatik
+`bananaos-first-boot`, canlıya özel `90-bananaos-live-autologin.conf` drop-in'ini siler.
+Calamares'te `banana` dışındaki gerçek bir kullanıcı için seçilmiş
+`autologin-user=<kullanıcı>` satırı korunur (yalnızca bu anahtar kalır). Etkin bir otomatik
 giriş yoksa otomatik giriş satırları silinir ve normal **LightDM + lightdm-gtk-greeter**
 giriş ekranı gelir. Giriş ekranı `BananaOS-Login` temasıyla ve `arkaplan.png` duvar kağıdıyla
 gelir: koyu yarı saydam yuvarlak kart, içinde **kullanıcı adı listesi** (oluşturulan
@@ -452,9 +458,11 @@ Apt güncelleme zamanlayıcılarını geri açmak isterseniz:
   kaldığı için canlı kullanıcı (`banana`) oluşmuyordu; paket listesine `user-setup`,
   `live-tools`, `xwayland` ve `xserver-xorg` eklendi. Kurulum ekranı (Calamares) ve disk
   kurulumu hâlâ bir VM'de doğrulanmayı bekliyor.
-- **Canlı otomatik giriş (VM'de doğrulanmadı):** `bananaos-first-boot.service` canlıda her
-  açılışta `/etc/lightdm/lightdm.conf` içine `banana` + `gnome-xorg` otomatik girişini
-  yazar; giriş veya kurulum ekranı yoktur. `bananaos-setup` oturumu ve
+- **Canlı otomatik giriş (VM'de doğrulanmadı):** Otomatik giriş ayarları ISO'ya derleme
+  zamanında statik olarak yazılır (`/etc/lightdm/lightdm.conf` ve
+  `90-bananaos-live-autologin.conf`: `autologin-user=banana`, `autologin-user-timeout=0`,
+  `autologin-session=gnome-xorg`); `bananaos-first-boot.service` canlıda her açılışta iki
+  dosyayı da tazeler. Giriş veya kurulum ekranı yoktur. `bananaos-setup` oturumu ve
   `bananaos-accounts --first-boot` akışı kaldırıldı. Yeni yerel hesaplar masaüstündeki
   **Hesaplar** uygulamasından (`bananaos-accounts`) oluşturulur. Bu akış ve
   `bananaos-accounts` arayüzü yeni ISO'da henüz bir sanal makinede denenmedi. Canlı

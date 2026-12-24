@@ -216,12 +216,15 @@ gerçek sistemde prototipteki koyu cam dilini sürdürür (zemin `#12141A`, baş
 
 ### Giriş akışı
 
-- **Canlı açılış (giriş ekranı yok):** `bananaos-first-boot.service` her açılışta
-  `/etc/lightdm/lightdm.conf` `[Seat:*]` bölümüne `autologin-user=banana`,
-  `autologin-user-timeout=0`, `autologin-session=gnome-xorg` yazar; AccountsService kaydı
-  ve `/home/banana/.dmrc` `gnome-xorg` oturumuna ayarlanır. LightDM doğrudan GNOME masaüstünü
-  açar; `bananaos-setup` oturumu, `bananaos-accounts --first-boot` ve `finish-first-boot`
-  akışı kaldırılmıştır. Eski `bananaos-setup` / `account-setup-*` kayıtları temizlenir.
+- **Canlı açılış (giriş ekranı yok):** Otomatik giriş ayarları derleme zamanında
+  `/etc/lightdm/lightdm.conf` `[Seat:*]` bölümüne ve
+  `/etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf` drop-in'ine statik olarak
+  yazılır (`autologin-user=banana`, `autologin-user-timeout=0`,
+  `autologin-session=gnome-xorg`). `bananaos-first-boot.service` açılışta iki dosyayı da
+  tazeler; AccountsService kaydı ve `/home/banana/.dmrc` `gnome-xorg` oturumuna ayarlanır.
+  LightDM doğrudan GNOME masaüstünü açar; `bananaos-setup` oturumu,
+  `bananaos-accounts --first-boot` ve `finish-first-boot` akışı kaldırılmıştır. Eski
+  `bananaos-setup` / `account-setup-*` kayıtları temizlenir.
 - **Kurulu sistem giriş ekranı:** Etkin bir otomatik giriş yoksa LightDM +
   lightdm-gtk-greeter gelir; `arkaplan.png` üzerinde koyu yuvarlak kartta kullanıcı adı
   listesi (oluşturulan hesaplar, elle ad için “Diğer…”), parola alanı ve muz sarısı

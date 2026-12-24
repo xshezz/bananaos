@@ -309,8 +309,9 @@ VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açı
 | `config/includes.chroot/usr/local/bin/bananaos-perf` | Hız/başarım durum özeti (salt okunur) |
 | `config/includes.chroot/usr/local/bin/bananaos-accounts` | Masaüstü **Hesaplar** uygulaması (yerel hesap oluşturma, parola değiştirme, silme); hesap işlemleri `bananaos-account-helper` üzerinden yürür |
 | `config/includes.chroot/usr/local/bin/bananaos-account-helper` | Root yardımcı: `create`, `passwd`, `delete`, `ping` (JSON stdin/stdout) |
-| `config/includes.chroot/usr/local/bin/bananaos-first-boot` | Açılış hazırlığı: canlıda (`boot=live`) `/etc/lightdm/lightdm.conf` içine `banana` + `gnome-xorg` otomatik girişini yazar, AccountsService ve `.dmrc` oturum kayıtlarını `gnome-xorg` yapar; kurulu sistemde Calamares'in gerçek kullanıcı için `autologin-user=<kullanıcı>` tercihini korur (yoksa otomatik girişi kapatır), eski `bananaos-setup` kayıtlarını temizler |
+| `config/includes.chroot/usr/local/bin/bananaos-first-boot` | Açılış hazırlığı: canlıda (`boot=live`) `/etc/lightdm/lightdm.conf` ve `90-bananaos-live-autologin.conf` drop-in'ine `banana` + `gnome-xorg` otomatik girişini yazar, AccountsService ve `.dmrc` oturum kayıtlarını `gnome-xorg` yapar; kurulu sistemde canlı drop-in'ini siler, Calamares'in gerçek kullanıcı için `autologin-user=<kullanıcı>` tercihini korur (yoksa otomatik girişi kapatır), eski `bananaos-setup` kayıtlarını temizler |
 | `config/includes.chroot/etc/lightdm/lightdm.conf.d/50-bananaos.conf` | LightDM temel ayarları: `greeter-session=lightdm-gtk-greeter`, `user-session=gnome-xorg`, `greeter-hide-users=false`, `greeter-show-manual-login=true`, misafir/uzak giriş kapalı, `logind-check-graphical=false`, `xserver-command=X -s 0 -dpms` |
+| `config/includes.chroot/etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf` | Canlıya özel otomatik giriş drop-in'i: `autologin-user=banana`, `autologin-user-timeout=0`, `autologin-session=gnome-xorg` (ana dosyadan bağımsız ikinci güvence; kurulu sistemde `bananaos-first-boot` siler) |
 | `config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf` | Greeter: `BananaOS-Login` teması, duvar kağıdı `arkaplan.png`, `hide-user-image=true`, üst çubuk göstergeleri (host, saat, dil, erişilebilirlik, güç) |
 | `config/includes.chroot/usr/share/themes/BananaOS-Login/gtk-3.0/gtk.css` | Greeter teması: koyu yarı saydam yuvarlak kart, kullanıcı adı listesi + parola alanı, “Vazgeç” / “Oturum aç”, muz sarısı üst çubuk |
 | `config/includes.chroot/etc/calamares/modules/displaymanager.conf` | Calamares yalnızca LightDM'yi yapılandırır (`lightdm.conf` içindeki `user-session` / `greeter-session` / `autologin-user` satırlarını günceller; gdm3'e dokunmaz) |
@@ -359,27 +360,34 @@ etmesini engeller. Görüntü yöneticisi **LightDM**'dir: `config/package-lists
 çevirir ve `/etc/X11/default-display-manager` dosyasına `/usr/sbin/lightdm` yazar. `gnome-core`
 bağımlılığı olarak gelen `gdm3` paketi kurulu kalır ama çalışmaz. Debian'ın `lightdm`
 paketi `/etc/lightdm/lightdm.conf` dosyasını gönderir (tüm anahtarları yorumludur,
-`[Seat:*]` bölümü dosyanın ortasındadır); `bananaos-first-boot` autologin anahtarlarını bu
-dosyanın `[Seat:*]` bölümünde düzenler, dosya yoksa oluşturur. Temel ayarlar
-`/etc/lightdm/lightdm.conf.d/50-bananaos.conf` drop-in'indedir (LightDM önce `.conf.d`
-dosyalarını, **en son** `/etc/lightdm/lightdm.conf` dosyasını okur; bu yüzden ana dosyadaki
-bir anahtar drop-in'deki aynı anahtarı ezer). Açılışta LightDM'den önce çalışan
-`bananaos-first-boot.service` (`bananaos-first-boot`, `Before=lightdm.service
+`[Seat:*]` bölümü dosyanın ortasındadır). Canlı otomatik giriş iki katmanlı ve statik olarak
+hazırlanır: `0200-branding` hook'u ana dosyanın `[Seat:*]` bölümündeki yorumlu
+`autologin-user=`, `autologin-user-timeout=` ve `autologin-session=` satırlarını açıp
+`banana`, `0`, `gnome-xorg` değerlerini yazar (şablondaki `# autologin-user = ...` biçimli
+boşluklu açıklama satırlarına ve diğer bölümlere dokunmaz); ayrıca
+`/etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf` drop-in'i aynı anahtarları
+ikinci güvence olarak taşır. LightDM önce `.conf.d` dosyalarını, **en son**
+`/etc/lightdm/lightdm.conf` dosyasını okur; iki dosya aynı değerleri taşıdığı için çakışma
+olmaz ve biri okunamasa bile otomatik giriş çalışır. Temel ayarlar
+`/etc/lightdm/lightdm.conf.d/50-bananaos.conf` drop-in'indedir. Açılışta LightDM'den önce
+çalışan `bananaos-first-boot.service` (`bananaos-first-boot`, `Before=lightdm.service
 display-manager.service`) şunları yapar:
 
 - **Canlı oturum (`boot=live`):** `configure_live_autologin` çalışır. `/etc/lightdm/lightdm.conf`
-  `[Seat:*]` bölümüne `autologin-user=banana`, `autologin-user-timeout=0`,
-  `autologin-session=gnome-xorg` yazılır. `/var/lib/AccountsService/users/banana` içine
-  `XSession=gnome-xorg`, `Session=gnome-xorg`, `SessionType=x11` (ve yoksa `RealName=banana`);
-  `/home/banana/.dmrc` içine `[Desktop]` + `Session=gnome-xorg` yazılır. LightDM doğrudan
-  `banana` kullanıcısıyla GNOME masaüstünü açar; **giriş ekranı veya hesap oluşturma/kurulum
-  ekranı yoktur**. Masaüstü `arkaplan.png` duvar kağıdı ve muz simgeli görev çubuğuyla gelir.
-  Bu ayarlar her canlı açılışta yeniden uygulanır.
-- **Kurulu sistem (`boot=live` yok):** `/etc/lightdm/lightdm.conf` içinde `banana` dışındaki
-  gerçek bir kullanıcı için seçilmiş `autologin-user=<kullanıcı>` varsa korunur; yalnızca bu
-  anahtar kalır (`autologin-user-timeout` / `autologin-session` satırları silinir). Etkin bir
-  otomatik giriş yoksa ana dosyadaki otomatik giriş satırları temizlenir ve normal LightDM
-  giriş ekranı gösterilir.
+  `[Seat:*]` bölümüne ve `90-bananaos-live-autologin.conf` drop-in'ine `autologin-user=banana`,
+  `autologin-user-timeout=0`, `autologin-session=gnome-xorg` yeniden yazılır (ana dosya yoksa
+  oluşturulur). `/var/lib/AccountsService/users/banana` içine `XSession=gnome-xorg`,
+  `Session=gnome-xorg`, `SessionType=x11` (ve yoksa `RealName=banana`); `/home/banana/.dmrc`
+  içine `[Desktop]` + `Session=gnome-xorg` yazılır. LightDM doğrudan `banana` kullanıcısıyla
+  GNOME masaüstünü açar; **giriş ekranı veya hesap oluşturma/kurulum ekranı yoktur**. Masaüstü
+  `arkaplan.png` duvar kağıdı ve muz simgeli görev çubuğuyla gelir. Bu ayarlar her canlı
+  açılışta yeniden uygulanır.
+- **Kurulu sistem (`boot=live` yok):** `90-bananaos-live-autologin.conf` drop-in'i silinir.
+  `/etc/lightdm/lightdm.conf` içinde `banana` dışındaki gerçek bir kullanıcı için seçilmiş
+  `autologin-user=<kullanıcı>` varsa korunur; yalnızca bu anahtar kalır
+  (`autologin-user-timeout` / `autologin-session` satırları silinir). Etkin bir otomatik giriş
+  yoksa ana dosyadaki otomatik giriş satırları temizlenir ve normal LightDM giriş ekranı
+  gösterilir.
 - **Eski kurulum oturumu temizliği:** `/var/lib/AccountsService/users/banana` içindeki
   `XSession` / `Session` değeri `bananaos-setup` ise oturum anahtarları silinir,
   `~/.dmrc` içindeki `Session=bananaos-setup` satırı (dosya) ve
@@ -394,9 +402,14 @@ servis her açılışta yeniden çalışır. Eski `bananaos-setup` oturumu
 
 **Kurulu sistemde Calamares (`displaymanager` modülü):** Calamares'in Debian'daki
 `DMlightdm` uygulaması `/etc/lightdm/lightdm.conf` içine `sed` ile `user-session=gnome` ve
-`greeter-session=lightdm-greeter` yazar, `autologin-user=` satırını kurulum tercihine göre
+`greeter-session=lightdm-greeter` yazar, `autologin-user=` içeren satırı kurulum tercihine göre
 `autologin-user=<kullanıcı>` ya da `#autologin-user=` yapar ve dosyanın başına ikinci bir
 `[Seat:*]` grubu ekler (GLib `GKeyFile` aynı adlı grupları birleştirir; zararsızdır).
+Canlı ISO'dan gelen etkin `autologin-user=banana` satırı Calamares tarafından kurulum tercihine
+göre bu biçimde değiştirilir; `autologin-user-timeout=0` ve `autologin-session=gnome-xorg`
+satırlarına Calamares dokunmaz, kurulu sistemde ilk açılışta `bananaos-first-boot` bunları
+temizler (gerçek kullanıcı otomatik girişi seçilmişse yalnız `autologin-user=<kullanıcı>`
+kalır).
 `/usr/share/xsessions/gnome.desktop` ile `gnome-xorg.desktop` aynı `Exec=/usr/bin/gnome-session`
 satırına sahiptir; LightDM yalnızca X11 oturumu başlattığı için `gnome` da GNOME'u Xorg'da
 açar. `greeter-session=lightdm-greeter` ise `/etc/alternatives/lightdm-greeter` →
@@ -482,6 +495,7 @@ ve çekirdek `consoleblank=0` kararmayı kapatır. Yine olursa:
 ```bash
 cat /etc/lightdm/lightdm.conf
 cat /etc/lightdm/lightdm.conf.d/50-bananaos.conf
+cat /etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf
 cat /etc/lightdm/lightdm-gtk-greeter.conf
 cat /etc/X11/xorg.conf.d/10-bananaos-no-blank.conf
 journalctl -b -u lightdm.service --no-pager | tail -n 80
@@ -538,14 +552,16 @@ readlink -f /usr/share/xgreeters/lightdm-gtk-greeter.desktop
 ile LightDM'yi seçin. `lightdm-gtk-greeter` paketi kurulu değilse giriş ekranı açılmaz:
 `dpkg -l lightdm lightdm-gtk-greeter`.
 
-**Canlı ISO giriş ekranında kalıyor / doğrudan masaüstüne açılmıyorsa:** Canlı ISO'da
-(`boot=live`) `bananaos-first-boot.service` açılışta `/etc/lightdm/lightdm.conf` içine
-`autologin-user=banana`, `autologin-user-timeout=0`, `autologin-session=gnome-xorg`
-yazmalıdır. Kontrol:
+**Canlı ISO giriş ekranında kalıyor / doğrudan masaüstüne açılmıyorsa:** Canlı otomatik giriş
+ayarları ISO'ya derleme zamanında statik olarak yazılır: `/etc/lightdm/lightdm.conf` `[Seat:*]`
+bölümünde ve `/etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf` drop-in'inde
+`autologin-user=banana`, `autologin-user-timeout=0`, `autologin-session=gnome-xorg` etkin
+olmalıdır; `bananaos-first-boot.service` açılışta iki dosyayı da tazeler. Kontrol:
 
 ```bash
 systemctl status bananaos-first-boot.service --no-pager
 cat /etc/lightdm/lightdm.conf
+cat /etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf
 cat /var/lib/AccountsService/users/banana
 cat /home/banana/.dmrc
 ls -l /var/lib/bananaos /run/bananaos
@@ -565,6 +581,7 @@ cat /proc/cmdline | tr ' ' '\n' | grep -E 'noautologin|boot=live'
 systemctl status bananaos-first-boot.service lightdm.service
 cat /etc/lightdm/lightdm.conf
 cat /etc/lightdm/lightdm.conf.d/50-bananaos.conf
+cat /etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf
 cat /var/lib/AccountsService/users/banana
 journalctl -b -u bananaos-first-boot.service -u lightdm.service --no-pager | tail -n 60
 ```
