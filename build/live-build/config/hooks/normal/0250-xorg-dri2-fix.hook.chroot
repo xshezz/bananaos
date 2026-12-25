@@ -1,0 +1,104 @@
+#!/bin/sh
+# BananaOS — Xorg DRI2 private-key assert çökmesini düzelt (LP #1861609)
+# ==========================================================================
+# Debian 12 bookworm'daki xorg-server 21.1.7, upstream'de a0834009... ile
+# düzeltilen "dri2: Protect against dri2ClientPrivate assertion failures"
+# yamasını içermiyor. DRI2ScreenInit() çağrılmamış ekranlarda (ör. 3B
+# hızlandırmasız VMSVGA/vmwgfx) libva/GStreamer/VLC gibi bir istemci
+# DRI2Authenticate çağırınca Xorg "dixGetPrivateAddr: Assertion
+# `key->initialized' failed" ile SIGABRT alıyor; LightDM oturumu düşüp
+# yeniden başlıyor ve otomatik giriş çalışmıyor gibi görünüyordu.
+#
+# Bu hook xserver-xorg-core'u aynı Debian kaynağından, yamayı
+# debian/patches/series'e ekleyerek yeniden derler ve kurar; ardından
+# derleme için eklenen paketleri temizler. 0300-cleanup'tan ÖNCE çalışır.
+set -eu
+
+PATCH_SRC=/usr/local/share/bananaos/xorg-dri2-assert.patch
+WORK=/tmp/bananaos-xorg-dri2
+BUILD_LOG=/tmp/bananaos-xorg-dri2-build.log
+BEFORE=/tmp/bananaos-xorg-dri2-pkgs-before.txt
+AFTER=/tmp/bananaos-xorg-dri2-pkgs-after.txt
+
+echo "···· BananaOS: Xorg DRI2 çökme düzeltmesi derleniyor ····"
+
+if [ ! -f "$PATCH_SRC" ]; then
+	echo "HATA: Xorg DRI2 yaması bulunamadı: $PATCH_SRC" >&2
+	exit 1
+fi
+
+list_installed_pkgs() {
+	dpkg-query -W -f='${Package} ${Status}\n' 2>/dev/null |
+		awk '$2 == "install" && $4 == "installed" { print $1 }' |
+		sort -u
+}
+
+cleanup_on_error() {
+	rc=$?
+	if [ "$rc" -ne 0 ]; then
+		echo "HATA: Xorg DRI2 düzeltmesi başarısız oldu (kod $rc). Derleme günlüğünün sonu:" >&2
+		tail -n 80 "$BUILD_LOG" 2>/dev/null >&2 || true
+	fi
+}
+trap cleanup_on_error EXIT
+
+list_installed_pkgs > "$BEFORE"
+rm -rf "$WORK"
+mkdir -p "$WORK"
+: > "$BUILD_LOG"
+
+# Kaynak paketi (xorg-server) için deb-src girdileri
+cat > /etc/apt/sources.list.d/bananaos-xorg-src.list <<'EOF'
+deb-src http://deb.debian.org/debian bookworm main
+deb-src http://deb.debian.org/debian-security bookworm-security main
+EOF
+
+DEBIAN_FRONTEND=noninteractive apt-get update -o Acquire::Retries=3 >/dev/null
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fakeroot >> "$BUILD_LOG" 2>&1
+DEBIAN_FRONTEND=noninteractive apt-get build-dep -y --no-install-recommends xorg-server >> "$BUILD_LOG" 2>&1
+
+cd "$WORK"
+DEBIAN_FRONTEND=noninteractive apt-get source xorg-server >> "$BUILD_LOG" 2>&1
+SRCDIR="$(find "$WORK" -maxdepth 1 -mindepth 1 -type d -name 'xorg-server-*' | head -n 1)"
+if [ -z "$SRCDIR" ]; then
+	echo "HATA: xorg-server kaynak dizini bulunamadı" >&2
+	exit 1
+fi
+
+# Yama zaten debian/patches/series'te yoksa ekle (kaynak sürümü değişse bile güvenli)
+cp "$PATCH_SRC" "$SRCDIR/debian/patches/bananaos-dri2-assert.patch"
+if ! grep -qx 'bananaos-dri2-assert.patch' "$SRCDIR/debian/patches/series"; then
+	printf '%s\n' 'bananaos-dri2-assert.patch' >> "$SRCDIR/debian/patches/series"
+fi
+
+cd "$SRCDIR"
+DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -b -uc -us -j"$(nproc)" >> "$BUILD_LOG" 2>&1
+
+CORE_DEB="$(ls "$WORK"/xserver-xorg-core_*.deb 2>/dev/null | head -n 1 || true)"
+COMMON_DEB="$(ls "$WORK"/xserver-common_*.deb 2>/dev/null | head -n 1 || true)"
+if [ -z "$CORE_DEB" ]; then
+	echo "HATA: xserver-xorg-core paketi üretilemedi" >&2
+	exit 1
+fi
+
+if [ -n "$COMMON_DEB" ]; then
+	DEBIAN_FRONTEND=noninteractive dpkg -i "$COMMON_DEB" "$CORE_DEB" >> "$BUILD_LOG" 2>&1
+else
+	DEBIAN_FRONTEND=noninteractive dpkg -i "$CORE_DEB" >> "$BUILD_LOG" 2>&1
+fi
+echo "···· BananaOS: yamalı Xorg kuruldu: $(dpkg-query -W -f='${Version}' xserver-xorg-core) ····"
+
+# Derleme artıklarını ve eklenen paketleri temizle
+cd /
+rm -f /etc/apt/sources.list.d/bananaos-xorg-src.list
+list_installed_pkgs > "$AFTER"
+NEW_PKGS="$(comm -13 "$BEFORE" "$AFTER" | tr '\n' ' ')"
+if [ -n "$(printf '%s' "$NEW_PKGS" | tr -d ' ')" ]; then
+	# shellcheck disable=SC2086
+	DEBIAN_FRONTEND=noninteractive apt-get purge -y $NEW_PKGS >> "$BUILD_LOG" 2>&1
+fi
+DEBIAN_FRONTEND=noninteractive apt-get autoremove -y >> "$BUILD_LOG" 2>&1
+rm -rf "$WORK" "$BUILD_LOG" "$BEFORE" "$AFTER"
+apt-get clean
+
+echo "···· BananaOS: Xorg DRI2 düzeltmesi tamam ····"

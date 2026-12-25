@@ -1,0 +1,51 @@
+Description: dri2: Protect against dri2ClientPrivate assertion failures
+ If DRI2ScreenInit hasn't been called yet, DRI2Authenticate and
+ DRI2CreateDrawable2 cause the X server to crash. This has been observed
+ to happen on multiple modern Linux distros in various conditions,
+ including QEMU and VMware VMs. Make these functions more robust in order
+ to prevent the crash.
+ .
+ BananaOS: Debian 12 bookworm xorg-server 21.1.7 bu upstream düzeltmesini
+ içermiyor; VMSVGA gibi DRI2 başlatılamayan ekranlarda libva/GStreamer/VLC
+ istemcileri Xorg'u SIGABRT ile düşürüyordu (LP #1861609).
+Author: Doug Brown <doug@schmorgal.com>
+Origin: upstream, https://gitlab.freedesktop.org/xorg/xserver/-/commit/a0834009cfb10b8982a1f2b47b8ed00de254c2c3
+Bug: https://gitlab.freedesktop.org/xorg/xserver/-/issues/1053
+Bug-Ubuntu: https://bugs.launchpad.net/bugs/1861609
+Last-Update: 2026-12-25
+---
+Index: xorg-server-21.1.7/hw/xfree86/dri2/dri2.c
+===================================================================
+--- xorg-server-21.1.7.orig/hw/xfree86/dri2/dri2.c
++++ xorg-server-21.1.7/hw/xfree86/dri2/dri2.c
+@@ -356,9 +356,14 @@
+                     XID *dri2_id_out)
+ {
+     DRI2DrawablePtr pPriv;
+-    DRI2ClientPtr dri2_client = dri2ClientPrivate(client);
++    DRI2ClientPtr dri2_client;
+     XID dri2_id;
+     int rc;
++
++    if (!dixPrivateKeyRegistered(dri2ScreenPrivateKey))
++        return BadValue;
++
++    dri2_client = dri2ClientPrivate(client);
+ 
+     pPriv = DRI2GetDrawable(pDraw);
+     if (pPriv == NULL)
+@@ -1362,8 +1367,13 @@
+ DRI2Authenticate(ClientPtr client, ScreenPtr pScreen, uint32_t magic)
+ {
+     DRI2ScreenPtr ds;
+-    DRI2ClientPtr dri2_client = dri2ClientPrivate(client);
++    DRI2ClientPtr dri2_client;
+     ScreenPtr primescreen;
++
++    if (!dixPrivateKeyRegistered(dri2ScreenPrivateKey))
++        return FALSE;
++
++    dri2_client = dri2ClientPrivate(client);
+ 
+     ds = DRI2GetScreenPrime(pScreen, dri2_client->prime_id);
+     if (ds == NULL)

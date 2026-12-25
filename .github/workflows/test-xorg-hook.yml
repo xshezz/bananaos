@@ -1,0 +1,45 @@
+name: Xorg DRI2 hook testi
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "build/live-build/config/hooks/normal/0250-xorg-dri2-fix.hook.chroot"
+      - "build/live-build/config/includes.chroot/usr/local/share/bananaos/xorg-dri2-assert.patch"
+      - ".github/workflows/test-xorg-hook.yml"
+
+jobs:
+  test:
+    name: Xorg DRI2 yaması derleme ve kurulum testi
+    runs-on: ubuntu-latest
+    container:
+      image: debian:bookworm
+      options: --privileged
+    timeout-minutes: 60
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Temel paketleri kur
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends xserver-xorg-core ca-certificates
+          apt-cache policy xserver-xorg-core xserver-common
+
+      - name: Yama ve hook'u yerleştir
+        run: |
+          install -D -m 644 build/live-build/config/includes.chroot/usr/local/share/bananaos/xorg-dri2-assert.patch /usr/local/share/bananaos/xorg-dri2-assert.patch
+          install -m 755 build/live-build/config/hooks/normal/0250-xorg-dri2-fix.hook.chroot /tmp/bananaos-xorg-hook.sh
+
+      - name: Hook'u çalıştır
+        run: |
+          time sh /tmp/bananaos-xorg-hook.sh
+
+      - name: Sonucu doğrula
+        run: |
+          dpkg-query -W -f='${Package} ${Version} ${Status}\n' xserver-xorg-core xserver-common
+          ls -l /usr/lib/xorg/Xorg
+          test ! -e /etc/apt/sources.list.d/bananaos-xorg-src.list
+          ! dpkg-query -W -f='${Package}\n' xorg-server-build-deps 2>/dev/null | grep -q .
+          /usr/lib/xorg/Xorg -version 2>&1 | head -4 || true
+          /usr/lib/xorg/Xorg -version 2>&1 | grep -q '21.1.7' 

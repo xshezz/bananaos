@@ -147,7 +147,11 @@ gstreamer1.0-plugins-bad
 gstreamer1.0-plugins-ugly
 gstreamer1.0-libav
 gstreamer1.0-pulseaudio
-gstreamer1.0-vaapi
+# gstreamer1.0-vaapi bilinçli olarak kurulmaz: X11'de oturum açılışında
+# gst-plugin-scanner -> vaInitialize -> DRI2Authenticate zinciri, DRI2
+# başlatılamayan ekranlarda (ör. 3B'siz VMSVGA) Xorg'u LP #1861609
+# assert'iyle çökertiyordu. 0250-xorg-dri2-fix hook'u Xorg'u da yamalar;
+# yine de VM'lerde donanım kod çözme sağlamayan bu eklenti kurulmaz.
 alsa-utils
 
 # ── grafik / üretkenlik ──────────────────────────────────────
