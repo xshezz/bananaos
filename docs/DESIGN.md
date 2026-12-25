@@ -236,6 +236,10 @@ gerçek sistemde prototipteki koyu cam dilini sürdürür (zemin `#12141A`, baş
   `autologin-user=<kullanıcı>` korunur (yalnızca bu anahtar kalır).
 - Yeni yerel hesaplar masaüstündeki **Hesaplar** uygulaması ya da **Ayarlar → Kullanıcılar**
   ile oluşturulur, parolası değiştirilir veya silinir.
+- **Xorg DRI2 dayanıklılığı:** VMSVGA gibi DRI2'yi başlatamayan ekranlarda `libva`
+  istemcilerinin (GStreamer VA-API, VLC VA-API) tetiklediği `dixGetPrivateAddr` assert
+  çökmesi, `0250-xorg-dri2-fix` hook'uyla upstream `a0834009` yamasını taşıyan
+  `xserver-xorg-core` derlenerek kapatılır; `gstreamer1.0-vaapi` kurulmaz.
 
 ### İlk açılış hesap oluşturma ekranı kaldırıldı
 

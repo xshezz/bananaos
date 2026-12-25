@@ -64,6 +64,7 @@ jobs:
             - GNOME 43 + WhiteSur GTK/Shell teması + Papirus-Dark ikonları; macOS tarzı pencereler, muz logosu
             - Telif temizliği: Apple simgeleri (Finder/Safari/Photos…) kaldırıldı; özgün SVG ikonlar
             - Canlı ISO açılışta giriş veya kurulum ekranı göstermeden doğrudan `banana` kullanıcısıyla GNOME masaüstüne açılır; canlı yedek kullanıcı `banana` / `live`
+            - **Xorg DRI2 düzeltmesi:** VMSVGA/vmwgfx gibi DRI2 başlatamayan ekranlarda `libva` istemcilerinin (GStreamer/VLC VA-API) tetiklediği Xorg assert çökmesi upstream `a0834009` yamasıyla kapatıldı; `gstreamer1.0-vaapi` kurulmaz
             - **Varsayılan Windows tarzı, özelleştirilebilir görev çubuğu** (`dash-to-panel` + `arcmenu`)
               ve muz simgeli başlat menüsü tuşu (`bananaos-start.png`); siyah `BANANAOS` duvar kağıdı
               (`arkaplan.png`); klasik Dock da seçilebilir (`bananaos-shell-mode`)

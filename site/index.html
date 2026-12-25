@@ -495,6 +495,7 @@
         <ul class="check-list">
           <li>Canlı ISO doğrudan <code>banana</code> kullanıcısıyla GNOME 43'ün <b>Xorg</b> oturumuna (<code>autologin-session=gnome-xorg</code>) açılır; giriş ekranı yalnızca kurulu sistemde görünür (<b>LightDM</b>, X11, <code>user-session=gnome-xorg</code>). Sanal makinelerde ve NVIDIA'da daha akıcıdır; gdm3 kurulu olsa da devre dışıdır.</li>
           <li>Ekran kararması ve kilit kapalı gelir (<code>idle-delay=0</code>); kurulu sistemdeki LightDM giriş ekranı da boşta kararmaz (<code>xserver-command=X -s 0 -dpms</code>).</li>
+          <li><b>Xorg DRI2 düzeltmesi:</b> VMSVGA/vmwgfx gibi DRI2 başlatamayan ekranlarda <code>libva</code> istemcilerinin (GStreamer VA-API, VLC VA-API) tetiklediği <code>dixGetPrivateAddr</code> assert çökmesi, upstream <code>a0834009</code> yamasıyla yeniden derlenen <code>xserver-xorg-core</code> ile kapatılır; <code>gstreamer1.0-vaapi</code> kurulmaz.</li>
           <li>VM algılanınca <code>bananaos-vm-tweaks</code> animasyonları otomatik kapatır.</li>
           <li>ISO'da <code>dkms</code>, <code>linux-headers-amd64</code> ve <code>virtualbox-guest-additions-iso</code> hazır: <b>Aygıtlar → Konuk Eklentileri CD'sini Ekle</b> ile kurulabilir.</li>
           <li>VMware ve QEMU/SPICE konuk araçları da ISO'da kuruludur.</li>

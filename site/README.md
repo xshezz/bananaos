@@ -79,6 +79,10 @@ site/
   anlatılır. Canlı yedek kullanıcı `banana` / `live`; canlı oturumda oluşturulan hesaplar
   RAM'de tutulur ve yeniden başlatınca kaybolur. `bananaos-setup` / ilk açılış hesap
   oluşturma ekranı anlatılmaz (site testi eski ifadeleri yasaklar).
+- **Xorg DRI2 düzeltmesi:** "Sanal makine notları" kartında `0250-xorg-dri2-fix` hook'unun
+  upstream `a0834009` yamasıyla yeniden derlediği `xserver-xorg-core` ve
+  `gstreamer1.0-vaapi`'nin kurulmadığı anlatılır; DRI2 başlatamayan VMSVGA/vmwgfx
+  ekranlarda `libva` istemcilerinin Xorg'u çökertmesi engellenir.
 - **Akıllı tahta ve hız:** site metinlerinde `bananaos-smartboard` (dokunmatik algılama,
   ekran klavyesi, kalibrasyon) ve hız katmanı (zram, earlyoom, preload, irqbalance, zstd
   squashfs, servis maskeleri) anlatılır; ilgili ekran görüntüleri prototipten yenilenir.

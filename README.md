@@ -356,6 +356,17 @@ AccountsService kaydına `Session=gnome-xorg`, `XSession=gnome-xorg`, `SessionTy
 ekranı yoktur**. Eski `bananaos-setup` / `account-setup-*` kayıtları temizlenir. Masaüstü
 duvar kağıdı `arkaplan.png`, görev çubuğu başlat menüsü muz simgesiyle gelir.
 
+**Xorg DRI2 çökme düzeltmesi (VM'ler):** VMSVGA/vmwgfx gibi 3B hızlandırmasız
+ekranlarda DRI2 başlatılamadığında `libva` kullanan bir istemci (GStreamer'ın VA-API
+eklentisi ya da VLC'nin VA-API çıkışı) Xorg 21.1.7'yi
+`dixGetPrivateAddr: Assertion 'key->initialized' failed` iletisiyle `SIGABRT`'a düşürüyor,
+LightDM oturumu kapatıp yeniden açıyordu. `0250-xorg-dri2-fix.hook.chroot` Debian'ın aynı
+`xorg-server` kaynağını upstream'deki `a0834009`
+(`dri2: Protect against dri2ClientPrivate assertion failures`) yamasıyla yeniden derleyip
+kurar; `DRI2Authenticate` ve `DRI2CreateDrawable2` artık DRI2 başlatılmamış ekranlarda
+Xorg'u çökertmez. Ayrıca `gstreamer1.0-vaapi` paket listesinden çıkarıldı; VLC, Chromium
+gibi diğer istemciler yamalı Xorg ile çalışmaya devam eder.
+
 **Kurulu sistem ve LightDM giriş ekranı:** Kurulu sistemde (`boot=live` yok)
 `bananaos-first-boot`, canlıya özel `90-bananaos-live-autologin.conf` drop-in'ini siler.
 Calamares'te `banana` dışındaki gerçek bir kullanıcı için seçilmiş

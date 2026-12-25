@@ -290,10 +290,11 @@ VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açı
 | Dosya | İşlev |
 |---|---|
 | `auto/config` | `lb config` parametreleri (dağıtım, mimari, ISO adı, boot parametreleri) |
-| `config/package-lists/bananaos.list.chroot` | Kurulacak paketler |
+| `config/package-lists/bananaos.list.chroot` | Kurulacak paketler (`gstreamer1.0-vaapi` bilinçli olarak yoktur: DRI2 başlatılamayan ekranlarda Xorg'u çökerten VA-API/GStreamer taramasını önler) |
 | `config/includes.chroot/` | Kök dosya sistemine kopyalanan dosyalar |
 | `config/hooks/normal/0100-themes.hook.chroot` | WhiteSur GTK/Shell (`2026-09-10` etiketi; `-i gnome` + muz logosu, hata derlemeyi durdurur) + GTK varsayılanları + `/etc/skel/.config/gtk-4.0`; ikon teması Papirus-Dark |
 | `config/hooks/normal/0200-branding.hook.chroot` | dconf, Plymouth, **LightDM giriş ekranı** (gdm3 devre dışı), Calamares markası, servisler |
+| `config/hooks/normal/0250-xorg-dri2-fix.hook.chroot` | Xorg DRI2 assert çökmesini kapatmak için `xorg-server` kaynağını `usr/local/share/bananaos/xorg-dri2-assert.patch` (upstream `a0834009`) ile yeniden derler, `xserver-xorg-core` paketini kurar, derleme bağımlılıklarını ve geçici kaynak klasörünü temizler; `0300-cleanup`'tan önce çalışır |
 | `config/hooks/normal/0300-cleanup.hook.chroot` | Boyut temizliği |
 | `config/hooks/normal/0400-extensions.hook.chroot` | `dash-to-panel` + `arcmenu` uzantıları |
 | `config/hooks/normal/0500-performance.hook.chroot` | zram/earlyoom/preload/irqbalance + servis maskeleri |
@@ -316,6 +317,7 @@ VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açı
 | `config/includes.chroot/usr/share/themes/BananaOS-Login/gtk-3.0/gtk.css` | Greeter teması: koyu yarı saydam yuvarlak kart, kullanıcı adı listesi + parola alanı, “Vazgeç” / “Oturum aç”, muz sarısı üst çubuk |
 | `config/includes.chroot/etc/calamares/modules/displaymanager.conf` | Calamares yalnızca LightDM'yi yapılandırır (`lightdm.conf` içindeki `user-session` / `greeter-session` / `autologin-user` satırlarını günceller; gdm3'e dokunmaz) |
 | `config/includes.chroot/etc/X11/xorg.conf.d/10-bananaos-no-blank.conf` | Xorg DPMS/ekran kararması kapalı (LightDM giriş ekranı dahil) |
+| `config/includes.chroot/usr/local/share/bananaos/xorg-dri2-assert.patch` | Upstream Xorg DRI2 assert düzeltmesi (`a0834009`); `0250-xorg-dri2-fix` hook'u bunu `xorg-server` kaynağının `debian/patches/` klasörüne ekleyip yeniden derler |
 | `config/includes.chroot/etc/systemd/system/bananaos-first-boot.service` + `*.service.d/` | İlk açılış / giriş hazırlığı servisi ve LightDM/display-manager/AccountsService sıralama drop-in'leri |
 | `config/includes.chroot/etc/gdm3/daemon.conf` + `greeter.dconf-defaults` | gdm3 kurulu ama **etkin değil** (0200 hook'u gdm'yi devre dışı bırakır, `display-manager.service` → LightDM); bu dosyalar kullanılmaz |
 | `config/includes.chroot/usr/share/applications/bananaos-accounts.desktop` | Masaüstü **Hesaplar** kısayolu (favorilerde) |
@@ -507,6 +509,16 @@ Sık nedenler: `lightdm.service` etkin değil (`systemctl status lightdm.service
 ikinci `[Seat:*]` grubu GLib tarafından birleştirildiği için tek başına sorun değildir).
 `nvidia` sürücüsü
 kurulu değilse sorun olmamalı. Gerekirse `nomodeset` ekle.
+
+**Xorg `dixGetPrivateAddr` assert'i / oturumun kendiliğinden kapanması (DRI2):**
+VMSVGA/vmwgfx gibi 3B hızlandırmasız ekranlarda DRI2 başlatılamazsa `Xorg` günlüğünde
+`DRI2Authenticate` ya da `DRI2CreateDrawable2` çağrısının ardından
+`dixGetPrivateAddr: Assertion 'key->initialized' failed` ve `SIGABRT` görülür; LightDM
+oturumu kapatıp yeniden açar. `0250-xorg-dri2-fix.hook.chroot` bu yüzden `xorg-server`
+kaynağını upstream `a0834009` yamasıyla yeniden derleyip `xserver-xorg-core` paketini kurar
+(`dpkg-query -W xserver-xorg-core`); `gstreamer1.0-vaapi` paket listesinden çıkarılmıştır.
+Kaynak derlemesi başarısız olursa hook günlüğün son 80 satırını yazdırıp derlemeyi
+durdurur (`journalctl -b -u lightdm.service`, `/var/log/Xorg.0.log`).
 
 **Sanal makinede masaüstü kasıyor, ekran ara ara kararıyor**
 En sık nedeni konuk eklentilerinin (Guest Additions) kurulu olmaması: GNOME yazılım
