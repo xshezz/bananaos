@@ -33,7 +33,7 @@ jobs:
 
       - name: Hook'u çalıştır
         run: |
-          time sh /tmp/bananaos-xorg-hook.sh
+          sh /tmp/bananaos-xorg-hook.sh
 
       - name: Sonucu doğrula
         run: |
