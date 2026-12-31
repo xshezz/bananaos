@@ -1,0 +1,5 @@
+[Default Applications]
+application/x-ms-dos-executable=bananaos-wine.desktop
+
+[Added Associations]
+application/x-ms-dos-executable=bananaos-wine.desktop;

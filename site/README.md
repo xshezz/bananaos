@@ -66,19 +66,24 @@ site/
   (`dash-to-panel` + `arcmenu`; başlat menüsü tuşu muz simgesi `bananaos-start.png`);
   macOS tarzı Dock (`dash-to-dock`) `bananaos-shell-mode` ile seçilir. Varsayılan duvar
   kağıdı `arkaplan.png`'dir (siyah `BANANAOS`).
-- **Hesaplar / giriş:** sitede canlı ISO'nun açılışta giriş veya kurulum ekranı göstermeden
-  doğrudan `banana` kullanıcısıyla GNOME masaüstüne açıldığı anlatılır
-  (`0200-branding` + `bananaos-first-boot` → `/etc/lightdm/lightdm.conf` ve
-  `90-bananaos-live-autologin.conf`: `autologin-user=banana`, `autologin-user-timeout=0`,
-  `autologin-session=gnome-xorg`). **Kurulu sistemde** `bananaos-first-boot` canlı drop-in'ini
-  siler; Calamares'in gerçek kullanıcısı ve otomatik giriş tercihi korunur;
-  yoksa **temalı LightDM giriş ekranı** gelir (duvar kağıdı üzerinde koyu yarı saydam
-  yuvarlak kart; kullanıcı adı listesi — oluşturulan hesaplar, elle ad için “Diğer…” —
-  parola alanı ve “Vazgeç” / “Oturum aç” düğmeleri; avatar yok; muz sarısı vurgu ve koyu
-  üst çubuk; boşta kararma/uyku kapalı). Masaüstündeki **Hesaplar** uygulaması da
-  anlatılır. Canlı yedek kullanıcı `banana` / `live`; canlı oturumda oluşturulan hesaplar
-  RAM'de tutulur ve yeniden başlatınca kaybolur. `bananaos-setup` / ilk açılış hesap
-  oluşturma ekranı anlatılmaz (site testi eski ifadeleri yasaklar).
+- **Hesaplar / giriş:** sitede canlı ISO'nun ilk açılışında tam ekran hesap oluşturma
+  ekranının (`bananaos-setup` oturumu, `bananaos-accounts --first-boot`; ad soyad, kullanıcı
+  adı, parola ×2, hesap türü) geldiği; hesap oluşturulunca `finish-first-boot` otomatik girişi
+  kapatıp LightDM'yi yeniden başlattığı ve **temalı LightDM giriş ekranının** açıldığı
+  anlatılır. Giriş ekranı: duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart; kullanıcı adı
+  listesi (oluşturulan hesaplar, canlı yedek kullanıcı `banana`, elle ad için “Diğer…”),
+  parola alanı ve “Vazgeç” / “Oturum aç” düğmeleri; avatar yok; muz sarısı vurgu ve koyu üst
+  çubuk; boşta kararma/uyku kapalı. **Kurulu sistemde** Calamares'in gerçek kullanıcısı ve
+  otomatik giriş tercihi korunur; yoksa giriş ekranı gelir. Masaüstündeki **Hesaplar**
+  uygulamasıyla ikinci ve sonraki hesaplar oluşturulur. Canlı yedek kullanıcı `banana` /
+  `live`; canlı oturumda oluşturulan hesaplar ve `account-setup-done` işareti RAM'de tutulur,
+  yeniden başlatınca kaybolur ve ilk açılış hesap oluşturma ekranı yeniden gelir. Sitede
+  “canlı ISO doğrudan masaüstüne açılır / giriş ekranı göstermez” gibi eski ifadeler
+  kullanılmaz.
+- **Windows (.exe) desteği:** sitede Wine 8.0 (32 + 64 bit) ile `.exe` dosyalarının çift
+  tıkla (`bananaos-wine.desktop`) ya da terminalden `wine dosya.exe` / `./dosya.exe`
+  (`wine-binfmt`) açılabildiği, uygulama menüsünde **Wine Yapılandırması** (`winecfg`)
+  bulunduğu anlatılır.
 - **Xorg DRI2 düzeltmesi:** "Sanal makine notları" kartında `0250-xorg-dri2-fix` hook'unun
   upstream `a0834009` yamasıyla yeniden derlediği `xserver-xorg-core` ve
   `gstreamer1.0-vaapi`'nin kurulmadığı anlatılır; DRI2 başlatamayan VMSVGA/vmwgfx

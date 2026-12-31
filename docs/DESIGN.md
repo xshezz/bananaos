@@ -146,6 +146,16 @@ SF Pro yerine Inter kullanılır: metrik olarak yakın, açık lisanslı ve Debi
 - Boş alanla giriş engellenir; kullanıcı adı + parola girilince masaüstüne dönülür.
 - Arka plan: bulanık duvar kağıdı + %58 karartma.
 
+### Windows uygulamaları (Wine)
+- `.exe` dosyalarının simgesi Papirus-Dark'ın `wine` simgesidir; çift tıklamak dosyayı
+  varsayılan işleyici `bananaos-wine.desktop` (`Exec=wine %f`, `NoDisplay=true`) ile Wine'da
+  açar. Uygulama menüsünde **Wine Yapılandırması** (`winecfg`) kısayolu bulunur.
+- Wine pencereleri GNOME/WhiteSur pencere çerçevesini kullanır; Windows uygulamalarının
+  kendi arayüzü (menüler, iletişim kutuları) değiştirilmez — BananaOS yalnızca çalıştırma
+  ortamını ve dosya ilişkilendirmesini sağlar.
+- 32 bit ve 64 bit uygulamalar desteklenir (`wine32:i386` + `wine64`); 16 bit DOS
+  uygulamaları kapsam dışıdır.
+
 ## 7. Duvar kağıtları
 
 | Ad | Dosya | Karakter |
@@ -183,10 +193,11 @@ PNG'ye rasterlenir; `arkaplan.png` 1920×1080 RGB olarak projeye eklenmiştir.
 | Sistem Ayarları | `gnome-control-center` + BananaOS görev çubuğu/Gizlilik girişleri |
 | Terminal | `gnome-terminal` + koyu profil |
 | Karşılama | `bananaos-welcome` (GTK3/PyGObject) |
-| Giriş ekranı | **Yalnızca kurulu sistemde:** LightDM + lightdm-gtk-greeter, `BananaOS-Login` teması, `arkaplan.png` duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart; kullanıcı adı listesi (oluşturulan hesaplar, elle ad için “Diğer…”), parola alanı, “Vazgeç” / “Oturum aç” düğmeleri (avatar yok); koyu yarı saydam üst çubukta muz sarısı `bananaos`, saat, dil / erişilebilirlik / güç. Boşta kararma kapalı (`xserver-command=X -s 0 -dpms`). gdm3 kurulu ama devre dışı ve maskeli. Canlı ISO bu ekranı göstermez |
-| Kilit ekranı | GNOME ekran kilidi (masaüstü oturumu içinde; LightDM yalnızca kurulu sistemde açılıştaki giriş ekranıdır) |
-| Hesaplar | `bananaos-accounts` (GTK3; masaüstü **Hesaplar** uygulaması) + `bananaos-account-helper` (root JSON yardımcı: `create`, `passwd`, `delete`, `ping`) |
-| Giriş akışı | Canlıda her açılışta `banana` + `gnome-xorg` otomatik girişiyle doğrudan GNOME masaüstü (giriş veya kurulum ekranı yok); kurulu sistemde Calamares'in gerçek kullanıcısı ve otomatik giriş tercihi korunur, yoksa LightDM giriş ekranı gelir; canlı yedek kullanıcı `banana` / `live`; yeni hesaplar masaüstündeki Hesaplar uygulamasından |
+| Giriş ekranı | **LightDM + lightdm-gtk-greeter**, `BananaOS-Login` teması: duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart; kullanıcı adı listesi (oluşturulan hesaplar, canlı yedek kullanıcı `banana`, elle ad için “Diğer…”), parola alanı, “Vazgeç” / “Oturum aç” düğmeleri (avatar yok); koyu yarı saydam üst çubukta muz sarısı `bananaos`, saat, dil / erişilebilirlik / güç. Boşta kararma kapalı (`xserver-command=X -s 0 -dpms`). gdm3 kurulu ama devre dışı ve maskeli. İlk açılış hesap kurulumu tamamlandıktan sonra ve normal açılışlarda gelir |
+| Kilit ekranı | GNOME ekran kilidi (masaüstü oturumu içinde; LightDM yalnızca açılıştaki giriş ekranıdır) |
+| Hesaplar | `bananaos-accounts` (GTK3; masaüstü **Hesaplar** + `--first-boot` tam ekran kurulum) + `bananaos-account-helper` (root JSON yardımcı, `finish-first-boot` dahil) |
+| Giriş akışı | Canlı ilk açılışta tam ekran hesap oluşturma (`bananaos-setup` oturumu) → hesap oluşturulunca LightDM giriş ekranı; sonraki canlı açılışlarda ve kurulu sistemde giriş ekranı (Calamares otomatik giriş tercihi korunur); canlı yedek giriş `banana` / `live`; yeni hesaplar masaüstündeki Hesaplar uygulamasından |
+| Windows uygulamaları | Wine 8.0 (32 + 64 bit: `wine`, `wine64`, `wine32:i386`, `wine-binfmt`, `fonts-wine`); `.exe` → `bananaos-wine.desktop` (`Exec=wine %f`, `/etc/xdg/mimeapps.list`), terminalde `wine dosya.exe` / `./dosya.exe` (binfmt `MZ` → `/usr/bin/wine`), uygulama menüsünde **Wine Yapılandırması** (`winecfg`) |
 | Açılış ekranı | Plymouth `bananaos` teması |
 
 ## 9. Akıllı tahta modu
@@ -216,24 +227,24 @@ gerçek sistemde prototipteki koyu cam dilini sürdürür (zemin `#12141A`, baş
 
 ### Giriş akışı
 
-- **Canlı açılış (giriş ekranı yok):** Otomatik giriş ayarları derleme zamanında
-  `/etc/lightdm/lightdm.conf` `[Seat:*]` bölümüne ve
-  `/etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf` drop-in'ine statik olarak
-  yazılır (`autologin-user=banana`, `autologin-user-timeout=0`,
-  `autologin-session=gnome-xorg`). `bananaos-first-boot.service` açılışta iki dosyayı da
-  tazeler; AccountsService kaydı ve `/home/banana/.dmrc` `gnome-xorg` oturumuna ayarlanır.
-  LightDM doğrudan GNOME masaüstünü açar; `bananaos-setup` oturumu,
-  `bananaos-accounts --first-boot` ve `finish-first-boot` akışı kaldırılmıştır. Eski
-  `bananaos-setup` / `account-setup-*` kayıtları temizlenir.
-- **Kurulu sistem giriş ekranı:** Etkin bir otomatik giriş yoksa LightDM +
-  lightdm-gtk-greeter gelir; `arkaplan.png` üzerinde koyu yuvarlak kartta kullanıcı adı
-  listesi (oluşturulan hesaplar, elle ad için “Diğer…”), parola alanı ve muz sarısı
-  “Oturum aç” düğmesi; üstte BananaOS temalı koyu yarı saydam çubuk (solda `bananaos`,
-  ortada saat, sağda dil / erişilebilirlik / güç).
-- Canlı kullanıcı `banana` / `live` olarak kalır; canlı oturumda oluşturulan hesaplar RAM
-  üzerindeki overlay'de tutulur ve yeniden başlatınca kaybolur.
+- **Canlı ilk açılış:** Gerçek bir kullanıcı yoksa `bananaos-first-boot.service` LightDM'yi
+  geçici olarak `banana` + `bananaos-setup` oturumuyla otomatik girer; tam ekran, kapatılamaz
+  hesap oluşturma ekranı (`bananaos-accounts --first-boot`) gelir. Hesap oluşturulunca
+  `bananaos-account-helper finish-first-boot` otomatik girişi kapatır, `account-setup-done` ve
+  `first-boot-done` işaretlerini yazar, `accounts-daemon` servisini tazeler, LightDM'yi
+  yeniden başlatır ve giriş ekranı yeni hesapla gelir.
+- **Giriş ekranı:** LightDM + lightdm-gtk-greeter; koyu yuvarlak kartta kullanıcı adı
+  listesi (oluşturulan hesaplar, canlı yedek kullanıcı `banana`, elle ad için “Diğer…”),
+  parola alanı ve muz sarısı “Oturum aç” düğmesi; üstte BananaOS temalı koyu yarı saydam
+  çubuk (solda `bananaos`, ortada saat, sağda dil / erişilebilirlik / güç).
+- Canlı oturumda yedek/acil durum girişi `banana` / `live` ile yapılır. Canlı oturumda
+  oluşturulan hesaplar ve `account-setup-done` işareti RAM üzerindeki overlay'de tutulur;
+  diske kurulmamış normal bir canlı açılışta yeniden başlatınca kaybolur ve ilk açılış hesap
+  oluşturma ekranı yeniden gelir. Kalıcı canlı oturumda ve kurulu sistemde sonraki
+  açılışlarda giriş ekranı gelir.
 - Kurulu sistemde Calamares'te `banana` dışındaki gerçek kullanıcı için seçilmiş
-  `autologin-user=<kullanıcı>` korunur (yalnızca bu anahtar kalır).
+  `autologin-user=<kullanıcı>` korunur (yalnızca bu anahtar kalır); etkin otomatik giriş
+  yoksa giriş ekranı gelir.
 - Yeni yerel hesaplar masaüstündeki **Hesaplar** uygulaması ya da **Ayarlar → Kullanıcılar**
   ile oluşturulur, parolası değiştirilir veya silinir.
 - **Xorg DRI2 dayanıklılığı:** VMSVGA gibi DRI2'yi başlatamayan ekranlarda `libva`
@@ -241,13 +252,20 @@ gerçek sistemde prototipteki koyu cam dilini sürdürür (zemin `#12141A`, baş
   çökmesi, `0250-xorg-dri2-fix` hook'uyla upstream `a0834009` yamasını taşıyan
   `xserver-xorg-core` derlenerek kapatılır; `gstreamer1.0-vaapi` kurulmaz.
 
-### İlk açılış hesap oluşturma ekranı kaldırıldı
+### İlk açılış — Hesap oluşturma (`bananaos-accounts --first-boot`)
 
-Önceki sürümde canlı ISO'da görünen tam ekran hesap oluşturma ekranı (`bananaos-setup`
-oturumu, `bananaos-accounts --first-boot`, `bananaos-account-helper finish-first-boot`,
-`/usr/share/xsessions/bananaos-setup.desktop`) tamamen kaldırılmıştır. Canlı ISO artık
-doğrudan `banana` masaüstüne açılır; hesap oluşturma masaüstündeki Hesaplar uygulamasından
-yapılır.
+- Tam ekran, dekorasyonsuz, kapatılamaz pencere (Escape ve pencereyi kapatma engellenir);
+  masaüstünden bağımsız `bananaos-setup` X oturumunda çalışır.
+- Üstte muz logosu, **BananaOS'a Hoş Geldiniz** başlığı, kısa açıklama ve
+  “İlk açılış · Hesap oluşturma” rozeti.
+- Form kartı: **Ad soyad**, **Kullanıcı adı**, **Parola** ve **Parola (tekrar)** alanları,
+  **Hesap türü** (Yönetici — önerilen / Standart), hata satırı ve
+  **Hesabı Oluştur ve Devam Et** düğmesi.
+- Bilgi notları: canlı oturumda hesabın yeniden başlatana kadar RAM'de kaldığını ve acil
+  girişin `banana` / `live` olduğunu; kurulu sistemde hesabın kalıcı olduğunu açıklar.
+- Başarıda “Hesabın hazır, <ad>!” mesajı ve “Giriş ekranı açılıyor…” döngüsü gösterilir;
+  LightDM birkaç saniye içinde giriş ekranına döner.
+- Doğrulama kuralları masaüstü Hesaplar uygulamasıyla aynıdır (aşağıdaki tablo).
 
 ### Masaüstü — Hesaplar (`bananaos-accounts`)
 

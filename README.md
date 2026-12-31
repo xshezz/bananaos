@@ -9,11 +9,13 @@ BananaOS; Debian'ın sağlamlığını, macOS'un sakin ve tanıdık masaüstü d
 üstte yarı saydam menü çubuğu, macOS tarzı pencereler, solda trafik ışıkları, siyah
 `BANANAOS` duvar kağıdı (`arkaplan.png`), muz sarısı bir kimlik — ve varsayılan olarak
 Windows tarzı, özelleştirilebilir bir görev çubuğu; başlangıç menüsü tuşu muz simgesidir.
-Canlı ISO açılışta giriş veya kurulum ekranı göstermeden doğrudan `banana` kullanıcısıyla
-GNOME masaüstüne açılır. Ayrıca GitHub Releases tabanlı güncelleme bildirimi, IP/MAC
-maskeleme merkezi, **akıllı tahta (dokunmatik) modu**, masaüstünden yerel hesap yönetimi
-(`bananaos-accounts`), açılışı hızlandıran zram/earlyoom/preload katmanı içerir. Apple'a ait
-logo, simge, yazı tipi veya duvar kağıdı kullanılmaz.
+Canlı ISO'nun ilk açılışında tam ekran hesap oluşturma ekranı gelir; hesap oluşturulunca
+temalı LightDM giriş ekranı açılır ve kurulu sistemde sonraki açılışlarda da gelir. Windows
+`.exe` dosyaları **Wine 8.0 (32 + 64 bit)** ile çift tıkla ya da terminalden çalıştırılabilir.
+Ayrıca GitHub Releases tabanlı güncelleme bildirimi, IP/MAC maskeleme merkezi, **akıllı
+tahta (dokunmatik) modu**, masaüstünden yerel hesap yönetimi (`bananaos-accounts`), açılışı
+hızlandıran zram/earlyoom/preload katmanı içerir. Apple'a ait logo, simge, yazı tipi veya
+duvar kağıdı kullanılmaz.
 
 <p align="center">
   <img src="docs/screenshots/desktop-dark.png" width="49%" alt="BananaOS koyu masaüstü">
@@ -137,13 +139,13 @@ sudo bash build/live-build/build.sh
 2. **Actions → BananaOS ISO → Run workflow**.
 3. Bitince `bananaos-iso` artifact'ını indir. `v1.0` gibi bir tag atarsan otomatik Release oluşur.
 
-Hazır derlenmiş ISO (Actions run `51595483962`, `main` @ `a54ea14`):
+Hazır derlenmiş ISO (Actions run `51847133651`, `main` @ `c0961ee`):
 
 | | |
 |---|---|
-| Dosya | `dist/bananaos-amd64.hybrid.iso` (3.402.448.896 bayt ≈ 3,17 GiB; artefakt zip'i 3.383.155.016 bayt ≈ 3,38 GB) |
-| SHA-256 | `11dc8846ee1139aecede4a7783b23454bb0a963f794117bb323ebdd276409f2c` |
-| Canlı kullanıcı | `banana` / `live` (canlı ISO doğrudan `banana` masaüstüne açılır; giriş ekranı veya kurulum ekranı yok) |
+| Dosya | `dist/bananaos-amd64.hybrid.iso` (3.402.448.896 bayt ≈ 3,17 GiB; artefakt zip'i 3.382.794.343 bayt ≈ 3,38 GB) |
+| SHA-256 | `3add15d4c9fbf7c342692ed603039bcea2dd02f7377984099696005d316af7f4` |
+| Canlı kullanıcı | `banana` / `live` (yedek/acil durum girişi; ilk açılışta hesap oluşturma ekranından sonra LightDM giriş ekranında kullanıcı adı + parola) |
 
 ### USB'ye yazma
 
@@ -158,14 +160,13 @@ Ayrıntılar: [`docs/BUILD.md`](docs/BUILD.md)
 
 ### Sanal makinede deneme (VirtualBox / VMware / QEMU)
 
-BananaOS canlı ISO'su açılışta **LightDM giriş ekranı göstermeden** `banana` kullanıcısıyla
-**GNOME 43 Xorg oturumu**na (`gnome-xorg`) doğrudan girer. Otomatik giriş ayarları derleme
-zamanında `/etc/lightdm/lightdm.conf` ve
-`/etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf` dosyalarına statik olarak
-yazılır, açılışta `bananaos-first-boot` tarafından tazelenir. Giriş ekranı yalnızca kurulu
-sistemde kullanılır; temel ayarlar `/etc/lightdm/lightdm.conf.d/50-bananaos.conf` içindedir.
-Sanal makinelerde GDM/GNOME Shell greeter (Wayland + VMSVGA) yazılım çizimine düşüp siyah
-ekran verebildiği için X11 tabanlı LightDM tercih edildi.
+BananaOS giriş ekranı için **LightDM + lightdm-gtk-greeter** (X11), masaüstü için
+**GNOME 43 Xorg oturumu** (`user-session=gnome-xorg`) kullanır. İlk açılışta tam ekran
+hesap oluşturma ekranı (`bananaos-setup` oturumu) gelir; hesap oluşturulunca ve sonraki
+açılışlarda LightDM giriş ekranı açılır. Giriş ekranı ayarları
+`/etc/lightdm/lightdm.conf.d/50-bananaos.conf` içinde tanımlıdır. Sanal makinelerde
+GDM/GNOME Shell greeter (Wayland + VMSVGA) yazılım çizimine düşüp siyah ekran
+verebildiği için X11 tabanlı LightDM tercih edildi.
 
 **VirtualBox ayarları (önerilen):**
 
@@ -192,8 +193,8 @@ Kurulumdan sonra pano paylaşımı, pencere yeniden boyutlandırma ve daha akıc
 VMware için `open-vm-tools-desktop`, QEMU/SPICE için `spice-vdagent` ve
 `qemu-guest-agent` ISO'da kuruludur.
 
-**Ekran kararması / kasma:** ISO'da `idle-delay=0` ve kilit kapalıdır; kurulu sistemdeki
-LightDM giriş ekranı için de kararma/uyku kapatıldı:
+**Ekran kararması / kasma:** ISO'da `idle-delay=0` ve kilit kapalıdır; LightDM giriş
+ekranı için de kararma/uyku kapatıldı:
 `/etc/lightdm/lightdm.conf.d/50-bananaos.conf` içinde `xserver-command=X -s 0 -dpms`,
 ayrıca `/etc/X11/xorg.conf.d/10-bananaos-no-blank.conf` (BlankTime/DPMS 0) ve çekirdek
 `consoleblank=0` parametresi devrede. Sanal makine algılanırsa `bananaos-vm-tweaks`
@@ -224,8 +225,9 @@ gsettings set org.gnome.desktop.session idle-delay 0
 | Hız | `zram-tools` (lz4, %50 RAM), `earlyoom`, `preload`, `irqbalance`; squashfs `zstd`; `nowatchdog loglevel=2` ve sessiz açılış parametreleri (`vt.global_cursor_default=0`, `udev.log_level=3`, `logo.nologo`, `consoleblank=0`); gereksiz servis/timer maskeleri; sysctl/modprobe iyileştirmeleri |
 | Kurulum | **Calamares** + `calamares-settings-debian`, BananaOS markalaması |
 | Açılış ekranı | Plymouth `bananaos` teması (muz sarısı başlık + animasyon) |
-| Giriş ekranı | Canlı ISO'da **gösterilmez**; açılış doğrudan `banana` kullanıcısıyla GNOME masaüstüne gelir. Kurulu sistemde **LightDM + lightdm-gtk-greeter** (`BananaOS-Login` teması, `arkaplan.png`): duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart; içinde **kullanıcı adı listesi** (oluşturulan hesaplar ve elle ad yazmak için “Diğer…”) ile **parola** alanı ve “Vazgeç” / “Oturum aç” düğmeleri (avatar yok). Üstte koyu yarı saydam çubuk: solda muz sarısı `bananaos`, ortada saat, sağda dil / erişilebilirlik / güç. Muz sarısı vurgu; boşta kararmaz |
-| Hesap / giriş | Canlı ISO'da giriş ekranı veya hesap oluşturma ekranı yoktur; doğrudan `banana` masaüstü açılır (canlı kullanıcı `banana` / `live`). Masaüstündeki **Hesaplar** uygulaması (`bananaos-accounts`) ve Ayarlar → Kullanıcılar ile yerel hesap oluşturma, parola değiştirme, silme; yönetici/standart seçimi (`bananaos-account-helper`). Kurulu sistemde Calamares'in gerçek kullanıcısı ve otomatik giriş tercihi `bananaos-first-boot` tarafından korunur |
+| Giriş ekranı | **LightDM + lightdm-gtk-greeter** (`BananaOS-Login` teması, `arkaplan.png`): duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart; içinde **kullanıcı adı listesi** (oluşturulan hesaplar, canlı yedek kullanıcı `banana` ve elle ad yazmak için “Diğer…”) ile **parola** alanı ve “Vazgeç” / “Oturum aç” düğmeleri (avatar yok). Üstte koyu yarı saydam çubuk: solda muz sarısı `bananaos`, ortada saat, sağda dil / erişilebilirlik / güç. Muz sarısı vurgu; boşta kararmaz. İlk açılış hesap kurulumu tamamlandıktan sonra ve normal açılışlarda gelir |
+| Hesap / giriş | Canlı ISO'nun ilk açılışında, gerçek kullanıcı yoksa **tam ekran hesap oluşturma** ekranı (`bananaos-setup` oturumu, `bananaos-accounts --first-boot`; ad soyad, kullanıcı adı, parola ×2, hesap türü) gelir; hesap oluşturulunca otomatik giriş kapanır ve LightDM giriş ekranı açılır. Kalıcı canlı oturumda ve kurulu sistemde sonraki açılışlarda giriş ekranı gelir. Masaüstünde **Hesaplar** uygulaması (`bananaos-accounts`) ve Ayarlar → Kullanıcılar ile yerel hesap oluşturma, parola değiştirme, silme; yönetici/standart seçimi (`bananaos-account-helper`, `bananaos-first-boot`) |
+| Windows uygulamaları | **Wine 8.0 (32 + 64 bit)** (`wine`, `wine64`, `wine32:i386`, `wine-binfmt`, `fonts-wine`): `.exe` dosyaları çift tıkla (`bananaos-wine.desktop`, `/etc/xdg/mimeapps.list`) ya da terminalden `wine dosya.exe` / `./dosya.exe` ile açılır; **Wine Yapılandırması** (`winecfg`) uygulama menüsünde |
 | Karşılama | `bananaos-welcome` — GTK3 tabanlı karşılama penceresi; Hesaplar, kurulum, gizlilik ve güncelleme düğmeleri |
 | Dil | Türkçe varsayılan, `tr_TR.UTF-8`, Europe/Istanbul |
 | Yazı tipleri | Inter (arayüz), JetBrains Mono (kod), Noto Color Emoji |
@@ -243,6 +245,7 @@ gsettings set org.gnome.desktop.session idle-delay 0
 | Geliştirici | Git, Neovim, Python 3 + pip/venv + PyGObject, build-essential, ripgrep, fd, shellcheck |
 | Sanallaştırma | GNOME Boxes, Virt-Manager, QEMU |
 | Gizlilik | Tor, torsocks, macchanger, WireGuard, OpenVPN, proxychains4, Firejail, BleachBit, Deja Dup, Seahorse, KeePassXC |
+| Windows uyumluluğu | Wine 8.0 (32 + 64 bit), Wine Yapılandırması (`winecfg`), `wine-binfmt` (`./dosya.exe`) |
 | Sistem | GParted, Baobab, Synaptic, Timeshift, Gufw, fwupd, GNOME Extension Manager, Flatpak + GNOME Software |
 
 > Prototipteki **Uygulama Mağazası**, bu paketlerin bir bölümünü görsel olarak listeler;
@@ -287,12 +290,13 @@ BananaOS/
 │               ├── etc/default/     # zramswap, earlyoom
 │               ├── etc/sysctl.d/    # hız için çekirdek ayarları
 │               ├── etc/xdg/autostart/  # bananaos-updater, bananaos-smartboard
-│               ├── etc/lightdm/     # lightdm.conf.d/50-bananaos.conf, 90-bananaos-live-autologin.conf + lightdm-gtk-greeter.conf
+│               ├── etc/xdg/mimeapps.list  # .exe → bananaos-wine.desktop (Wine)
+│               ├── etc/lightdm/     # lightdm.conf.d/50-bananaos.conf + lightdm-gtk-greeter.conf
 │               ├── etc/calamares/modules/displaymanager.conf  # yalnız LightDM
 │               ├── etc/gdm3/        # gdm3 kurulu ama etkin değil (kullanılmaz)
 │               ├── etc/systemd/system/  # bananaos-first-boot.service + lightdm/AccountsService drop-in'leri
 │               ├── usr/local/bin/   # welcome, accounts, account-helper, first-boot, updater, privacy, shell-mode, smartboard, perf
-│               └── usr/share/       # ikonlar (bananaos-start.png), duvar kağıtları (arkaplan.png), .desktop, themes/BananaOS-Login
+│               └── usr/share/       # ikonlar (bananaos-start.png), duvar kağıtları (arkaplan.png), .desktop, themes/BananaOS-Login, xsessions/bananaos-setup.desktop
 ├── docs/
 │   ├── BUILD.md             # derleme kılavuzu
 │   ├── DESIGN.md            # tasarım sistemi
@@ -344,37 +348,10 @@ Debian paketinin UUID'si olan `ubuntu-appindicators@ubuntu.com` ile gelir; kulla
 `user-theme@gnome-shell-extensions.gcampax.github.com` etkindir. İnce ayar için **Uzantı
 Ayarları** düğmesi veya GNOME Extension Manager kullanılır.
 
-**Canlı açılış (giriş ekranı yok):** Canlı otomatik giriş ayarları ISO'ya derleme zamanında
-statik olarak yazılır: `0200-branding` hook'u `/etc/lightdm/lightdm.conf` dosyasının `[Seat:*]`
-bölümündeki `autologin-user=banana`, `autologin-user-timeout=0`, `autologin-session=gnome-xorg`
-satırlarını etkinleştirir; `/etc/lightdm/lightdm.conf.d/90-bananaos-live-autologin.conf`
-drop-in'i aynı anahtarları ikinci güvence olarak taşır. Açılışta LightDM'den önce çalışan
-`bananaos-first-boot.service` canlıda (`boot=live`) bu iki dosyayı da yeniden yazar ve
-AccountsService kaydına `Session=gnome-xorg`, `XSession=gnome-xorg`, `SessionType=x11`,
-`RealName=banana`, `/home/banana/.dmrc` içine `Session=gnome-xorg` koyar. LightDM doğrudan
-`banana` kullanıcısıyla GNOME masaüstünü açar; **giriş ekranı veya hesap oluşturma/kurulum
-ekranı yoktur**. Eski `bananaos-setup` / `account-setup-*` kayıtları temizlenir. Masaüstü
-duvar kağıdı `arkaplan.png`, görev çubuğu başlat menüsü muz simgesiyle gelir.
-
-**Xorg DRI2 çökme düzeltmesi (VM'ler):** VMSVGA/vmwgfx gibi 3B hızlandırmasız
-ekranlarda DRI2 başlatılamadığında `libva` kullanan bir istemci (GStreamer'ın VA-API
-eklentisi ya da VLC'nin VA-API çıkışı) Xorg 21.1.7'yi
-`dixGetPrivateAddr: Assertion 'key->initialized' failed` iletisiyle `SIGABRT`'a düşürüyor,
-LightDM oturumu kapatıp yeniden açıyordu. `0250-xorg-dri2-fix.hook.chroot` Debian'ın aynı
-`xorg-server` kaynağını upstream'deki `a0834009`
-(`dri2: Protect against dri2ClientPrivate assertion failures`) yamasıyla yeniden derleyip
-kurar; `DRI2Authenticate` ve `DRI2CreateDrawable2` artık DRI2 başlatılmamış ekranlarda
-Xorg'u çökertmez. Ayrıca `gstreamer1.0-vaapi` paket listesinden çıkarıldı; VLC, Chromium
-gibi diğer istemciler yamalı Xorg ile çalışmaya devam eder.
-
-**Kurulu sistem ve LightDM giriş ekranı:** Kurulu sistemde (`boot=live` yok)
-`bananaos-first-boot`, canlıya özel `90-bananaos-live-autologin.conf` drop-in'ini siler.
-Calamares'te `banana` dışındaki gerçek bir kullanıcı için seçilmiş
-`autologin-user=<kullanıcı>` satırı korunur (yalnızca bu anahtar kalır). Etkin bir otomatik
-giriş yoksa otomatik giriş satırları silinir ve normal **LightDM + lightdm-gtk-greeter**
-giriş ekranı gelir. Giriş ekranı `BananaOS-Login` temasıyla ve `arkaplan.png` duvar kağıdıyla
-gelir: koyu yarı saydam yuvarlak kart, içinde **kullanıcı adı listesi** (oluşturulan
-hesaplar ve elle ad yazmak için “Diğer…”) ile **parola** alanı ve “Vazgeç” / “Oturum aç”
+**Hesaplar / giriş ekranı:** Giriş ekranı **LightDM + lightdm-gtk-greeter**'dır ve
+`BananaOS-Login` temasıyla gelir: `arkaplan.png` duvar kağıdı üzerinde koyu yarı saydam
+yuvarlak kart, içinde **kullanıcı adı listesi** (oluşturulan hesaplar, canlı yedek kullanıcı
+`banana` ve elle ad yazmak için “Diğer…”) ile **parola** alanı ve “Vazgeç” / “Oturum aç”
 düğmeleri vardır (avatar yok: `hide-user-image=true`). Kullanıcı listesi Debian'ın standart
 `greeter-hide-users=false` + `greeter-show-manual-login=true` yoluyla açılır; böylece
 kullanıcı adı ve parola alanları her koşulda kartta görünür. Üstteki koyu yarı saydam
@@ -387,19 +364,62 @@ Temel ayarlar `/etc/lightdm/lightdm.conf.d/50-bananaos.conf`, görünüm
 `gdm.service` / `gdm3.service` servislerini maskeleyip devre dışı bırakır;
 `display-manager.service` LightDM'ye yönlendirilir.
 
+**İlk açılış (canlı ISO):** `bananaos-first-boot.service` açılışta LightDM'den önce çalışır
+ve `/etc/lightdm/lightdm.conf` içindeki otomatik giriş anahtarlarını düzenler. Canlı oturumda
+gerçek bir kullanıcı yoksa ve hesap kurulumu henüz tamamlanmadıysa LightDM geçici olarak
+`banana` kullanıcısı + `bananaos-setup` oturumuyla otomatik girer; böylece **ilk açılışta tam
+ekran hesap oluşturma ekranı** (`bananaos-accounts --first-boot`) gelir. Ekran kapatılamaz;
+ad soyad, kullanıcı adı, parola (iki kez) ve hesap türü (Yönetici / Standart) istenir. Hesap
+`bananaos-account-helper create` ile oluşturulur; ardından `finish-first-boot` otomatik girişi
+kapatır, `banana` için geçici oturum kayıtlarını temizler, `account-setup-done` ve
+`first-boot-done` işaretlerini yazar, `accounts-daemon` servisini tazeler ve LightDM'yi
+yeniden başlatır; giriş ekranı yeni hesapla gelir. Kalıcı canlı oturumda sonraki açılışlarda
+ve **kurulu sistemde** otomatik giriş kapatılır; Calamares'te `banana` dışındaki gerçek bir
+kullanıcı için seçilmiş `autologin-user=<kullanıcı>` korunur. Canlı oturumun yedek/acil
+girişi giriş ekranında **`banana` / `live`** ile yapılır. Masaüstü duvar kağıdı `arkaplan.png`,
+görev çubuğu başlat menüsü muz simgesiyle gelir.
+
+**Xorg DRI2 çökme düzeltmesi (VM'ler):** VMSVGA/vmwgfx gibi 3B hızlandırmasız
+ekranlarda DRI2 başlatılamadığında `libva` kullanan bir istemci (GStreamer'ın VA-API
+eklentisi ya da VLC'nin VA-API çıkışı) Xorg 21.1.7'yi
+`dixGetPrivateAddr: Assertion 'key->initialized' failed` iletisiyle `SIGABRT`'a düşürüyor,
+LightDM oturumu kapatıp yeniden açıyordu. `0250-xorg-dri2-fix.hook.chroot` Debian'ın aynı
+`xorg-server` kaynağını upstream'deki `a0834009`
+(`dri2: Protect against dri2ClientPrivate assertion failures`) yamasıyla yeniden derleyip
+kurar; `DRI2Authenticate` ve `DRI2CreateDrawable2` artık DRI2 başlatılmamış ekranlarda
+Xorg'u çökertmez. Ayrıca `gstreamer1.0-vaapi` paket listesinden çıkarıldı; VLC, Chromium
+gibi diğer istemciler yamalı Xorg ile çalışmaya devam eder.
+
+**Kurulu sistem:** Kurulu sistemde (`boot=live` yok) Calamares'te `banana` dışındaki gerçek
+bir kullanıcı için seçilmiş `autologin-user=<kullanıcı>` satırı `bananaos-first-boot`
+tarafından korunur (yalnızca bu anahtar kalır). Etkin bir otomatik giriş yoksa otomatik giriş
+satırları silinir ve yukarıdaki **LightDM + lightdm-gtk-greeter** giriş ekranı gelir.
+`bananaos-first-boot` ayrıca `banana` için geçici `bananaos-setup` oturum kayıtlarını
+temizler; `RealName` korunur.
+
+**Windows `.exe` uygulamaları (Wine):** ISO'da Wine 8.0 (32 + 64 bit; `wine`, `wine64`,
+`wine32:i386`, `wine-binfmt`, `fonts-wine`) kuruludur. `.exe` dosyaları dosya yöneticisinde
+çift tıkla (`bananaos-wine.desktop`, `/etc/xdg/mimeapps.list` içindeki
+`application/x-ms-dos-executable` varsayılanı) ya da terminalden `wine dosya.exe` /
+`./dosya.exe` (`wine-binfmt` → `/usr/lib/binfmt.d/wine`) ile açılır. Uygulama menüsündeki
+**Wine Yapılandırması** (`winecfg`) Windows sürümünü ayarlar; ilk çalıştırmada `~/.wine`
+öneki oluşur. 16 bit DOS uygulamaları ve çekirdek sürücüsü isteyen oyunlar kapsam dışıdır.
+
 Canlı kullanıcı **`banana` / `live`** olarak kalır. Masaüstünde **Hesaplar** uygulaması
 (`bananaos-accounts`) ya da **Ayarlar → Kullanıcılar** ile yeni yerel hesap açabilir, parola
 değiştirebilir, hesap silebilirsin:
 
 ```bash
 bananaos-accounts                         # Hesaplar penceresi (sudo -n ya da pkexec ile yetki)
-sudo bananaos-account-helper ping         # yardımcı komutlar: create | passwd | delete | ping (JSON stdin'den)
+sudo bananaos-account-helper ping         # yardımcı komutlar: create | passwd | delete | finish-first-boot | ping (JSON stdin'den)
 ```
 
 Yardımcı JSON'u stdin'den okur, tek satır JSON döndürür. Yerel hesap oluşturma
 `useradd -m -U` + `chpasswd` ile yapılır; **Yönetici** hesaplar `sudo, adm, …` gruplarına
-eklenir. Canlı oturumda oluşturulan hesaplar RAM üzerindeki overlay'de tutulur; yeniden
-başlatınca kaybolur. Kalıcı hesaplar için BananaOS'u diske kur.
+eklenir. LightDM'yi elle yeniden başlatmak için `sudo systemctl restart lightdm.service`.
+Canlı oturumda oluşturulan hesaplar RAM üzerindeki overlay'de tutulur; yeniden başlatınca
+kaybolur ve ilk açılış hesap oluşturma ekranı yeniden gelir. Kalıcı hesaplar için BananaOS'u
+diske kur.
 
 **Güncelleme deposu:** `etc/bananaos/update.conf` içindeki `REPO` ve `RELEASE_URL`
 değerlerini kendi GitHub deponuza göre değiştirin. `bananaos-updater --check` ile
@@ -452,35 +472,37 @@ Apt güncelleme zamanlayıcılarını geri açmak isterseniz:
   (`dash-to-dock`) `bananaos-shell-mode` ile seçilir. Duvar kağıdı `arkaplan.png`'dir.
   Tema, görev çubuğu ve duvar kağıdı yeni ISO'da yalnızca dosya/shell düzeyinde doğrulandı;
   gerçek görünüm bir sanal makinede denenmeyi bekliyor.
-- **Giriş ekranı LightDM'ye taşındı (VM'de doğrulanmadı):** GDM 43'ün GNOME Shell
-  greeter'ı 3B hızlandırmasız sanal makinelerde siyah ekranda kalabildiği ve sade
-  kullanıcı adı + parola kartı sunmadığı için giriş ekranı **LightDM +
-  lightdm-gtk-greeter**'a geçirildi. Canlı ISO bu giriş ekranını göstermez; doğrudan
-  `banana` masaüstüne açılır. `gdm3` paketi kurulu kalır ama `0200-branding` hook'u onu
-  devre dışı bırakır, `gdm.service` / `gdm3.service` servislerini maskeler ve
-  `display-manager.service` LightDM'ye yönlendirilir. Önceki ISO'da
-  `greeter-hide-users=true` (elle kullanıcı adı yolu) ile giriş ekranında oturum açma
-  alanları görünmüyordu; bu yüzden kullanıcı listesi açık standart yola
-  (`greeter-hide-users=false`, `greeter-show-manual-login=true`, avatar için
-  `hide-user-image=true`) geçildi. Kurulu sistem giriş ekranı bu depoda yalnızca
-  dosya/sözdizimi düzeyinde doğrulandı; gerçek görünüm ve oturum açma akışı bir sanal
-  makinede denenmeyi bekliyor. Daha önce
-  düzeltilen canlı oturum sorunu: `--apt-recommends false` nedeniyle `user-setup` eksik
-  kaldığı için canlı kullanıcı (`banana`) oluşmuyordu; paket listesine `user-setup`,
-  `live-tools`, `xwayland` ve `xserver-xorg` eklendi. Kurulum ekranı (Calamares) ve disk
-  kurulumu hâlâ bir VM'de doğrulanmayı bekliyor.
-- **Canlı otomatik giriş (VM'de doğrulanmadı):** Otomatik giriş ayarları ISO'ya derleme
-  zamanında statik olarak yazılır (`/etc/lightdm/lightdm.conf` ve
-  `90-bananaos-live-autologin.conf`: `autologin-user=banana`, `autologin-user-timeout=0`,
-  `autologin-session=gnome-xorg`); `bananaos-first-boot.service` canlıda her açılışta iki
-  dosyayı da tazeler. Giriş veya kurulum ekranı yoktur. `bananaos-setup` oturumu ve
-  `bananaos-accounts --first-boot` akışı kaldırıldı. Yeni yerel hesaplar masaüstündeki
-  **Hesaplar** uygulamasından (`bananaos-accounts`) oluşturulur. Bu akış ve
-  `bananaos-accounts` arayüzü yeni ISO'da henüz bir sanal makinede denenmedi. Canlı
-  oturumda oluşturulan hesaplar RAM üzerindeki overlay'de tutulur, yeniden başlatınca
-  kaybolur; kalıcı hesap için BananaOS'u diske kurun (Calamares kullanıcıyı diske yazar).
-- **Masaüstü Xorg oturumu açar:** Canlıda otomatik giriş `autologin-session=gnome-xorg`,
-  kurulu sistemde LightDM `user-session=gnome-xorg` ile GNOME 43'ün X11 oturumunu başlatır.
+- **Giriş ekranı LightDM'dir:** GDM 43'ün GNOME Shell greeter'ı 3B hızlandırmasız sanal
+  makinelerde siyah ekranda kalabildiği ve sade kullanıcı adı + parola kartı sunmadığı için
+  giriş ekranı **LightDM + lightdm-gtk-greeter**'dır. `gdm3` paketi kurulu kalır ama
+  `0200-branding` hook'u onu devre dışı bırakır, `gdm.service` / `gdm3.service`
+  servislerini maskeler ve `display-manager.service` LightDM'ye yönlendirilir. Canlı ISO'nun
+  ilk açılışında LightDM geçici olarak tam ekran hesap oluşturma oturumunu (`bananaos-setup`)
+  açar; hesap oluşturulunca giriş ekranı gelir. Önceki ISO'da `greeter-hide-users=true`
+  (elle kullanıcı adı yolu) ile giriş ekranında oturum açma alanları görünmüyordu; bu yüzden
+  kullanıcı listesi açık standart yola (`greeter-hide-users=false`,
+  `greeter-show-manual-login=true`, avatar için `hide-user-image=true`) geçildi.
+  `--apt-recommends false` nedeniyle `user-setup` eksik kaldığı için canlı kullanıcı
+  (`banana`) oluşmuyordu; paket listesine `user-setup`, `live-tools`, `xwayland` ve
+  `xserver-xorg` eklendi. Kurulum ekranı (Calamares) ve disk kurulumu hâlâ bir VM'de
+  doğrulanmayı bekliyor.
+- **Canlı ilk açılış ve hesaplar:** Canlı ISO'nun ilk açılışında gerçek kullanıcı yoksa
+  `bananaos-first-boot.service` LightDM'yi `banana` kullanıcısı + `bananaos-setup` oturumuyla
+  otomatik başlatır (`bananaos-accounts --first-boot`: kapatılamayan tam ekran hesap
+  oluşturma ekranı; ad soyad, kullanıcı adı, parola ×2, hesap türü). Hesap oluşturulunca
+  `bananaos-account-helper finish-first-boot` otomatik girişi kapatır, `account-setup-done`
+  ve `first-boot-done` işaretlerini yazar, `accounts-daemon` servisini tazeler ve LightDM'yi
+  yeniden başlatır; giriş ekranı yeni hesapla gelir. Sonraki açılışlarda ve kurulu sistemde
+  LightDM giriş ekranı gelir; çoklu hesap masaüstündeki **Hesaplar** uygulaması
+  (`bananaos-accounts`) ya da Ayarlar → Kullanıcılar ile yönetilir. Canlı oturumun
+  yedek/acil girişi `banana` / `live`'dır. **Canlı oturumda oluşturulan hesaplar ve
+  `account-setup-done` işareti RAM üzerindeki overlay'de tutulur; diske kurulmamış normal bir
+  canlı açılışta yeniden başlatınca kaybolur ve ilk açılış hesap oluşturma ekranı her açılışta
+  yeniden gelir.** Kalıcı hesaplar için BananaOS'u diske kurun (Calamares kullanıcıyı diske
+  yazar) veya kalıcı canlı oturum kullanın. Bu akış yeni ISO'da sanal makinede
+  doğrulanmayı bekliyor.
+- **Masaüstü Xorg oturumu açar:** İlk açılış hesap oluşturma oturumu (`bananaos-setup`) ve
+  LightDM girişi `user-session=gnome-xorg` ile GNOME 43'ün X11 oturumunu başlatır.
   Sanal makinede ve NVIDIA sürücülerinde belirgin biçimde daha akıcı
   olduğu için bu tercih yapıldı. LightDM yalnızca `/usr/share/xsessions` altındaki X11
   oturumlarını başlatır; `gnome.desktop` da `gnome-xorg.desktop` gibi
@@ -528,7 +550,8 @@ Apt güncelleme zamanlayıcılarını geri açmak isterseniz:
 - [x] Telif temizliği: özgün SVG ikon seti + Papirus-Dark; WhiteSur `-i gnome` + muz logosu (Apple simgesi yok)
 - [x] Akıllı tahta modu: dokunmatik algılama, ekran klavyesi, kalibrasyon (`bananaos-smartboard`)
 - [x] Hız katmanı: zram, earlyoom, preload, irqbalance, zstd squashfs, servis maskeleri
-- [x] Canlı ISO'da giriş/kurulum ekranı olmadan doğrudan `banana` masaüstü + kurulu sistemde LightDM giriş ekranı + yerel hesap yönetimi (Hesaplar uygulaması, `bananaos-account-helper`)
+- [x] Canlı ISO'da ilk açılışta tam ekran hesap oluşturma + LightDM giriş ekranı + çoklu hesap yönetimi (Hesaplar uygulaması, `bananaos-account-helper`)
+- [x] Windows `.exe` desteği: Wine 8.0 (32 + 64 bit), çift tıkla açma ve `wine-binfmt` ile terminalden çalıştırma
 - [ ] Secure Boot imzalama
 - [ ] BananaOS Mağaza arka ucu (apt + Flatpak API)
 - [ ] Dinamik duvar kağıtları (saate göre gece/şafak)

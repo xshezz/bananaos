@@ -110,6 +110,20 @@ libreoffice-gtk3
 libreoffice-l10n-tr
 hunspell-tr
 
+# ── Windows (.exe) uyumluluğu ────────────────────────────────
+# Wine 8.0 (64 + 32 bit). wine32:i386 sayesinde live-build chroot'ta
+# i386 yabancı mimarisi etkinleştirilir; .exe dosyaları çift tıkla
+# (etc/xdg/mimeapps.list → bananaos-wine.desktop) ya da terminalden
+# "wine dosya.exe" / "./dosya.exe" ile açılır. wine-binfmt, MZ başlıklı
+# dosyaları /usr/bin/wine ile çalıştıran binfmt kuralını
+# (/usr/lib/binfmt.d/wine) sağlar; fonts-wine Wine pencerelerinin
+# yazı tiplerini getirir (--apt-recommends false olduğu için açıkça gerekir).
+wine
+wine64
+wine32:i386
+wine-binfmt
+fonts-wine
+
 # ── internet / tarayıcılar ───────────────────────────────────
 firefox-esr
 firefox-esr-l10n-tr

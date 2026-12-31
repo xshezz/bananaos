@@ -63,12 +63,13 @@ jobs:
 
             - GNOME 43 + WhiteSur GTK/Shell teması + Papirus-Dark ikonları; macOS tarzı pencereler, muz logosu
             - Telif temizliği: Apple simgeleri (Finder/Safari/Photos…) kaldırıldı; özgün SVG ikonlar
-            - Canlı ISO açılışta giriş veya kurulum ekranı göstermeden doğrudan `banana` kullanıcısıyla GNOME masaüstüne açılır; canlı yedek kullanıcı `banana` / `live`
+            - Canlı ISO ilk açılışta gerçek kullanıcı yoksa tam ekran hesap oluşturma ekranını (`bananaos-setup` oturumu, `bananaos-accounts --first-boot`) açar; hesap oluşturulunca LightDM giriş ekranı gelir; canlı yedek kullanıcı `banana` / `live`
             - **Xorg DRI2 düzeltmesi:** VMSVGA/vmwgfx gibi DRI2 başlatamayan ekranlarda `libva` istemcilerinin (GStreamer/VLC VA-API) tetiklediği Xorg assert çökmesi upstream `a0834009` yamasıyla kapatıldı; `gstreamer1.0-vaapi` kurulmaz
             - **Varsayılan Windows tarzı, özelleştirilebilir görev çubuğu** (`dash-to-panel` + `arcmenu`)
               ve muz simgeli başlat menüsü tuşu (`bananaos-start.png`); siyah `BANANAOS` duvar kağıdı
               (`arkaplan.png`); klasik Dock da seçilebilir (`bananaos-shell-mode`)
-            - **Hesaplar:** masaüstünden yerel hesap yönetimi (`bananaos-accounts`); kurulu sistemde LightDM giriş ekranı (`BananaOS-Login` teması, `arkaplan.png`)
+            - **Hesaplar ve giriş:** canlı ilk açılışta tam ekran hesap oluşturma, sonra LightDM giriş ekranı (`BananaOS-Login` teması, `arkaplan.png`) ve çoklu hesap; masaüstünden yerel hesap yönetimi (`bananaos-accounts`). Canlı oturumda oluşturulan hesaplar RAM'de tutulur ve yeniden başlatınca kaybolur; ilk açılış ekranı yeniden gelir (kalıcı hesaplar için diske kurun)
+            - **Windows `.exe` desteği:** Wine 8.0 (32 + 64 bit); `.exe` dosyaları çift tıkla (`bananaos-wine.desktop`) ya da terminalden `wine dosya.exe` / `./dosya.exe` (`wine-binfmt`) ile açılır; uygulama menüsünde **Wine Yapılandırması** (`winecfg`)
             - **Akıllı tahta modu:** dokunmatik algılama, büyük arayüz, GNOME ekran klavyesi +
               Onboard, Xournal++, kalibrasyon (`bananaos-smartboard`)
             - **Hız:** zram (lz4), earlyoom, preload, irqbalance, `zstd` squashfs,
@@ -82,6 +83,6 @@ jobs:
             - Geniş uygulama seti: Firefox ESR (TR), Thunderbird, Chromium, GIMP, VLC, OBS,
               LibreOffice, Kdenlive, HandBrake, Darktable, Scribus, Calibre, Blender, Krita
             - Oyunlar (Stellarium, GNOME Sudoku, Satranç…), sanallaştırma (GNOME Boxes, QEMU), geliştirici araçları
-            - BananaOS açılış ekranı (Plymouth); canlıda giriş ekranı yok, kurulu sistemde LightDM giriş ekranı (BananaOS-Login teması)
+            - BananaOS açılış ekranı (Plymouth)
             - Türkçe dil, Inter yazı tipi, muz sarısı vurgu rengi
             - USB'ye yaz: `sudo dd if=bananaos-*.iso of=/dev/sdX bs=8M status=progress oflag=sync`

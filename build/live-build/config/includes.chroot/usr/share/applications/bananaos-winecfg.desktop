@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Wine Yapılandırması
+Name[en]=Wine Configuration
+GenericName=Windows Uyumluluk Katmanı
+Comment=Wine önekini ve Windows sürümünü ayarla
+Comment[en]=Configure the Wine prefix and Windows version
+Exec=winecfg
+Icon=winecfg
+Terminal=false
+Categories=System;Emulator;
+Keywords=wine;windows;exe;uyumluluk;
+StartupNotify=true

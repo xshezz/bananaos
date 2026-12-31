@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Wine ile Aç
+Name[en]=Open with Wine
+GenericName=Windows Uygulaması
+Comment=Windows .exe dosyalarını Wine ile çalıştır
+Comment[en]=Run Windows .exe files with Wine
+Exec=wine %f
+Icon=wine
+Terminal=false
+Categories=System;Emulator;
+MimeType=application/x-ms-dos-executable;
+NoDisplay=true
+StartupNotify=true
