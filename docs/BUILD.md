@@ -290,7 +290,7 @@ VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açı
 | Dosya | İşlev |
 |---|---|
 | `auto/config` | `lb config` parametreleri (dağıtım, mimari, ISO adı, boot parametreleri) |
-| `config/package-lists/bananaos.list.chroot` | Kurulacak paketler (`gstreamer1.0-vaapi` bilinçli olarak yoktur: DRI2 başlatılamayan ekranlarda Xorg'u çökerten VA-API/GStreamer taramasını önler). Windows `.exe` desteği için `wine`, `wine64`, `wine32:i386` (chroot'ta `i386` yabancı mimarisini etkinleştirir), `wine-binfmt` (`/usr/lib/binfmt.d/wine`) ve `fonts-wine` içerir |
+| `config/package-lists/bananaos.list.chroot` | Kurulacak paketler (`gstreamer1.0-vaapi` bilinçli olarak yoktur: DRI2 başlatılamayan ekranlarda Xorg'u çökerten VA-API/GStreamer taramasını önler). Windows `.exe` desteği için `wine`, `wine64`, `wine32:i386` (chroot'ta `i386` yabancı mimarisini etkinleştirir), `wine-binfmt` ve `fonts-wine` içerir; systemd için asıl binfmt kuralı `usr/lib/binfmt.d/bananaos-wine.conf` dosyasındadır (`wine-binfmt` paketinin `/usr/lib/binfmt.d/wine` dosyası update-binfmts biçimindedir, systemd-binfmt okumaz) |
 | `config/includes.chroot/` | Kök dosya sistemine kopyalanan dosyalar |
 | `config/hooks/normal/0100-themes.hook.chroot` | WhiteSur GTK/Shell (`2026-09-10` etiketi; `-i gnome` + muz logosu, hata derlemeyi durdurur) + GTK varsayılanları + `/etc/skel/.config/gtk-4.0`; ikon teması Papirus-Dark |
 | `config/hooks/normal/0200-branding.hook.chroot` | dconf, Plymouth, **LightDM giriş ekranı** (gdm3 devre dışı), Calamares markası, servisler |
@@ -329,7 +329,8 @@ VirtualBox: yeni makine → 4 GB RAM, 20 GB disk → ISO'yu bağla → EFI açı
 | `config/includes.chroot/etc/xdg/autostart/bananaos-smartboard.desktop` | Açılışta akıllı tahta algılama |
 | `config/includes.chroot/usr/share/applications/bananaos-wine.desktop` | `.exe` için varsayılan Wine işleyicisi (`Exec=wine %f`, `NoDisplay=true`) |
 | `config/includes.chroot/usr/share/applications/bananaos-winecfg.desktop` | Uygulama menüsünde **Wine Yapılandırması** (`winecfg`) |
-| `config/includes.chroot/etc/xdg/mimeapps.list` | `application/x-ms-dos-executable` → `bananaos-wine.desktop` (çift tıkla açma); `wine-binfmt` paketinin `/usr/lib/binfmt.d/wine` kuralı (`MZ` başlığı → `/usr/bin/wine`) `./dosya.exe` biçiminde terminalden çalıştırmayı sağlar |
+| `config/includes.chroot/etc/xdg/mimeapps.list` | `application/x-ms-dos-executable` → `bananaos-wine.desktop` (çift tıkla açma) |
+| `config/includes.chroot/usr/lib/binfmt.d/bananaos-wine.conf` | systemd-binfmt kuralı (`:wine:M::MZ::/usr/bin/wine:`); `MZ` başlıklı `.exe` dosyalarını `/usr/bin/wine` ile çalıştırır, çalıştırma izni olan `./dosya.exe` biçiminde terminalden açmayı sağlar (kayıt `/proc/sys/fs/binfmt_misc/wine`) |
 
 ## Önyükleme parametreleri
 
@@ -482,10 +483,13 @@ nedeniyle açıkça listelenir).
   `NoDisplay=true`). Dosya yöneticisinde bir `.exe` dosyasına çift tıklamak onu Wine ile
   açar. `0200-branding` hook'u `update-desktop-database /usr/share/applications`
   çalıştırdığı için `mimeinfo.cache` güncel kalır.
-- **Terminalden:** `wine dosya.exe` ya da `wine /tam/yol/dosya.exe`. `wine-binfmt`
-  paketinin `/usr/lib/binfmt.d/wine` kuralı (`MZ` başlığı → `/usr/bin/wine`)
-  sayesinde `./dosya.exe` biçiminde doğrudan çalıştırma da mümkündür
-  (`systemd-binfmt.service`, kayıt `/proc/sys/fs/binfmt_misc/wine`).
+- **Terminalden:** `wine dosya.exe` ya da `wine /tam/yol/dosya.exe`. `./dosya.exe`
+  biçiminde doğrudan çalıştırma için dosyanın çalıştırma izni olmalıdır
+  (`chmod +x dosya.exe`). BananaOS'un getirdiği `/usr/lib/binfmt.d/bananaos-wine.conf`
+  kuralı (`:wine:M::MZ::/usr/bin/wine:`) `MZ` başlıklı dosyaları `/usr/bin/wine` ile açar
+  (`systemd-binfmt.service`, kayıt `/proc/sys/fs/binfmt_misc/wine`). `wine-binfmt`
+  paketinin `/usr/lib/binfmt.d/wine` dosyası update-binfmts biçiminde olduğu için
+  systemd-binfmt tarafından okunmaz; bu yüzden kural ayrıca paketlenir.
 - **Yapılandırma:** Uygulama menüsündeki **Wine Yapılandırması**
   (`bananaos-winecfg.desktop` → `winecfg`) Windows sürümünü, kitaplıkları ve sürücü
   eşlemelerini ayarlar. `/usr/bin/wine` ve `/usr/bin/winecfg`, `wine` paketinin
@@ -640,9 +644,10 @@ ilişkilendirmesi için `gio mime application/x-ms-dos-executable` çıktısı
 `bananaos-wine.desktop` olmalı (değilse `update-desktop-database /usr/share/applications`
 çalıştırın); terminalde `wine /yol/dosya.exe` deneyin. `/usr/bin/wine`, `wine` paketinin
 `update-alternatives` bağlantısıdır (`wine-stable` → `wine64` / `wine32`). İlk çalıştırmada
-`~/.wine` öneki kendiliğinden oluşturulur; Wine'ın isteğe bağlı Mono/Gecko kurulum istemi
-iptal edilebilir. `./dosya.exe` biçiminde doğrudan çalıştırma için
-`systemctl status systemd-binfmt.service` ve `/proc/sys/fs/binfmt_misc/wine` dosyasına
+`~/.wine` öneki kendiliğinden oluşur; Wine'ın isteğe bağlı Mono/Gecko kurulum istemi
+iptal edilebilir. `./dosya.exe` biçiminde doğrudan çalıştırma için dosyanın çalıştırma
+izni olmalıdır (`chmod +x dosya.exe`); `systemctl status systemd-binfmt.service`,
+`/proc/sys/fs/binfmt_misc/wine` ve `/usr/lib/binfmt.d/bananaos-wine.conf` dosyalarına
 bakın; kayıt yoksa `systemctl restart systemd-binfmt.service` deneyin.
 
 **Türkçe karakterler bozuk**

@@ -227,7 +227,7 @@ gsettings set org.gnome.desktop.session idle-delay 0
 | Açılış ekranı | Plymouth `bananaos` teması (muz sarısı başlık + animasyon) |
 | Giriş ekranı | **LightDM + lightdm-gtk-greeter** (`BananaOS-Login` teması, `arkaplan.png`): duvar kağıdı üzerinde koyu yarı saydam yuvarlak kart; içinde **kullanıcı adı listesi** (oluşturulan hesaplar, canlı yedek kullanıcı `banana` ve elle ad yazmak için “Diğer…”) ile **parola** alanı ve “Vazgeç” / “Oturum aç” düğmeleri (avatar yok). Üstte koyu yarı saydam çubuk: solda muz sarısı `bananaos`, ortada saat, sağda dil / erişilebilirlik / güç. Muz sarısı vurgu; boşta kararmaz. İlk açılış hesap kurulumu tamamlandıktan sonra ve normal açılışlarda gelir |
 | Hesap / giriş | Canlı ISO'nun ilk açılışında, gerçek kullanıcı yoksa **tam ekran hesap oluşturma** ekranı (`bananaos-setup` oturumu, `bananaos-accounts --first-boot`; ad soyad, kullanıcı adı, parola ×2, hesap türü) gelir; hesap oluşturulunca otomatik giriş kapanır ve LightDM giriş ekranı açılır. Kalıcı canlı oturumda ve kurulu sistemde sonraki açılışlarda giriş ekranı gelir. Masaüstünde **Hesaplar** uygulaması (`bananaos-accounts`) ve Ayarlar → Kullanıcılar ile yerel hesap oluşturma, parola değiştirme, silme; yönetici/standart seçimi (`bananaos-account-helper`, `bananaos-first-boot`) |
-| Windows uygulamaları | **Wine 8.0 (32 + 64 bit)** (`wine`, `wine64`, `wine32:i386`, `wine-binfmt`, `fonts-wine`): `.exe` dosyaları çift tıkla (`bananaos-wine.desktop`, `/etc/xdg/mimeapps.list`) ya da terminalden `wine dosya.exe` / `./dosya.exe` ile açılır; **Wine Yapılandırması** (`winecfg`) uygulama menüsünde |
+| Windows uygulamaları | **Wine 8.0 (32 + 64 bit)** (`wine`, `wine64`, `wine32:i386`, `wine-binfmt`, `fonts-wine`): `.exe` dosyaları çift tıkla (`bananaos-wine.desktop`, `/etc/xdg/mimeapps.list`) ya da terminalden `wine dosya.exe` / çalıştırma izniyle `./dosya.exe` (`/usr/lib/binfmt.d/bananaos-wine.conf`) ile açılır; **Wine Yapılandırması** (`winecfg`) uygulama menüsünde |
 | Karşılama | `bananaos-welcome` — GTK3 tabanlı karşılama penceresi; Hesaplar, kurulum, gizlilik ve güncelleme düğmeleri |
 | Dil | Türkçe varsayılan, `tr_TR.UTF-8`, Europe/Istanbul |
 | Yazı tipleri | Inter (arayüz), JetBrains Mono (kod), Noto Color Emoji |
@@ -245,7 +245,7 @@ gsettings set org.gnome.desktop.session idle-delay 0
 | Geliştirici | Git, Neovim, Python 3 + pip/venv + PyGObject, build-essential, ripgrep, fd, shellcheck |
 | Sanallaştırma | GNOME Boxes, Virt-Manager, QEMU |
 | Gizlilik | Tor, torsocks, macchanger, WireGuard, OpenVPN, proxychains4, Firejail, BleachBit, Deja Dup, Seahorse, KeePassXC |
-| Windows uyumluluğu | Wine 8.0 (32 + 64 bit), Wine Yapılandırması (`winecfg`), `wine-binfmt` (`./dosya.exe`) |
+| Windows uyumluluğu | Wine 8.0 (32 + 64 bit), Wine Yapılandırması (`winecfg`), `wine-binfmt` + `/usr/lib/binfmt.d/bananaos-wine.conf` (`chmod +x` sonrası `./dosya.exe`) |
 | Sistem | GParted, Baobab, Synaptic, Timeshift, Gufw, fwupd, GNOME Extension Manager, Flatpak + GNOME Software |
 
 > Prototipteki **Uygulama Mağazası**, bu paketlerin bir bölümünü görsel olarak listeler;
@@ -401,9 +401,13 @@ temizler; `RealName` korunur.
 `wine32:i386`, `wine-binfmt`, `fonts-wine`) kuruludur. `.exe` dosyaları dosya yöneticisinde
 çift tıkla (`bananaos-wine.desktop`, `/etc/xdg/mimeapps.list` içindeki
 `application/x-ms-dos-executable` varsayılanı) ya da terminalden `wine dosya.exe` /
-`./dosya.exe` (`wine-binfmt` → `/usr/lib/binfmt.d/wine`) ile açılır. Uygulama menüsündeki
-**Wine Yapılandırması** (`winecfg`) Windows sürümünü ayarlar; ilk çalıştırmada `~/.wine`
-öneki oluşur. 16 bit DOS uygulamaları ve çekirdek sürücüsü isteyen oyunlar kapsam dışıdır.
+çalıştırma izni varsa (`chmod +x dosya.exe`) `./dosya.exe` ile açılır. `./dosya.exe` için
+MZ başlığını `/usr/bin/wine` ile çalıştıran systemd binfmt kuralı
+`/usr/lib/binfmt.d/bananaos-wine.conf` dosyasındadır (`wine-binfmt` paketinin kendi
+`/usr/lib/binfmt.d/wine` dosyası update-binfmts biçiminde olduğundan systemd tarafından
+okunmaz). Uygulama menüsündeki **Wine Yapılandırması** (`winecfg`) Windows sürümünü
+ayarlar; ilk çalıştırmada `~/.wine` öneki oluşur. 16 bit DOS uygulamaları ve çekirdek
+sürücüsü isteyen oyunlar kapsam dışıdır.
 
 Canlı kullanıcı **`banana` / `live`** olarak kalır. Masaüstünde **Hesaplar** uygulaması
 (`bananaos-accounts`) ya da **Ayarlar → Kullanıcılar** ile yeni yerel hesap açabilir, parola

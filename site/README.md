@@ -81,9 +81,9 @@ site/
   “canlı ISO doğrudan masaüstüne açılır / giriş ekranı göstermez” gibi eski ifadeler
   kullanılmaz.
 - **Windows (.exe) desteği:** sitede Wine 8.0 (32 + 64 bit) ile `.exe` dosyalarının çift
-  tıkla (`bananaos-wine.desktop`) ya da terminalden `wine dosya.exe` / `./dosya.exe`
-  (`wine-binfmt`) açılabildiği, uygulama menüsünde **Wine Yapılandırması** (`winecfg`)
-  bulunduğu anlatılır.
+  tıkla (`bananaos-wine.desktop`) ya da terminalden `wine dosya.exe` / çalıştırma izniyle
+  `./dosya.exe` (`chmod +x dosya.exe`; `/usr/lib/binfmt.d/bananaos-wine.conf` kuralı)
+  açılabildiği, uygulama menüsünde **Wine Yapılandırması** (`winecfg`) bulunduğu anlatılır.
 - **Xorg DRI2 düzeltmesi:** "Sanal makine notları" kartında `0250-xorg-dri2-fix` hook'unun
   upstream `a0834009` yamasıyla yeniden derlediği `xserver-xorg-core` ve
   `gstreamer1.0-vaapi`'nin kurulmadığı anlatılır; DRI2 başlatamayan VMSVGA/vmwgfx

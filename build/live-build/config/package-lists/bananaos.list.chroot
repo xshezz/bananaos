@@ -114,10 +114,13 @@ hunspell-tr
 # Wine 8.0 (64 + 32 bit). wine32:i386 sayesinde live-build chroot'ta
 # i386 yabancı mimarisi etkinleştirilir; .exe dosyaları çift tıkla
 # (etc/xdg/mimeapps.list → bananaos-wine.desktop) ya da terminalden
-# "wine dosya.exe" / "./dosya.exe" ile açılır. wine-binfmt, MZ başlıklı
-# dosyaları /usr/bin/wine ile çalıştıran binfmt kuralını
-# (/usr/lib/binfmt.d/wine) sağlar; fonts-wine Wine pencerelerinin
-# yazı tiplerini getirir (--apt-recommends false olduğu için açıkça gerekir).
+# "wine dosya.exe" / "./dosya.exe" (çalıştırma izniyle) ile açılır.
+# wine-binfmt paketinin /usr/lib/binfmt.d/wine dosyası update-binfmts
+# biçimindedir ve systemd-binfmt tarafından okunmaz; MZ başlıklı
+# dosyaları /usr/bin/wine ile çalıştıran systemd kuralı bu yüzden
+# usr/lib/binfmt.d/bananaos-wine.conf dosyasında ayrıca verilir.
+# fonts-wine Wine pencerelerinin yazı tiplerini getirir
+# (--apt-recommends false olduğu için açıkça gerekir).
 wine
 wine64
 wine32:i386

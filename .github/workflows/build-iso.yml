@@ -69,7 +69,7 @@ jobs:
               ve muz simgeli başlat menüsü tuşu (`bananaos-start.png`); siyah `BANANAOS` duvar kağıdı
               (`arkaplan.png`); klasik Dock da seçilebilir (`bananaos-shell-mode`)
             - **Hesaplar ve giriş:** canlı ilk açılışta tam ekran hesap oluşturma, sonra LightDM giriş ekranı (`BananaOS-Login` teması, `arkaplan.png`) ve çoklu hesap; masaüstünden yerel hesap yönetimi (`bananaos-accounts`). Canlı oturumda oluşturulan hesaplar RAM'de tutulur ve yeniden başlatınca kaybolur; ilk açılış ekranı yeniden gelir (kalıcı hesaplar için diske kurun)
-            - **Windows `.exe` desteği:** Wine 8.0 (32 + 64 bit); `.exe` dosyaları çift tıkla (`bananaos-wine.desktop`) ya da terminalden `wine dosya.exe` / `./dosya.exe` (`wine-binfmt`) ile açılır; uygulama menüsünde **Wine Yapılandırması** (`winecfg`)
+            - **Windows `.exe` desteği:** Wine 8.0 (32 + 64 bit); `.exe` dosyaları çift tıkla (`bananaos-wine.desktop`) ya da terminalden `wine dosya.exe` / çalıştırma izniyle `./dosya.exe` (`chmod +x dosya.exe`; binfmt kuralı `/usr/lib/binfmt.d/bananaos-wine.conf`) ile açılır; uygulama menüsünde **Wine Yapılandırması** (`winecfg`)
             - **Akıllı tahta modu:** dokunmatik algılama, büyük arayüz, GNOME ekran klavyesi +
               Onboard, Xournal++, kalibrasyon (`bananaos-smartboard`)
             - **Hız:** zram (lz4), earlyoom, preload, irqbalance, `zstd` squashfs,

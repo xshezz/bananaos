@@ -197,7 +197,7 @@ PNG'ye rasterlenir; `arkaplan.png` 1920×1080 RGB olarak projeye eklenmiştir.
 | Kilit ekranı | GNOME ekran kilidi (masaüstü oturumu içinde; LightDM yalnızca açılıştaki giriş ekranıdır) |
 | Hesaplar | `bananaos-accounts` (GTK3; masaüstü **Hesaplar** + `--first-boot` tam ekran kurulum) + `bananaos-account-helper` (root JSON yardımcı, `finish-first-boot` dahil) |
 | Giriş akışı | Canlı ilk açılışta tam ekran hesap oluşturma (`bananaos-setup` oturumu) → hesap oluşturulunca LightDM giriş ekranı; sonraki canlı açılışlarda ve kurulu sistemde giriş ekranı (Calamares otomatik giriş tercihi korunur); canlı yedek giriş `banana` / `live`; yeni hesaplar masaüstündeki Hesaplar uygulamasından |
-| Windows uygulamaları | Wine 8.0 (32 + 64 bit: `wine`, `wine64`, `wine32:i386`, `wine-binfmt`, `fonts-wine`); `.exe` → `bananaos-wine.desktop` (`Exec=wine %f`, `/etc/xdg/mimeapps.list`), terminalde `wine dosya.exe` / `./dosya.exe` (binfmt `MZ` → `/usr/bin/wine`), uygulama menüsünde **Wine Yapılandırması** (`winecfg`) |
+| Windows uygulamaları | Wine 8.0 (32 + 64 bit: `wine`, `wine64`, `wine32:i386`, `wine-binfmt`, `fonts-wine`); `.exe` → `bananaos-wine.desktop` (`Exec=wine %f`, `/etc/xdg/mimeapps.list`), terminalde `wine dosya.exe` / çalıştırma izniyle `./dosya.exe` (binfmt `MZ` → `/usr/bin/wine`, `/usr/lib/binfmt.d/bananaos-wine.conf`), uygulama menüsünde **Wine Yapılandırması** (`winecfg`) |
 | Açılış ekranı | Plymouth `bananaos` teması |
 
 ## 9. Akıllı tahta modu
